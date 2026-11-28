@@ -1,0 +1,31 @@
+# Dependabot version updates
+# Dependabot checks once a week the versions of the GitHub Actions used by the workflows in
+# .github/workflows and of the Python packages of the scripts (pyproject.toml, uv.lock), and
+# opens one pull request per ecosystem with all available updates. The commit messages use the
+# prefix "chore(deps)", so release-please does not create a release for these updates.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      python-packages:
+        patterns:
+          - "*"

@@ -1,0 +1,25 @@
+[project]
+name = "prototyping-rc-speedrun"
+# Placeholder required by uv: the release version of the repository is managed by release-please (tags, CHANGELOG.md).
+version = "0.0.0"
+description = "Scripts of the 1:10 RC speedrun car: CAD model (CadQuery), drawings, setup drawing, specifications and calculations"
+readme = "readme.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "cadquery>=2.8",
+    "ezdxf>=1.4",
+    "matplotlib>=3.11",
+    "numpy>=2.5",
+    "pillow>=13.0",
+    "pyyaml>=6.0",
+    "reportlab>=5.0",
+]
+
+[dependency-groups]
+dev = [
+    "pyflakes>=4.1",
+]
+
+[tool.uv]
+# The scripts are run directly (uv run python scripts/...), the repository is not built as a package.
+package = false

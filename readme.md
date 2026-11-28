@@ -281,6 +281,7 @@ To avoid thermal or mechanical overload of the electronic components, custom-dev
 * **`/testing`**: Test results and performance measurement data
   * **`/error_list`**: Error logs and their resolutions
   * **`/tests`**: Logs and data of the test drives, speedrun sessions, RPM test and smoke test
+* **`pyproject.toml`, `uv.lock`**: Python dependencies of the scripts, locked with [uv](https://docs.astral.sh/uv/): `uv sync` installs them (Python 3.12 or 3.13), `uv run python <script>` runs a script in this environment
 
 ## Repository automation
 Maintaining the specifications, architecture decisions and setup sheets formatted as YAML files triggers automated processes:
@@ -288,6 +289,8 @@ Maintaining the specifications, architecture decisions and setup sheets formatte
 * **Decision log**: Architecture decisions are automatically compiled into an overview sorted by ID (`architecture/README.md`).
 * **Setup dashboard**: The setup dashboard on GitHub Pages shows the dark variant of the setup drawing. The latest setup sheet is also published there as data file (`docs/latest_setup.json`).
 * **Setup drawing**: The latest setup sheet is converted to the technical drawing `photos/latest_setup_drawing.svg`, which is shown in this readme, and to a dark variant `docs/latest_setup_drawing.svg` for the setup dashboard.
+
+Dependabot (`.github/dependabot.yml`) checks once a week the versions of the GitHub Actions used by these workflows and of the Python packages in `uv.lock`, and opens one pull request per group with all available updates (commit prefix `chore(deps)`, no release).
 
 The bill of materials (`project/costs`) is maintained manually.
 
