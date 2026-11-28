@@ -36,12 +36,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       # latest_setup.json and latest_setup_drawing.svg are regenerated here instead of relying
       # on the commits of update_dashboard.yml and build_setup_drawing.yml: pushes made with
       # the GITHUB_TOKEN do not trigger workflows, so those commits never start this deployment.
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Generate latest_setup.json and latest_setup_drawing.svg
@@ -50,12 +50,12 @@ jobs:
           python scripts/update_latest_setup.py
           python scripts/generate_setup_drawing.py --theme dark --output docs/latest_setup_drawing.svg
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           # Upload only the docs folder
           path: './docs'
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
