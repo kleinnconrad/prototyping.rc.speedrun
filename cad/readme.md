@@ -1110,7 +1110,7 @@ All files are stored in the directory `/generic_parts` and are generated with `g
 * Wheels are not modelled.
 
 ## Scripts
-The directory `scripts/cad` contains the Python scripts that generate the CAD files. The scripts are run from the root directory of the repository. Without arguments, the scripts of the chassis plate read and write the files of the speedrun chassis plate, and the scripts of the bulkhead read and write the files of the lower bulkhead and the upper bulkhead. The option `--help` lists the arguments of each script. The required packages are installed with `pip install cadquery ezdxf matplotlib reportlab`.
+The directory `scripts/cad` contains the Python scripts that generate the CAD files. The scripts are run from the root directory of the repository. Without arguments, the scripts of the chassis plate read and write the files of the speedrun chassis plate, and the scripts of the bulkhead read and write the files of the lower bulkhead and the upper bulkhead. The option `--help` lists the arguments of each script. The required packages are defined in `pyproject.toml` in the root directory and locked in `uv.lock`: `uv sync` installs them (Python 3.12 or 3.13), `uv run python scripts/cad/<script>.py` runs a script in this environment.
 
 | Script | Input | Output | Package |
 |:---|:---|:---|:---|

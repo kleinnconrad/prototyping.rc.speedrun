@@ -1,0 +1,3 @@
+# Python environment created by uv sync, and Python caches
+.venv/
+__pycache__/
