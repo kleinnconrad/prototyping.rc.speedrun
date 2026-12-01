@@ -54,7 +54,11 @@ def running_gear_frames():
     c = G.corners(p, load_params(G.LOWER))["front"]
     R, J = G.kingpin_frame(p, c)
     cr = G.corners(p, load_params(G.LOWER))["rear"]
-    return {"c_hub": (np.eye(3), np.asarray(c["O"], float), p), "knuckle": (np.asarray(R, float), np.asarray(J, float), p),
+    # C-hub: frame of the corner with horizontal hinge pins (origin on the outer hinge pin), turned with the tilt of the
+    # front hinge pins (caster block, owner 2026-12-01) like the C-hub in the assembly position
+    return {"c_hub": (G.W.tilt_matrix("front"), np.asarray(c["O"], float), p),
+            "c_hub_origin": G.W.tilt_point("front", np.asarray(c["O"], float)),
+            "knuckle": (np.asarray(R, float), np.asarray(J, float), p),
             "hub_carrier": (np.column_stack([cr["ex"], cr["ey"], [0, 0, 1.0]]), np.asarray(cr["O"], float), G.rear_carrier_layout(p))}
 
 
@@ -113,7 +117,11 @@ TEST_MATERIAL = dict(material="Nylon PA12 (MJF 3D print, test part)", density=1.
 
 def parts():
     rg = running_gear_frames()
+    import generate_pivot_blocks as PB
+    pb = PB.load_params(PB.PARAMS)
+    PB_ZC, PB_ANG = round(PB.bore_height(pb, "caster"), 2), pb["caster_block"][0]      # caster block (End A, outer)
     Rc, Oc, rgp = rg["c_hub"]
+    G_tilt = round(float(np.degrees(np.arctan2(Rc[2, 1], Rc[1, 1]))), 2)         # tilt of the front hinge pins
     Rk, Jk, _ = rg["knuckle"]
     Rh, Oh, hl = rg["hub_carrier"]                                     # rear hub carrier: frame of the rear arm, layout
     ca, sa = np.cos(np.radians(rgp["caster"])), np.sin(np.radians(rgp["caster"]))
@@ -150,7 +158,7 @@ def parts():
         drawn in the mirrored frame and the section is seen from its wheel."""
         m = np.array([side, 1.0, 1.0])
         name, other = ("right", "left") if side > 0 else ("left", "right")
-        O_, J_ = Oc * m, Jc * m
+        O_, J_ = rg["c_hub_origin"] * m, Jc * m
 
         def off(dx, dy):                                    # paper offsets of the callouts (left: column right of the view)
             return (dx, dy)
@@ -158,7 +166,7 @@ def parts():
                     step=f"c_hub_end_a_{name}.step", stem=f"c_hub_end_a_{name}",
                     title=f"Front C-hub, {name}", number="CH-R" if side > 0 else "CH-L", frame=(Rc, O_),
                     **TEST_MATERIAL, quantity="1",
-                    edges=EDGES_TREATED, status="verified; MJF test print ordered",
+                    edges=EDGES_TREATED, status="changed after the MJF test print (2026-12-01): caster 5 deg; not printed yet",
                     frame_note=f"Drawing frame: origin O on the axis of the outer hinge pin in the middle of the lug, axes as "
                                f"in the chassis plate coordinates (x across the car, y along the car, z up); the STEP file is "
                                f"in the assembly position: O = ({O_[0]:.2f}, {O_[1]:.3f}, {O_[2]:.2f}).",
@@ -179,7 +187,9 @@ def parts():
                            f"be used on both sides.",
                            f"Kingpin bores Ø4.9 for the brass spacer sleeves Ø4.8 x 3.2 x 4.0 (they turn with the knuckle; ream if "
                            f"tight). "
-                           f"Kingpin axis {rgp['caster']:g} deg to z (caster, top toward -y), x = {side * kx:.2f} from O; at the "
+                           f"Kingpin axis {rgp['caster']:g} deg to z (caster of the C-hub, top toward -y; in the car "
+                           f"{rgp['caster'] + G_tilt:g} deg with the front hinge pins tilted by {G_tilt:g} deg on the caster block), "
+                           f"x = {side * kx:.2f} from O; at the "
                            f"height of the axle ({rgp['wheel_r'] - rgp['ride_height'][0] - Oc[2]:.2f} above O) "
                            f"{rgp['kingpin_y']:.2f} toward -y from O.",
                            "Bore Ø3.0 for the outer hinge pin 3x26: Ø3.0 H7 (proposal). The pin is fixed with a grub screw M3x4 "
@@ -246,14 +256,28 @@ def parts():
              notes=["Bores Ø5.0 for the inserts of the hinge pin (verified with the 3D printed prototype); fit to be "
                     "confirmed with the inserts.", "Threads M3 for the countersunk screws from below through the chassis plate."]),
         dict(key="pivot_block_short", folder="cad/generic_parts/pivot_block", step="pivot_block_short_T410R.step",
-             stem="pivot_block_short_T410R", title="Pivot block, short (End B inner, End A inner and outer)",
+             stem="pivot_block_short_T410R", title="Pivot block, short (End B inner, End A inner)",
              dims=[("F", (-20.7, 0, 4.6), (20.7, 0, 4.6), "h", "below", None), ("T", (-14.56, 0, 0), (14.56, 0, 0), "h", "below", None)],
-             number="PB-S", material="To be defined (e.g. 7075-T6)", quantity="3", tol=GENERAL_CNC,
+             number="PB-S", material="To be defined (e.g. 7075-T6)", quantity="2", tol=GENERAL_CNC,
              edges="chamfer 0.3 (modelled)", status="verified",
              sections=[dict(label="B", point=(0, 0, 0), d=(0, -1, 0), x=(1, 0, 0), title="Section B-B (axes of the bores)",
                             callouts=[((-20.7, 0, 4.6 + 2.5), "Ø5.0, depth 4.7 (2x)", (-14, 12))])],
              notes=["Bores Ø5.0 for the inserts of the hinge pin (verified with the 3D printed prototype); fit to be "
                     "confirmed with the inserts.", "Threads M3 for the countersunk screws from below through the chassis plate."]),
+        dict(key="pivot_block_caster", folder="cad/generic_parts/pivot_block", step="pivot_block_caster_T410R.step",
+             stem="pivot_block_caster_T410R", title="Pivot block, caster (End A, outer)",
+             dims=[("F", (-20.7, 0, PB_ZC), (20.7, 0, PB_ZC), "h", "below", None), ("T", (-14.56, 0, 0), (14.56, 0, 0), "h", "below", None)],
+             number="PB-C", material="Nylon PA12 (MJF 3D print)", density=1.01, density_txt="PA12", quantity="1", tol=MJF_TOL,
+             edges="chamfer 0.3 (modelled)", status="new (owner, 2026-12-01), not printed yet",
+             sections=[dict(label="B", point=(0, 0, 0), d=(0, -1, 0), x=(1, 0, 0), title="Section B-B (axes of the bores)",
+                            callouts=[((-20.7, 0, PB_ZC + 2.5), "Ø5.0, depth 4.7 (2x)", (-14, 16))])],
+             notes=[f"Caster block (owner, 2026-12-01): short block with the bores of the hinge pins {PB_ZC - 4.6:.2f} higher "
+                    f"(axis {PB_ZC:.2f} above the bottom face instead of 4.6); the front hinge pins rise toward End A by "
+                    f"{PB_ANG:g} deg (caster from the hinge pins; {PB_ANG:g} deg more in the C-hub, together 10 deg).",
+                    "The lobes are trimmed where they would touch the lower bulkhead at End A (clearance 0.5); wall around "
+                    "the bores at least 0.5 on the side of the bulkhead (short block: 1.8). Check the fit with the inserts.",
+                    "Threads M3 for the countersunk screws from below through the chassis plate. MJF print recommended "
+                    "(test print on the car first)."]),
         dict(key="motor_mount", folder="cad/generic_parts/motor_mount", step="motor_mount_T410R.step", stem="motor_mount_T410R",
              title="Motor mount", number="MM", material="EN AW-7075-T6", density=2.81, density_txt="7075", quantity="1", tol=GENERAL_CNC,
              edges="chamfer 0.3 (modelled), bottom face sharp", status="verified (test print)",
@@ -279,7 +303,7 @@ def parts():
         dict(key="steering_knuckle", folder="cad/generic_parts/front_corner", step="steering_knuckle_end_a.step",
              stem="steering_knuckle_end_a", title="Front steering knuckle (same part on both sides)", number="SK",
              frame=(Rk, Jk), **TEST_MATERIAL, quantity="2 (the left one turned upside down)",
-             edges=EDGES_BREAK, status="verified; MJF test print ordered",
+             edges=EDGES_BREAK, status="verified; MJF test print fits in the test car",
              frame_note=f"Drawing frame: kingpin frame, origin O in the centre of the outer CVD joint (kingpin axis at the "
                         f"height of the axle), x along the axle (toward the wheel), z along the kingpin axis; the STEP file is "
                         f"in the assembly position (caster {rgp['caster']:g} deg): O = ({Jk[0]:.2f}, {Jk[1]:.3f}, {Jk[2]:.2f}).",

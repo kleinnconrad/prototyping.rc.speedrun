@@ -3,7 +3,8 @@
 ## Table of contents
 * [Overview](#overview)
 * [Pivot block, long (End B, outer)](#pivot-block-long-end-b-outer)
-* [Pivot block, short (End B inner, End A inner and outer)](#pivot-block-short-end-b-inner-end-a-inner-and-outer)
+* [Pivot block, short (End B inner, End A inner)](#pivot-block-short-end-b-inner-end-a-inner)
+* [Pivot block, caster (End A, outer)](#pivot-block-caster-end-a-outer)
 * [Files](#files)
 * [Generating the drawings](#generating-the-drawings)
 
@@ -26,16 +27,27 @@ Material: To be defined (e.g. 7075-T6). Quantity: 1. Status: verified. Scale of 
 
 ![Pivot block, long (End B, outer), technical drawing, sheet 2](pivot_block_long_T410R_technical_drawing_sheet_2.png)
 
-## Pivot block, short (End B inner, End A inner and outer)
-Material: To be defined (e.g. 7075-T6). Quantity: 3. Status: verified. Scale of the views: 5:1. 4 holes in the hole table.
+## Pivot block, short (End B inner, End A inner)
+Material: To be defined (e.g. 7075-T6). Quantity: 2. Status: verified. Scale of the views: 5:1. 4 holes in the hole table.
 
 **Sheet 1:** views, main dimensions, labels of the holes
 
-![Pivot block, short (End B inner, End A inner and outer), technical drawing, sheet 1](pivot_block_short_T410R_technical_drawing_sheet_1.png)
+![Pivot block, short (End B inner, End A inner), technical drawing, sheet 1](pivot_block_short_T410R_technical_drawing_sheet_1.png)
 
 **Sheet 2:** sections, hole table and notes
 
-![Pivot block, short (End B inner, End A inner and outer), technical drawing, sheet 2](pivot_block_short_T410R_technical_drawing_sheet_2.png)
+![Pivot block, short (End B inner, End A inner), technical drawing, sheet 2](pivot_block_short_T410R_technical_drawing_sheet_2.png)
+
+## Pivot block, caster (End A, outer)
+Material: Nylon PA12 (MJF 3D print). Quantity: 1. Status: new (owner, 2026-12-01), not printed yet. Scale of the views: 5:1. 4 holes in the hole table.
+
+**Sheet 1:** views, main dimensions, labels of the holes
+
+![Pivot block, caster (End A, outer), technical drawing, sheet 1](pivot_block_caster_T410R_technical_drawing_sheet_1.png)
+
+**Sheet 2:** sections, hole table and notes
+
+![Pivot block, caster (End A, outer), technical drawing, sheet 2](pivot_block_caster_T410R_technical_drawing_sheet_2.png)
 
 ## Files
 | File | Content |
@@ -43,9 +55,12 @@ Material: To be defined (e.g. 7075-T6). Quantity: 3. Status: verified. Scale of 
 | `pivot_block_long_T410R_technical_drawing.pdf` | Pivot block, long (End B, outer): technical drawing, 2 sheets A3 |
 | `pivot_block_long_T410R_technical_drawing_sheet_1.png`, `pivot_block_long_T410R_technical_drawing_sheet_2.png` | The sheets as images (150 dpi) |
 | `pivot_block_long_T410R.step` | Master geometry of the part |
-| `pivot_block_short_T410R_technical_drawing.pdf` | Pivot block, short (End B inner, End A inner and outer): technical drawing, 2 sheets A3 |
+| `pivot_block_short_T410R_technical_drawing.pdf` | Pivot block, short (End B inner, End A inner): technical drawing, 2 sheets A3 |
 | `pivot_block_short_T410R_technical_drawing_sheet_1.png`, `pivot_block_short_T410R_technical_drawing_sheet_2.png` | The sheets as images (150 dpi) |
 | `pivot_block_short_T410R.step` | Master geometry of the part |
+| `pivot_block_caster_T410R_technical_drawing.pdf` | Pivot block, caster (End A, outer): technical drawing, 2 sheets A3 |
+| `pivot_block_caster_T410R_technical_drawing_sheet_1.png`, `pivot_block_caster_T410R_technical_drawing_sheet_2.png` | The sheets as images (150 dpi) |
+| `pivot_block_caster_T410R.step` | Master geometry of the part |
 
 ## Generating the drawings
 The drawings are generated from the STEP files (from the root directory of the repository; packages cadquery and matplotlib). After a change of a part, its generator runs first, then:
@@ -54,4 +69,4 @@ The drawings are generated from the STEP files (from the root directory of the r
 python scripts/cad/generate_technical_drawings.py
 ```
 
-The option `--part` generates the drawings of the given parts (keys separated by commas: `pivot_block_long`, `pivot_block_short`), the option `--date` sets the date in the title block.
+The option `--part` generates the drawings of the given parts (keys separated by commas: `pivot_block_long`, `pivot_block_short`, `pivot_block_caster`), the option `--date` sets the date in the title block.

@@ -95,10 +95,11 @@ def tyre_poses(e, s):
 
 
 def hinge_axis(e, s):
-    """Inner hinge pin of the corner: point and unit direction."""
-    origin, d, _ = W.pin_lines()[("front" if e == "A" else "rear", 1 if s == "right" else -1)]
-    d3 = np.array([d[0], d[1], 0.0])
-    return np.array(origin, float), d3 / np.linalg.norm(d3)
+    """Inner hinge pin of the corner: point and unit direction (front: with the tilt of the hinge pins, caster block)."""
+    end = "front" if e == "A" else "rear"
+    origin, d, _ = W.pin_lines()[(end, 1 if s == "right" else -1)]
+    d3 = W.tilt_matrix(end) @ np.array([d[0], d[1], 0.0])
+    return W.tilt_point(end, np.array(origin, float)), d3 / np.linalg.norm(d3)
 
 
 def droop_angle(v, e, s):

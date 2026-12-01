@@ -7,8 +7,10 @@ the floating servo mount, dampers and sway bars (trapezoid with ball ends and dr
 follows the principle of the T410R and deviates from it where the function requires. All values
 with their source: cad/generic_parts/running_gear_parameters.json.
 
-Placement (chassis plate coordinates): ride height 10 mm front (setup sheet 4); rear axle height from the hub carrier
-with the wishbones horizontal (ride height 10.3 mm in the model, setup sheet 4: 15 mm), rear
+Placement (chassis plate coordinates): front corner built with horizontal hinge pins at the ride height 10 mm (setup
+sheet 4) and 5 degrees of caster in the C-hub, then turned with the front hinge pins, which rise toward End A by 5
+degrees (caster block, owner 2026-12-01; together 10 degrees of caster); rear axle height from the hub carrier
+with the wishbones horizontal (ride height 12.3 mm in the model, setup sheet 4: 15 mm), rear
 wheel centres as the original car at +-80.5 mm (overall width 187 mm over tyres of 26 mm), front 2 mm further out
 (front wishbone 51.7 mm for the front CVD drive shafts, owner), caster 10 degrees front, rear toe from the pivot blocks.
 The wishbones are horizontal. The parts of the right side are built and
@@ -174,14 +176,15 @@ def link(a, open_a, b, open_b, e, cl, hex_af=4.0):
 
 
 # ------------------------------------------------------------------ geometry of the car
-def outer_pin_frame(end, lines=None, ap=None):
+def outer_pin_frame(end, lines=None, ap=None, tilt=True):
     """Frame of the outer hinge pin of the right arm: origin O on the outer hinge pin in the middle of the arm,
-    ex along the arm (horizontal, toe), ey along the outer hinge pin."""
+    ex along the arm (horizontal, toe), ey along the outer hinge pin. tilt=False: frame of the corner with horizontal
+    hinge pins (the front corner is built in it and then turned with the tilt of the front pins)."""
     lines = lines or W.pin_lines()
     ap = ap or W.load_params(W.PARAMS)
     J = ap[f"{end}_arm_length"]
-    O = W.arm_point(end, 1, (J, 0, 0), lines)
-    ex = unit(W.arm_point(end, 1, (J + 1, 0, 0), lines) - O)              # along the arm (horizontal)
+    O = W.arm_point(end, 1, (J, 0, 0), lines, tilt=tilt)
+    ex = unit(W.arm_point(end, 1, (J + 1, 0, 0), lines, tilt=tilt) - O)  # along the arm (horizontal)
     ey = np.array([-ex[1], ex[0], 0.0])                                  # along the outer hinge pin
     return O, ex, ey
 
@@ -219,7 +222,7 @@ def corners(p, lp):
     out = {}
     for end, kind, ride in (("front", "front", rf), ("rear", "rear", rr)):
         yi, yo = ap[f"{kind}_rail_y"]
-        O, ex, ey = outer_pin_frame(end, lines, ap)
+        O, ex, ey = outer_pin_frame(end, lines, ap, tilt=False)            # frame with horizontal pins
         tp = load_params(T.TOWERS[end]["params"])
         dx_t, dz_t = T.layout(tp, lp, load_params(UPPER))["damper"]
         yb, sign, _, _, tt = faces[end]
@@ -243,7 +246,7 @@ def corners(p, lp):
         # front: axle height from the ride height (wishbones horizontal); rear: from the hub carrier with the
         # wishbones horizontal (owner), the rear ride height follows from it
         axle_z = p["wheel_r"] - ride if end == "front" else O[2] + rear_carrier_layout(p)["za"]
-        out[end] = {"O": O, "ex": ex, "ey": ey, "axle_z": axle_z, "camber": links[(end, 1)][1],
+        out[end] = {"O": O, "ex": ex, "ey": ey, "axle_z": axle_z, "camber": links[(end, 1)][1], "tilt": W.corner_tilt(end),
                     "damper_top": top, "damper_bot": bot, "tower_front": y_front, "outw": outw, "sway": sway,
                     "n_a": n_a, "t_a": t_a, "n_b": n_b,
                     "plate_face": W.arm_point(end, 1, (ap[f"{kind}_shock_holes"][0][0], -yo, 0), lines)[1],
@@ -271,22 +274,26 @@ def front_camber_ball(p, side=1):
     kingpin (as the original, manual step 15: ball stud 4.8x9 through the guide sleeve and the washer into the
     knuckle), so the ball sits on the kingpin axis above the upper end of the sleeve. side: 1 right, -1 left."""
     ap = W.load_params(W.PARAMS)
-    O = W.arm_point("front", 1, (ap["front_arm_length"], 0, 0), W.pin_lines())
+    O = W.arm_point("front", 1, (ap["front_arm_length"], 0, 0), W.pin_lines(), tilt=False)
     a = math.radians(p["caster"])                                         # front: top toward the middle (outw = +1)
     zl = top_face(p) + p["guide_sleeve_proud"] + p["ball_offset"]                     # ball stud on the end of the sleeve
     ball = np.array([p["kingpin_x"], kingpin_y(p, O, 1) - math.sin(a) * zl,
                      -p["ride_height"][0] + p["wheel_r"] + math.cos(a) * zl])
-    return ball * np.array([side, 1.0, 1.0])
+    return W.tilt_point("front", ball) * np.array([side, 1.0, 1.0])     # with the tilt of the front hinge pins
 
 
-def kingpin_frame(p, c):
+def kingpin_frame(p, c, tilt=True):
     """Frame of the front kingpin: origin in the centre of the outer CVD joint (on the kingpin axis at the
     height of the axle, kingpin_y toward the middle of the car from the middle of the wishbone), x along the axle,
     z along the kingpin axis (caster: top toward the middle of the car). The knuckle is built in this frame; its
-    faces toward the C-hub are square to the kingpin axis."""
+    faces toward the C-hub are square to the kingpin axis. tilt=False: frame with horizontal front hinge pins (caster
+    of the C-hub only, the corner is built in it); tilt=True: in the car, turned with the tilt of the front hinge pins
+    (caster block), so the kingpin has the caster of the C-hub plus the tilt of the pins."""
     a = math.radians(p["caster"]) * c["outw"]
     R = np.array([[1.0, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
     J = np.array([p["kingpin_x"], kingpin_y(p, c["O"], c["outw"]), c["axle_z"]])
+    if tilt:
+        R, J = W.tilt_matrix("front") @ R, W.tilt_point("front", J)
     return R, J
 
 
@@ -295,7 +302,7 @@ def front_corner(p, d, c):
     bearings, hex hub, pin; returns dict name -> (kind, solid), the joint centre and the steering ball."""
     O = c["O"]
     yc = O[1]                                                             # middle of the wishbone
-    R, J = kingpin_frame(p, c)                                            # kingpin axis: kingpin_y toward the middle
+    R, J = kingpin_frame(p, c, tilt=False)                                # kingpin axis: kingpin_y toward the middle
     kd = R[:, 2]
     c["kd"], c["R_k"], c["J"] = kd, R, J
     K = lambda s: place(s, R, J)                                          # kingpin frame -> chassis
@@ -468,7 +475,13 @@ def front_corner(p, d, c):
     parts.update(axle_group(p, d, J, np.array([1.0, 0, 0]), (J[0] + xl0 - 4.0, J[0] + xl1), J[0] + xr1 + 0.5,
                             p["hex_hub"][1], shoulder=J[0] + xl0 - 4.1, cup_end=J[0] + xs0 - 0.2))    # bearings on the lip
     parts["ball stud of the steering arm"] = ("link", stud(kb, kd, p["ball_offset"], t_arm))            # on top
-    return parts, J.copy(), kb
+    # caster from the hinge pins (owner, 2026-12-01): the corner is built with horizontal hinge pins and the caster
+    # of the C-hub, then turned with the tilt of the front hinge pins (caster block at End A, outer)
+    parts = {k: (kind, W.tilt_solid("front", s)) for k, (kind, s) in parts.items()}
+    Rt = W.tilt_matrix("front")
+    c["kd"], c["R_k"], c["J"] = Rt @ kd, Rt @ R, W.tilt_point("front", J)
+    c["kb"], c["camber_ball"] = W.tilt_point("front", kb), W.tilt_point("front", c["camber_ball"])
+    return parts, c["J"].copy(), c["kb"]
 
 
 def steering_lock(p, c, parts, fixed):
@@ -605,11 +618,14 @@ def rear_corner(p, d, c):
 
 
 # ------------------------------------------------------------------ CVD
-def cvd(p, inner, outer):
+def cvd(p, inner, outer, pin_outer=(0.0, 0.0, 1.0)):
+    """CVD drive shaft: bone with balls, cross pins in the slots of the diff outdrive (vertical) and of the joint cup of
+    the axle (pin_outer: direction of the slots of the cup; front: turned with the tilt of the front hinge pins)."""
     bone_d, ball_d, pin_d, pin_l = p["cvd"]
+    po = np.asarray(pin_outer, float) * pin_l / 2
     s = fuse(cyl_between(bone_d / 2, inner, outer), sphere(ball_d / 2, inner), sphere(ball_d / 2, outer),
              cyl_between(pin_d / 2, inner - [0, 0, 5.5], inner + [0, 0, 5.5]),
-             cyl_between(pin_d / 2, outer - [0, 0, pin_l / 2], outer + [0, 0, pin_l / 2]))
+             cyl_between(pin_d / 2, outer - po, outer + po))
     return s
 
 
@@ -672,7 +688,8 @@ def build(p=None):
         for name, (kind, s) in parts.items():
             both(name, kind, s, label)
         inner = np.array([xo_cup, yd, AXIS_Z])
-        both("CVD drive shaft", "cvd", cvd(p, inner, joint), label)
+        slots = W.tilt_matrix(end) @ np.array([0.0, 0.0, 1.0])                 # slots of the joint cup of the axle
+        both("CVD drive shaft", "cvd", cvd(p, inner, joint, slots), label)
         info[end] = (inner, joint, float(np.linalg.norm(joint - inner)))
         # damper
         dparts, L = damper(p, cl, cc["damper_top"], cc["damper_bot"], cc["outw"])
@@ -1192,8 +1209,8 @@ def drawing(parts, info, lock, path=DRAWING):
     rear = (np.array([0, -1.0, 0]), np.array([-1.0, 0, 0]), np.array([0, 0, 1.0]))
     panel(ax, (15, yc - 30, -1, 100, yc + 30, 52), rear,
           lambda n, k: ("End A" in n and "left" not in n) or k in ("plate",))
-    ax.set_title(f"Front corner, view from the front (End A): axle height {c['front']['axle_z']:g}\n"
-                 f"(ride height {p['ride_height'][0]:g}), wheel centre x = {p['wheel_centre_x']:g}", fontsize=9.5, loc="left")
+    ax.set_title(f"Front corner, view from the front (End A): axle height {c['front']['J'][2]:.1f}\n"
+                 f"(ride height {p['wheel_r'] - c['front']['J'][2]:.1f}), wheel centre x = {p['wheel_centre_x']:g}", fontsize=9.5, loc="left")
     # 3: steering from above
     ax = fig.add_axes(row([0.69, 0.3, 0.3, 0.64]))
     top = (np.array([0, 0, -1.0]), np.array([1.0, 0, 0]), np.array([0, 1.0, 0]))
