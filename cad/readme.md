@@ -172,9 +172,12 @@ The MJF prints (nylon PA12) of the test parts are installed in the test car (own
 <table><tr>
 <td><img src="../photos/test_car_rear_corner_mjf_parts.jpg" alt="Test car: rear corner with the MJF printed bulkheads, rear wishbone and rear hub carrier" width="360"></td>
 <td><img src="../photos/test_car_rear_corner_mjf_parts_wheel.jpg" alt="Test car: rear corner from above with the wheel mounted" width="360"></td>
+</tr><tr>
+<td><img src="../photos/test_car_front_end_mjf_parts.jpg" alt="Test car: front end from above with the MJF printed bulkheads, front wishbones and C-hub" width="360"></td>
+<td></td>
 </tr></table>
 
-The photos show a rear corner (End B) of the test car: left the bulkheads, the rear wishbone and the rear hub carrier (grey: MJF prints) with the damper, the camber link and the CVD drive shaft; right the same corner from above with the wheel mounted.
+The photos show a rear corner (End B) of the test car: left the bulkheads, the rear wishbone and the rear hub carrier (grey: MJF prints) with the damper, the camber link and the CVD drive shaft; right the same corner from above with the wheel mounted. The photo below shows the front end (End A) from above: the bulkheads, the front wishbones and the C-hub with the steering knuckle (grey: MJF prints, C-hub printed before the caster change) with the top brace, the steering, the dampers and the camber links.
 
 **Fit in the test car**
 * The MJF parts fit in the test car: lower and upper bulkheads, C-hubs, steering knuckles and wishbones (owner).
