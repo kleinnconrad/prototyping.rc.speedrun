@@ -25,6 +25,7 @@ Requires the packages cadquery and matplotlib.
 """
 import argparse
 import json
+import math
 import os
 import sys
 
@@ -49,28 +50,76 @@ EDGE_REPORT = {}                                            # edge treatment of 
 POSITIONS = [("End B, outer", "long", ("H02", "H01"), "rear"),
              ("End B, inner", "short", ("H08", "H07"), "rear"),
              ("End A, inner", "short", ("H26", "H27"), "front"),
-             ("End A, outer", "short", ("H32", "H33"), "front")]
+             ("End A, outer", "caster", ("H32", "H33"), "front")]
+KINDS = ("long", "short", "caster")
+# caster block (owner, 2026-12-01): a short block with the bores of the hinge pins higher, so the front hinge pins
+# rise toward End A by caster_block[0] degrees (caster from the hinge pins, as on the original car)
+
+
+def base_kind(kind):
+    """Kind whose dimensions a block uses: the caster block is a short block with higher bores."""
+    return "short" if kind == "caster" else kind
 
 
 def dims(p, kind):
     """(length, distance of the bores, distance of the mounting holes, length of the shoulder)."""
-    return (p[f"{kind}_length"], p[f"{kind}_pin_spacing"], p[f"{kind}_mount_spacing"], p[f"{kind}_shoulder_len"])
+    k = base_kind(kind)
+    return (p[f"{k}_length"], p[f"{k}_pin_spacing"], p[f"{k}_mount_spacing"], p[f"{k}_shoulder_len"])
+
+
+def caster_rise(p):
+    """Height by which the bores of the caster block lie higher: distance of the 2 front blocks along the car
+    times tan(caster_block angle); the front hinge pins then rise toward End A by that angle."""
+    holes = plate_holes()
+    ys = [(holes[ha][1] + holes[hb][1]) / 2 for _, _, (ha, hb), e in POSITIONS if e == "front"]
+    return abs(ys[1] - ys[0]) * math.tan(math.radians(p["caster_block"][0]))
+
+
+def bore_height(p, kind):
+    """Height of the axis of the bores above the bottom face of the block."""
+    return p["pin_h"] + (caster_rise(p) if kind == "caster" else 0.0)
+
+
+def caster_trim(p):
+    """Space of the lower bulkhead at End A with the clearance caster_block[1], in the coordinates of the caster
+    block (the lobes of the caster block are cut with it): the lower bulkhead shifted by the clearance in 14
+    directions (axes and diagonals) and united."""
+    name, kind, (ha, hb), end = next(q for q in POSITIONS if q[1] == "caster")
+    holes = plate_holes()
+    xm, ym = (holes[ha][0] + holes[hb][0]) / 2, (holes[ha][1] + holes[hb][1]) / 2
+    lower = bulkheads_at(load_params(LOWER), load_params(UPPER), end)[0]
+    cl = p["caster_block"][1]
+    dirs = [np.array(v, float) for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    dirs += [np.array((a, b, c_), float) / math.sqrt(3) for a in (1, -1) for b in (1, -1) for c_ in (1, -1)]
+    space = lower
+    for v in dirs:
+        space = space.fuse(lower.translate(cq.Vector(*(v * cl))))
+    space = space.translate(cq.Vector(-xm, -ym, -PLATE_T))              # plate -> block coordinates
+    if BULKHEAD_Y[end] < ym:                                             # the block is turned by 180 degrees
+        space = space.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 180)
+    return space
 
 
 def block_solid(p, kind):
     """Solid of a pivot block in block coordinates (cadquery Solid)."""
     length, pins, mounts, shoulder = dims(p, kind)
     c, w = pins / 2, p["width"]
+    zp = bore_height(p, kind)
     xs = length / 2 - shoulder                              # step from the shoulder down to the bar
     s = box(-c, c, -w / 2, w / 2, 0, p["bar_h"])
     for sx in (-1, 1):
         xa, xb = sorted((sx * xs, sx * c))
         s = s.fuse(box(xa, xb, -w / 2, w / 2, 0, p["shoulder_h"]))
-        s = s.fuse(cyl_y(p["lobe_r"], -w / 2, w / 2, sx * c, p["pin_h"]))
+        s = s.fuse(cyl_y(p["lobe_r"], -w / 2, w / 2, sx * c, zp))
+        if zp > p["pin_h"]:                                 # caster block: column below the raised lobe
+            xa, xb = sorted((sx * (c - p["lobe_r"]), sx * (c + p["lobe_r"])))
+            s = s.fuse(box(xa, xb, -w / 2, w / 2, 0, zp))
     for sx in (-1, 1):
         # blind bores of the hinge pin seats, open at y = +w/2
-        s = s.cut(cyl_y(p["pin_bore_d"] / 2, w / 2 - p["pin_bore_depth"], w / 2 + 1, sx * c, p["pin_h"]))
-        s = s.cut(cyl_z(p["mount_hole_d"] / 2, -1, p["height_max"] + 1, sx * mounts / 2, 0))
+        s = s.cut(cyl_y(p["pin_bore_d"] / 2, w / 2 - p["pin_bore_depth"], w / 2 + 1, sx * c, zp))
+        s = s.cut(cyl_z(p["mount_hole_d"] / 2, -1, zp + p["lobe_r"] + 1, sx * mounts / 2, 0))
+    if kind == "caster":
+        s = s.cut(caster_trim(p))                           # lobes clear of the lower bulkhead at End A
     # chamfer on each sharp outer edge (owner, 2026-11-23: chamfers only)
     ch, ang = p["edge_chamfer"]
     s, EDGE_REPORT[kind] = ET.treat(s.clean(), ch, None, (), ang)
@@ -89,7 +138,7 @@ def blocks_in_plate(p=None):
     side of their bulkhead (toward -y) are turned by 180 degrees about z."""
     p = p or load_params(PARAMS)
     holes = plate_holes()
-    solids = {k: block_solid(p, k) for k in ("long", "short")}
+    solids = {k: block_solid(p, k) for k in KINDS}
     placed = []
     for name, kind, (ha, hb), end in POSITIONS:
         (xa, ya), (xb, yb) = holes[ha], holes[hb]
@@ -138,15 +187,21 @@ def drawing(path, p, solids):
                 out.append((outer, poly))
         return out
 
-    fig = plt.figure(figsize=(15, 9.5))
+    fig = plt.figure(figsize=(15, 13.5))
     fig.suptitle("Pivot blocks (own design, partly based on the T410R; verified with a 3D printed prototype)",
                  fontsize=12, y=0.985)
     w = p["width"]
-    for row, kind in enumerate(("long", "short")):
+    names = {"long": "1 piece: End B, outer (H01/H02)", "short": "2 pieces: End B inner, End A inner",
+             "caster": f"1 piece: End A, outer (H32/H33); bores {caster_rise(p):.2f} higher, front hinge pins "
+                       f"{p['caster_block'][0]:g} deg (caster), lobes trimmed at the lower bulkhead"}
+    for row, kind in enumerate(KINDS):
         length, pins, mounts, shoulder = dims(p, kind)
-        n = "1 piece: End B, outer (H01/H02)" if kind == "long" else "3 pieces: End B inner, End A inner and outer"
+        n = names[kind]
+        zp = bore_height(p, kind)
+        hmax = zp + p["lobe_r"]
+        y0 = 0.68 - 0.315 * row
         # section along the block
-        ax = fig.add_axes([0.04, 0.53 - 0.47 * row, 0.6, 0.4])
+        ax = fig.add_axes([0.04, y0, 0.6, 0.27])
         for outer, poly in section_polys(solids[kind]):
             ax.add_patch(MPoly(poly, closed=True, fc="#3b4048" if outer else "white", ec="#1d2025", lw=0.8))
         ax.set_title(f"{kind.capitalize()} block ({n}): section y = 0", fontsize=10, loc="left")
@@ -157,20 +212,20 @@ def drawing(path, p, solids):
             ax.annotate("", (-xd, yy), (xd, yy), arrowprops=dict(arrowstyle="<->", lw=0.8))
             ax.text(0, yy + 0.25, label, ha="center", va="bottom", fontsize=8)
         xr = length / 2 + 2
-        for zz in (p["height_max"], p["shoulder_h"], p["pin_h"], p["bar_h"]):
+        for zz in (hmax, p["shoulder_h"], zp, p["bar_h"]):
             ax.plot([xr - 1, xr + 1], [zz, zz], color="k", lw=0.7)
             ax.text(xr + 1.5, zz, f"{zz:.1f}", va="center", fontsize=8)
-        ax.text(xr - 1, p["height_max"] + 1.2, "height above the\nbottom face", fontsize=7.5, va="bottom")
-        ys = p["height_max"] + 1.0
+        ax.text(xr - 1, hmax + 1.2, "height above the\nbottom face", fontsize=7.5, va="bottom")
+        ys = hmax + 1.0
         ax.annotate("", (length / 2 - shoulder, ys), (length / 2, ys), arrowprops=dict(arrowstyle="<->", lw=0.8))
         ax.text(length / 2 - shoulder / 2, ys + 0.25, f"shoulder {shoulder:g}", ha="center", va="bottom", fontsize=8)
         ax.text(0, p["bar_h"] + 0.4, "bar", ha="center", fontsize=8)
         ax.set_xlim(-length / 2 - 3, length / 2 + 9)
-        ax.set_ylim(yd - 2.6 * 3, p["height_max"] + 4.5)
+        ax.set_ylim(yd - 2.6 * 3, hmax + 4.5)
         ax.set_aspect("equal")
         ax.grid(True, color="#eeeeee", lw=0.6)
         # top view
-        ax2 = fig.add_axes([0.68, 0.53 - 0.47 * row, 0.3, 0.4])
+        ax2 = fig.add_axes([0.68, y0, 0.3, 0.27])
         ax2.add_patch(Rectangle((-length / 2, -w / 2), length, w, fc="#3b4048", ec="#1d2025", lw=0.8))
         for sx in (-1, 1):
             ax2.add_patch(Circle((sx * mounts / 2, 0), p["mount_hole_d"] / 2, fc="white", ec="#1d2025", lw=0.6))
@@ -202,7 +257,7 @@ def main():
     assert abs(p["lobe_r"] - (p["long_length"] - p["long_pin_spacing"]) / 2) < 1e-9
     assert abs(p["short_length"] - (p["short_pin_spacing"] + 2 * p["lobe_r"])) < 1e-9
     assert abs(p["pin_h"] - (p["height_max"] - p["lobe_r"])) < 1e-9
-    solids = {k: block_solid(p, k) for k in ("long", "short")}
+    solids = {k: block_solid(p, k) for k in KINDS}
     for kind, s in solids.items():
         stem = f"{OUT}/pivot_block_{kind}_T410R"
         valid, bb, vol = s.isValid(), s.BoundingBox(), s.Volume()

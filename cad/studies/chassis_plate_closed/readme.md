@@ -34,9 +34,11 @@ The study keeps the speedrun chassis plate (holes, windows, countersinks, thickn
 
 | Value | Current plate | Study |
 |:---|:---|:---|
-| Area of the outline | 42275 mm² | 45828 mm² (+3553 mm², +8 %) |
+| Area of the outline | 42275 mm² | 45847 mm² (+3572 mm², +8 %) |
 | Mass (6082) | 217 g | 236 g (+19 g) |
-| Full width (199.98 mm) | y = 85 to 207 mm | y = 60 to 240 mm |
+| Full width (199.98 mm) | y = 85 to 207 mm | y = 61 to 240 mm |
+
+* Values since the changes of 2026-12-01: rear hub carrier (bearing tube 2.0 mm lower: the rear axle and the rear tyres lie 2.0 mm lower relative to the plate) and front corner (5 degrees of caster from the tilted front hinge pins: the front axle lies 1.6 mm higher). Before: 45828 mm² (+3553 mm²), 236 g, full width from y = 60 mm.
 
 * Between the front and the rear tyres the plate has the full width; the diagonal edges of the current plate are filled up to the tyre zones (front: steering fan of the tyre up to the corner of the current outline at y = 258.24 mm, rear: tyre with the toe angle).
 * Beside the rear wishbones (in front of the rear axle) the plate follows the zones of the moving parts, with a round notch around each droop boss of the rear wishbones (3.0 mm clearance).
@@ -46,14 +48,14 @@ Checks of the script (3D distances, the new plate with its holes and windows):
 
 | Check | Result |
 |:---|:---|
-| Tyres, front (steering -35 to +45 degrees, droop 0 to 4 mm) | Smallest distance 3.82 mm (steering 35 degrees, droop 4 mm) |
+| Tyres, front (steering -35 to +45 degrees, droop 0 to 4 mm) | Smallest distance 3.90 mm (steering 35 degrees, droop 4 mm; before the front change of 2026-12-01: 3.82 mm) |
 | Tyres, rear (droop 0 to 4 mm) | Smallest distance 3.00 mm (droop 4 mm) |
 | Moving parts (droop 0 to 4 mm) | As the current plate: the wishbones reach the plate at a droop of 4 mm (0.00 mm front right and rear left, 0.36 and 0.35 mm on the other side); the new material is at least 1.0 mm below them |
 | Overlap with the parts of the assembly (static position) | None |
 
 ## Notes and open points
 * The droop of 4 mm is an assumption (as the tyre check of the front splitter). The wishbones reach the current plate at this droop already (droop stop on the plate); the droop screws set the real droop.
-* Roll: the full width (±100 mm) now reaches from y = 60 to 240 mm instead of 85 to 207 mm. At the ride height of 10 mm the edge of the plate touches the ground at a roll angle of approx. 5.7 degrees, as before (same width).
+* Roll: the full width (±100 mm) now reaches from y = 61 to 240 mm instead of 85 to 207 mm. At the ride height of 10 mm the edge of the plate touches the ground at a roll angle of approx. 5.7 degrees, as before (same width).
 * The body (ZooRacing Hellcat, 190 mm wide) is not modelled: the plate is 199.98 mm wide, as the current plate.
 * Tyres are cylinders (no rounded shoulders, no deformation): conservative.
 * Not checked: the bump stops and the dampers at full compression (the tyres and the uprights move away from the plate in bump).

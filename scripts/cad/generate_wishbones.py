@@ -38,7 +38,7 @@ import cadquery as cq
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import palette as P  # noqa: E402  (colour scheme of the CAD pictures)
 from generate_bulkhead_lower import box, cyl_y, cyl_z, load_params  # noqa: E402
-from generate_pivot_blocks import PARAMS as PIVOT, POSITIONS, PLATE_T, plate_holes  # noqa: E402
+from generate_pivot_blocks import PARAMS as PIVOT, POSITIONS, PLATE_T, plate_holes, base_kind, caster_rise  # noqa: E402
 from generate_top_brace_speedrun import BULKHEAD_Y  # noqa: E402
 import edge_treatment as ET  # noqa: E402
 
@@ -179,7 +179,7 @@ def pin_lines(pp=None):
             (xa, ya), (xb, yb) = holes[ha], holes[hb]
             xm, ym = (xa + xb) / 2, (ya + yb) / 2
             toward = 1 if BULKHEAD_Y[end] > ym else -1                 # side of the open bore
-            blocks.append((xm, ym, pp[f"{kind}_pin_spacing"] / 2, ym + toward * w / 2,
+            blocks.append((xm, ym, pp[f"{base_kind(kind)}_pin_spacing"] / 2, ym + toward * w / 2,
                            ym + toward * (w / 2 - depth)))
         blocks.sort(key=lambda b: b[1])
         (xa, ya, ca, fa, ba), (xb, yb, cb, fb, bb) = blocks
@@ -190,6 +190,43 @@ def pin_lines(pp=None):
             x_mid = pa[0] + (pb[0] - pa[0]) * (y_mid - ya) / (yb - ya)
             out[(end, side)] = ((x_mid, y_mid, PLATE_T + pp["pin_h"]), tuple(d), (ba, bb))
     return out
+
+
+def corner_tilt(end, pp=None):
+    """Tilt of the hinge pins of one end (caster from the hinge pins, owner 2026-12-01): (angle in degrees, point on
+    the axis of rotation). The axis is parallel to x through the bores of the inner pivot block; at End A the caster
+    block (outer block) holds the pins higher, so the front pins rise toward End A and the top of the kingpin tilts
+    toward the middle of the car. (0.0, None) when the pins of the end are horizontal."""
+    pp = pp or load_params(PIVOT)
+    if end != "front" or not any(k == "caster" for _, k, _, e in POSITIONS if e == end):
+        return 0.0, None
+    holes = plate_holes()
+    ys = sorted((holes[ha][1] + holes[hb][1]) / 2 for _, _, (ha, hb), e in POSITIONS if e == end)
+    ang = math.degrees(math.atan2(caster_rise(pp), ys[1] - ys[0]))
+    return ang, np.array([0.0, ys[0], PLATE_T + pp["pin_h"]])
+
+
+def tilt_matrix(end, pp=None):
+    """Rotation matrix of the tilt of one end (identity when the pins are horizontal)."""
+    ang = math.radians(corner_tilt(end, pp)[0])
+    c, s = math.cos(ang), math.sin(ang)
+    return np.array([[1.0, 0, 0], [0, c, -s], [0, s, c]])
+
+
+def tilt_point(end, v, pp=None):
+    """Point (chassis coordinates) of a corner built with horizontal hinge pins, moved with the tilt of the pins."""
+    ang, P = corner_tilt(end, pp)
+    if P is None:
+        return np.asarray(v, float)
+    return P + tilt_matrix(end, pp) @ (np.asarray(v, float) - P)
+
+
+def tilt_solid(end, s, pp=None):
+    """Solid of a corner built with horizontal hinge pins, moved with the tilt of the pins."""
+    ang, P = corner_tilt(end, pp)
+    if P is None:
+        return s
+    return s.rotate(cq.Vector(*P), cq.Vector(*(P + np.array([1.0, 0, 0]))), ang)
 
 
 def placement(origin, d, side):
@@ -213,21 +250,25 @@ def arm_frame(end, side, lines=None):
     return origin, phi, default != -out
 
 
-def place_arm(solid, end, side, lines=None):
-    """Place a solid given in arm coordinates on the chassis (see arm_frame)."""
+def place_arm(solid, end, side, lines=None, tilt=True):
+    """Place a solid given in arm coordinates on the chassis (see arm_frame); tilt: with the tilt of the hinge pins
+    of the end (caster block at End A)."""
     origin, phi, flip = arm_frame(end, side, lines)
     s = solid.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 180) if flip else solid
-    return s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), phi).translate(cq.Vector(*origin))
+    s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), phi).translate(cq.Vector(*origin))
+    return tilt_solid(end, s) if tilt else s
 
 
-def arm_point(end, side, pt, lines=None):
-    """Point given in arm coordinates in chassis plate coordinates (see arm_frame)."""
+def arm_point(end, side, pt, lines=None, tilt=True):
+    """Point given in arm coordinates in chassis plate coordinates (see arm_frame); tilt: with the tilt of the
+    hinge pins of the end."""
     origin, phi, flip = arm_frame(end, side, lines)
     x, y, z = pt
     if flip:
         y, z = -y, -z
     c, s_ = math.cos(math.radians(phi)), math.sin(math.radians(phi))
-    return np.array([origin[0] + c * x - s_ * y, origin[1] + s_ * x + c * y, origin[2] + z])
+    v = np.array([origin[0] + c * x - s_ * y, origin[1] + s_ * x + c * y, origin[2] + z])
+    return tilt_point(end, v) if tilt else v
 
 
 def arms_in_plate(p=None, pp=None):

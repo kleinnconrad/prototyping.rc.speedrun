@@ -6,6 +6,8 @@ The technical challenge primarily results from the chosen scale and the limited 
 
 The repository also contains a CAD model of the complete 1:10 on-road car: speedrun-specific parts (chassis plate, bulkheads, top brace, shock towers, front splitter) and further parts of the owner's own design (drive line, wishbones, running gear). Some parts are based on the Carten T410R, others deviate from it (for example the C-hubs and the steering knuckles). The status of each CAD component (verified, measures qualified or completely unqualified; purchased parts without status) is listed in the status tables in the section [speedrun chassis design](#speedrun-chassis-design) and in the [CAD readme](cad/readme.md#parts-of-the-speedrun-chassis).
 
+**Warning:** Always make a test print yourself and check it on your car (fit, tolerances, clearance to the wheels and rims) before you order an expensive manufacturing such as CNC milling. Details: [test car and manufacturing](cad/readme.md#test-car-and-manufacturing).
+
 The artefacts of this repository are:
 * CAD model of the 1:10 speedrun car in the `/cad` directory: STEP, STL and DXF files, parameter files and drawings, described in the [CAD readme](cad/readme.md)
 * Vehicle setup configurations in the `/setup_sheets` directory
@@ -60,7 +62,8 @@ The speedrun chassis is designed in this project for speeds over 130 km/h. It co
 
 | Part | Quantity | Status | Directory |
 |:---|---:|:---|:---|
-| Pivot blocks of the wishbones (long and short block) | 4 | $\color{green}\checkmark$ Verified | `cad/generic_parts/pivot_block` |
+| Pivot blocks of the wishbones (long and short block) | 3 | $\color{green}\checkmark$ Verified | `cad/generic_parts/pivot_block` |
+| Caster pivot block (End A, outer; hinge pin bores 3.43 mm higher for 5 degrees caster) | 1 | $\color{gold}\blacktriangle$ Measures qualified: new (2026-12-01), derived from the short block, not printed yet | `cad/generic_parts/pivot_block` |
 | Centre driveshaft with fixed metal pins | 1 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/driveshaft` |
 | Rear pinion shaft with pinion 17T, spur gear 72T, bearings and retaining pin | 1 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/rear_drive` |
 | Front pinion shaft with pinion 17T, bearings and retaining pin | 1 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/front_drive` |
@@ -69,9 +72,9 @@ The speedrun chassis is designed in this project for speeds over 130 km/h. It co
 | Spool (End A) with ring gear 42T and bearings | 1 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/diff` |
 | Front wishbones | 2 | $\color{green}\checkmark$ Verified (edge chamfers 0.3 mm added after the print) | `cad/generic_parts/wishbone` |
 | Rear wishbones | 2 | $\color{green}\checkmark$ Verified (edge chamfers 0.3 mm added after the print) | `cad/generic_parts/wishbone` |
-| Front C-hubs with 10 degrees caster (right and left part) | 2 | $\color{green}\checkmark$ Verified (3D print of the owner, fit checked); kingpin bores 4.9 mm with brass guide sleeves 4.8 mm and washers M3 (owner); MJF test print (nylon PA12) ordered for the test car | `cad/generic_parts/front_corner` |
-| Front steering knuckles | 2 | $\color{green}\checkmark$ Verified (3D print of the owner); MJF test print (nylon PA12) ordered for the test car | `cad/generic_parts/front_corner` |
-| Rear hub carriers | 2 | $\color{green}\checkmark$ Verified (3D print of the owner, fit checked); MJF test print (nylon PA12) ordered for the test car | `cad/generic_parts/rear_corner` |
+| Front C-hubs with 5 degrees caster (right and left part) | 2 | $\color{gold}\blacktriangle$ Measures qualified: the previous version (10 degrees caster) was verified (3D print of the owner, fit checked) and tested as MJF print in the test car, where the front wishbones rubbed on the rims; changed (2026-12-01): 5 degrees caster in the C-hub, 5 degrees from the caster pivot block; not printed yet. Kingpin bores 4.9 mm with brass guide sleeves 4.8 mm and washers M3 (owner) | `cad/generic_parts/front_corner` |
+| Front steering knuckles | 2 | $\color{green}\checkmark$ Verified (3D print of the owner); MJF test print (nylon PA12) fits in the test car (owner, 2026-12-01) | `cad/generic_parts/front_corner` |
+| Rear hub carriers | 2 | $\color{green}\checkmark$ Verified (3D print of the owner, fit checked); MJF test print (nylon PA12) in the test car; after the test bearing tube 2 mm lower and upper part 2 mm higher (the rear wishbone touched the rim), not printed yet | `cad/generic_parts/rear_corner` |
 | Axles with joint cup, hex hubs 12 mm | 4 + 4 | $\color{red}\times$ Completely unqualified | `cad/generic_parts/front_corner`, `cad/generic_parts/rear_corner` |
 | Bellcranks (symmetric, the same part on both sides) | 2 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/steering` |
 | Servo mount: top plate, fixed post, floating post; position of the servo and the horn | 1 set | $\color{green}\checkmark$ Verified (owner); the holes for the servo ears (positions assumed) are to be checked against the servo before printing | `cad/generic_parts/servo_mount` |
