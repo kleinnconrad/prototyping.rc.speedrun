@@ -39,7 +39,7 @@ Material: To be defined (e.g. 7075-T6). Quantity: 2. Status: verified. Scale of 
 ![Pivot block, short (End B inner, End A inner), technical drawing, sheet 2](pivot_block_short_T410R_technical_drawing_sheet_2.png)
 
 ## Pivot block, caster (End A, outer)
-Material: Nylon PA12 (MJF 3D print). Quantity: 1. Status: new (owner, 2026-12-01), not printed yet. Scale of the views: 5:1. 4 holes in the hole table.
+Material: Nylon PA12 (MJF 3D print). Quantity: 1. Status: measures qualified; new (owner, 2026-12-01), not printed yet. Scale of the views: 5:1. 4 holes in the hole table.
 
 **Sheet 1:** views, main dimensions, labels of the holes
 
