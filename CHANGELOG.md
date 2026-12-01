@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.1.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.0.0...v2.1.0) (2026-12-01)
+
+
+### Features
+
+* motor timing 11.25 degrees in the setup sheet ([62924bf](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/62924bf64f7c8165baf82d4d5496a75810f53203))
+
+
+### Bug Fixes
+
+* front caster split between C-hub and caster pivot block ([6badca1](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/6badca126a564744f9232f6f5ee43bcce3904092))
+* rear hub carrier, bearing tube 2 mm lower and upper part 2 mm higher ([404849e](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/404849e348745001f126e0a97b01a00e3f89d2b0))
+* sway bar tabs 2 mm further out, front splitter bosses 1 mm higher ([e10ec52](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/e10ec52cdb11532b387cb07bed6816d735a2524f))
+* sway bar tabs 2 mm further out, front splitter bosses 1 mm higher ([bb17439](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/bb17439564469fb5b9376a99fedcc669da82484b))
+
 ## [2.0.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v1.7.0...v2.0.0) (2026-11-24)
 
 
