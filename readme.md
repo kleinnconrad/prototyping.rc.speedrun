@@ -69,8 +69,8 @@ The speedrun chassis is designed in this project for speeds over 130 km/h. It co
 | Spool (End A) with ring gear 42T and bearings | 1 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/diff` |
 | Front wishbones | 2 | $\color{green}\checkmark$ Verified (edge chamfers 0.3 mm added after the print) | `cad/generic_parts/wishbone` |
 | Rear wishbones | 2 | $\color{green}\checkmark$ Verified (edge chamfers 0.3 mm added after the print) | `cad/generic_parts/wishbone` |
-| Front C-hubs with 10 degrees caster (right and left part) | 2 | $\color{green}\checkmark$ Verified (3D print of the owner, fit checked); kingpin bores 4.9 mm with brass guide sleeves 4.8 mm and washers M3 (owner); MJF test print (nylon PA12) ordered for the test car | `cad/generic_parts/front_corner` |
-| Front steering knuckles | 2 | $\color{green}\checkmark$ Verified (3D print of the owner); MJF test print (nylon PA12) ordered for the test car | `cad/generic_parts/front_corner` |
+| Front C-hubs with 10 degrees caster (right and left part) | 2 | $\color{green}\checkmark$ Verified (3D print of the owner, fit checked); kingpin bores 4.9 mm with brass guide sleeves 4.8 mm and washers M3 (owner); MJF test print (nylon PA12) fits in the test car (owner, 2026-12-01) | `cad/generic_parts/front_corner` |
+| Front steering knuckles | 2 | $\color{green}\checkmark$ Verified (3D print of the owner); MJF test print (nylon PA12) fits in the test car (owner, 2026-12-01) | `cad/generic_parts/front_corner` |
 | Rear hub carriers | 2 | $\color{green}\checkmark$ Verified (3D print of the owner, fit checked); MJF test print (nylon PA12) in the test car; after the test bearing tube 2 mm lower and upper part 2 mm higher (the rear wishbone touched the rim), not printed yet | `cad/generic_parts/rear_corner` |
 | Axles with joint cup, hex hubs 12 mm | 4 + 4 | $\color{red}\times$ Completely unqualified | `cad/generic_parts/front_corner`, `cad/generic_parts/rear_corner` |
 | Bellcranks (symmetric, the same part on both sides) | 2 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/steering` |

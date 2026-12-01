@@ -8,6 +8,7 @@
     * [Generic parts](#generic-parts)
     * [Purchased parts](#purchased-parts)
   * [Assembly file](#assembly-file)
+  * [Test car and manufacturing](#test-car-and-manufacturing)
 * [Speedrun chassis plate (wide) with longer motor window](#speedrun-chassis-plate-wide-with-longer-motor-window)
   * [Design of the speedrun chassis plate](#design-of-the-speedrun-chassis-plate)
   * [Longer motor window for a 3660 motor](#longer-motor-window-for-a-3660-motor)
@@ -98,8 +99,8 @@ Parts designed for the speedrun chassis.
 | Part | Quantity | Directory | Status | Order | Material | Mass |
 |:---|---:|:---|:---|:---|:---|---:|
 | [Speedrun chassis plate (wide) with longer motor window](#speedrun-chassis-plate-wide-with-longer-motor-window) | 1 | `/speedrun_parts/chassis/chassis_plate_speedrun_wide_motor10` | $\color{green}\checkmark$ Verified | CNC part (aluminium 6082) | Aluminium 6082 or carbon | 217 g (6082), 128 g (carbon) |
-| [Lower bulkhead](#lower-bulkhead) | 2 | `/speedrun_parts/bulkhead` | $\color{green}\checkmark$ Verified (sway bar tabs 2 mm further toward the outer end after the verification, owner, 2026-11-27) | MJF 3D print (nylon PA12) | Nylon PA12 (MJF 3D print) | 2 x 12 g |
-| [Upper bulkhead](#upper-bulkhead-new-design) | 2 | `/speedrun_parts/bulkhead` | $\color{green}\checkmark$ Verified | MJF 3D print (nylon PA12) | Nylon PA12 (MJF 3D print) | 2 x 19 g |
+| [Lower bulkhead](#lower-bulkhead) | 2 | `/speedrun_parts/bulkhead` | $\color{green}\checkmark$ Verified; MJF print fits in the test car (2026-12-01); sway bar tabs 2 mm further toward the outer end after the verification (owner, 2026-11-27) | MJF 3D print (nylon PA12) | Nylon PA12 (MJF 3D print) | 2 x 12 g |
+| [Upper bulkhead](#upper-bulkhead-new-design) | 2 | `/speedrun_parts/bulkhead` | $\color{green}\checkmark$ Verified; MJF print fits in the test car (2026-12-01) | MJF 3D print (nylon PA12) | Nylon PA12 (MJF 3D print) | 2 x 19 g |
 | [Speedrun top brace](#speedrun-top-brace) | 1 | `/speedrun_parts/chassis/top_brace_speedrun` | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | Carbon or 7075 | 14 g (carbon), 25 g (7075) |
 | [Speedrun front shock tower](#speedrun-shock-towers) | 1 | `/speedrun_parts/shock_tower` | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | Carbon or 7075 | 4.4 g (carbon), 7.7 g (7075) |
 | [Speedrun rear shock tower](#speedrun-shock-towers) | 1 | `/speedrun_parts/shock_tower` | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | Carbon or 7075 | 7.6 g (carbon), 13.4 g (7075) |
@@ -121,8 +122,8 @@ Own design of the owner, partly based on the T410R; parts that are manufactured 
 | [Spool (End A) with ring gear 42T and bearings](#differentials) | 1 | `/generic_parts/diff` | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification |
 | [Front wishbones](#wishbones) | 2 | `/generic_parts/wishbone` | $\color{green}\checkmark$ Verified (edge chamfers 0.3 mm and the blends of 2026-11-23 added after the print) |
 | [Rear wishbones](#wishbones) | 2 | `/generic_parts/wishbone` | $\color{green}\checkmark$ Verified (edge chamfers 0.3 mm and the blends of 2026-11-23 added after the print) |
-| [Front C-hubs with 10 degrees caster (right and left part)](#running-gear) | 2 | `/generic_parts/front_corner` | $\color{green}\checkmark$ Verified (3D print of the owner, fit checked); kingpin bores 4.9 mm with brass guide sleeves 4.8 mm and washers M3 (owner); MJF test print (nylon PA12) ordered for the test car |
-| [Front steering knuckles](#running-gear) | 2 | `/generic_parts/front_corner` | $\color{green}\checkmark$ Verified (3D print of the owner); MJF test print (nylon PA12) ordered for the test car |
+| [Front C-hubs with 10 degrees caster (right and left part)](#running-gear) | 2 | `/generic_parts/front_corner` | $\color{green}\checkmark$ Verified (3D print of the owner, fit checked); kingpin bores 4.9 mm with brass guide sleeves 4.8 mm and washers M3 (owner); MJF test print (nylon PA12) fits in the test car (owner, 2026-12-01) |
+| [Front steering knuckles](#running-gear) | 2 | `/generic_parts/front_corner` | $\color{green}\checkmark$ Verified (3D print of the owner); MJF test print (nylon PA12) fits in the test car (owner, 2026-12-01) |
 | [Rear hub carriers](#running-gear) | 2 | `/generic_parts/rear_corner` | $\color{green}\checkmark$ Verified (3D print of the owner, fit checked); MJF test print (nylon PA12) in the test car; after the test bearing tube 2 mm lower and upper part 2 mm higher (owner, 2026-12-01: the rear wishbone touched the rim), not printed yet |
 | [Axles with joint cup, hex hubs 12 mm](#running-gear) | 4 + 4 | `/generic_parts/front_corner`, `/generic_parts/rear_corner` | $\color{red}\times$ Completely unqualified |
 | [Bellcranks (symmetric, the same part on both sides)](#running-gear) | 2 | `/generic_parts/steering` | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification; technical drawing |
@@ -146,7 +147,7 @@ Parts that are purchased, not manufactured (owner, 2026-11-24). The assembly con
 
 Status: $\color{green}\checkmark$ verified (test print or on the car), $\color{gold}\blacktriangle$ measures qualified, no 3D print verification, $\color{red}\times$ completely unqualified. Purchased parts (assembly only, no part files) have no status. The parts marked red are first designs: they still need a lot of refinement (dimensions, strength, fit and function on the car) and are not ready for manufacturing.
 
-* Test car (owner, 2026-11-24): the bulkheads, the shock towers, the C-hubs, the steering knuckles and the rear hub carriers are installed in a test car first. The chassis plate, the top brace and the front splitter go directly into the speedrun car. The C-hubs, the knuckles and the hub carriers are ordered as MJF 3D prints (nylon PA12) as test parts; their technical drawings give nylon PA12 (MJF) with the MJF process tolerance; the final material is defined after the test. The battery tray is ordered as MJF 3D print (nylon PA12).
+* Test car (owner, 2026-11-24): the bulkheads, the shock towers, the C-hubs, the steering knuckles and the rear hub carriers are installed in a test car first. The chassis plate, the top brace and the front splitter go directly into the speedrun car. The C-hubs, the knuckles and the hub carriers are ordered as MJF 3D prints (nylon PA12) as test parts; their technical drawings give nylon PA12 (MJF) with the MJF process tolerance; the final material is defined after the test. The battery tray is ordered as MJF 3D print (nylon PA12). Fit of the MJF parts in the test car and the recommendation for the manufacturing (owner, 2026-12-01): see [test car and manufacturing](#test-car-and-manufacturing).
 * The masses are calculated from the volumes of the solid models (6082: 2.70 g/cm³, 7075: 2.81 g/cm³, carbon: 1.6 g/cm³, nylon PA12 (MJF): 1.01 g/cm³). Screws, bearings and the other parts of the car are not included.
 * The bulkheads are the same parts at both ends. At End A, they are rotated by 180 degrees, so that both pinions point to the middle of the car.
 * The end of the top brace with the obround is at End B (motor window, spur gear). End A is assumed to be the front (see [open points of the lower bulkhead](#open-points-of-the-lower-bulkhead)).
@@ -160,6 +161,30 @@ Status: $\color{green}\checkmark$ verified (test print or on the car), $\color{g
 * The image shows an overall view, a side view, a top view and three close-ups:
   * both ends with the bulkheads, the shock tower, the corners of the running gear, the dampers and the sway bar, seen from the outer end;
   * the drive line at End B (spur gear, motor mount with cap, cup joint), seen from the middle of the car, without the top brace and the shock tower.
+
+### Test car and manufacturing
+The MJF prints (nylon PA12) of the test parts are installed in the test car (owner, 2026-12-01).
+
+<table><tr>
+<td><img src="../photos/test_car_rear_corner_mjf_parts.jpg" alt="Test car: rear corner with the MJF printed bulkheads, rear wishbone and rear hub carrier" width="360"></td>
+<td><img src="../photos/test_car_rear_corner_mjf_parts_wheel.jpg" alt="Test car: rear corner from above with the wheel mounted" width="360"></td>
+</tr></table>
+
+The photos show a rear corner (End B) of the test car: left the bulkheads, the rear wishbone and the rear hub carrier (grey: MJF prints) with the damper, the camber link and the CVD drive shaft; right the same corner from above with the wheel mounted.
+
+**Fit in the test car**
+* The MJF parts fit in the test car: lower and upper bulkheads, C-hubs, steering knuckles and wishbones (owner).
+* Exception: the rear hub carrier. With the wheel mounted, the rear wishbone touched the rim. The hub carrier is changed (bearing tube 2 mm lower, upper part 2 mm higher, see [running gear](#running-gear)); the changed part is not printed yet.
+
+**Tolerances: be careful**
+* Several interfaces are based on caliper values and photos of the original parts (positions from photos: accuracy approx. ±0.5 mm). The MJF process tolerance is approx. ±0.3 mm (technical drawings).
+* Bores for pins and sleeves can be undersized after the print: ream them to size instead of pressing parts in (C-hub Ø3.0 mm, rear hub carrier Ø3.1 mm, wishbones Ø3.2 mm, kingpin bores of the C-hub and bores of the steering bridge Ø4.9 mm). Check the bearing seats (press fits) and the threads before the assembly.
+* Check each part on the car before use. The rear hub carrier was verified with a 3D print of the owner and still needed a change after the test in the car.
+
+**Manufacturing: MJF print recommended**
+* Recommendation (owner, 2026-12-01): make the three-dimensional parts only as MJF 3D prints in nylon PA12 (bulkheads, C-hubs, steering knuckles, hub carriers, wishbones, pivot blocks, steering parts, servo mount, motor mount, battery tray, front splitter). A part that does not fit can be corrected and printed again.
+* CNC milling is not recommended for these parts: it is expensive, and with these designs (dimensions from measurements of the original parts, tight fits, tolerances verified only with prints) the risk is high that an expensive part does not fit. This also applies to the bulkheads, whose model, edge treatment and technical drawings are prepared for CNC milling from 7075-T6.
+* The flat plates are made from their DXF files as before: the speedrun chassis plate as CNC part (aluminium 6082), the top brace and the shock towers as 2D milled carbon plates.
 
 ## Speedrun chassis plate (wide) with longer motor window
 * **Author:** [@kleinnconrad](https://github.com/kleinnconrad)
@@ -304,7 +329,7 @@ All files are stored in the directory `/speedrun_parts/chassis/top_brace_speedru
 
 ## Lower bulkhead
 * **Author:** [@kleinnconrad](https://github.com/kleinnconrad)
-* **Description:** CAD model of the lower half of the gear box (bulkhead) of the Carten T410R. The original part is the plastic part ("Gear box"), which is used at the front and at the rear. The model is designed for a CNC part made of 7075-T6. The ordered parts are MJF 3D prints from nylon PA12. The interfaces to the chassis plate, the bearings, the gears, the upper bulkhead and the sway bar follow the original part. The shape is designed to match the [upper bulkhead](#upper-bulkhead-new-design) (see [design of the lower bulkhead](#design-of-the-lower-bulkhead)).
+* **Description:** CAD model of the lower half of the gear box (bulkhead) of the Carten T410R. The original part is the plastic part ("Gear box"), which is used at the front and at the rear. The model is designed for a CNC part made of 7075-T6. The ordered parts are MJF 3D prints from nylon PA12; MJF print is recommended, CNC milling is not (see [test car and manufacturing](#test-car-and-manufacturing)). The interfaces to the chassis plate, the bearings, the gears, the upper bulkhead and the sway bar follow the original part. The shape is designed to match the [upper bulkhead](#upper-bulkhead-new-design) (see [design of the lower bulkhead](#design-of-the-lower-bulkhead)).
 * **Status:** $\color{green}\checkmark$ Verified (test prints: see [test print of the lower bulkhead](#measurement-basis-and-test-print-of-the-lower-bulkhead)). The interfaces are based on caliper measurements of the original part. Some positions are taken from photos (accuracy approx. +-0.5 mm) or derived from the caliper values (see [measurement basis of the lower bulkhead](#measurement-basis-and-test-print-of-the-lower-bulkhead)). After the verification, the sway bar tabs are 2.0 mm further toward the outer end (owner, 2026-11-27: so that the stock sway bars work; see [interfaces](#interfaces-and-files-of-the-lower-bulkhead)).
 
 ![Views of the lower bulkhead](../photos/cad_bulkhead_lower_preview.png)
