@@ -295,7 +295,7 @@ def parts():
         dict(key="hub_carrier", folder="cad/generic_parts/rear_corner", step="hub_carrier_end_b.step",
              stem="hub_carrier_end_b", title="Rear hub carrier (same part on both sides)", number="HC", auto_angles=False,
              frame=(Rh, Oh), **TEST_MATERIAL, quantity="2 (the same part on both sides)",
-             edges=EDGES_TREATED, status="verified; MJF test print ordered",
+             edges=EDGES_TREATED, status="verified; changed after the MJF test print (2026-12-01)",
              frame_note=f"Drawing frame: frame of the rear wishbone, origin O on the axis of the outer hinge pin in the middle "
                         f"of the tube on the pin, x along the axle (toward the wheel), y along the hinge pin, z up; the STEP file "
                         f"is in the assembly position of the right side (toe of the wishbone {np.degrees(np.arctan2(Rh[1, 0], Rh[0, 0])):.2f} "
@@ -323,9 +323,13 @@ def parts():
                     "below the axis of the pin: the screw lies fully in the thread with its tip on the pin).",
                     f"Thread M3 through the top tab for the ball stud of the rear camber link: axis {hl['x1'] - hl['stud_x']:.1f} "
                     "from the outer face of the bearing tube, on the middle plane.",
-                    "Gusset on the outer face of the web, from the top face at 60 deg down onto the bearing tube. Shape "
+                    f"Gusset on the outer face of the web, from the top face at {rgp['rear_carrier_gusset'][1]:g} deg down onto the bearing tube. Shape "
                     "(owner, 2026-11-23): inner end of the top tab a half circle R4.6 seen from above, blend 2.0 x 2.0 "
                     "between the column and the bearing tube on the side of the chassis.",
+                    f"Changed after the MJF test print in the test car (owner, 2026-12-01; the rear wishbone touched the "
+                    f"rim): bearing tube 2.0 lower (axle {hl['za']:.1f} instead of 15.1 above the hinge pin), height of the part and "
+                    f"camber stud unchanged, so the part above the bearing tube is 2.0 higher; gusset {rgp['rear_carrier_gusset'][1]:g} deg "
+                    f"instead of 60 deg.",
                     "Movement on the wishbone: the camber link holds the top of the part, it turns on the outer hinge pin "
                     "when the suspension moves; checked from -25 to +25 deg against the rear wishbone (no overlap)."]),
         dict(key="front_splitter", folder="cad/speedrun_parts/front_splitter", step="front_splitter_one_piece_end_a.step",

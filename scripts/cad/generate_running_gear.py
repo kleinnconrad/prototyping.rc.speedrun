@@ -538,7 +538,7 @@ def rear_corner(p, d, c):
     outer hinge pin, x along the arm, y along the pin: toe): tube on the outer hinge pin (bore 3.1 for the pin 3.0)
     between 2 spacers 3x7x3, the pin secured from below with a grub screw M3; bearing tube 10 long whose outer end is
     flush with the tube on the pin (outer end of the part), 2 bearings 5x10x4 in the ends of the tube, separated by
-    a lip 1.0 high; lower end of the bearing tube 11.4 above the outer lower end of the tube on the pin; web on the
+    a lip 1.0 high; lower end of the bearing tube 9.4 above the outer lower end of the tube on the pin (before 11.4); web on the
     inner end of the tube and a sloped arm up to the top tab, 30.4 above the outer lower end of the tube on the pin;
     camber stud bore 13.7 from the outer face of the bearing tube (the outer ball of the rear camber link sits on its
     stud); outer hinge pin, axle group."""

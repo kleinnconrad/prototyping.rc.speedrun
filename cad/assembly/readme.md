@@ -27,9 +27,9 @@
 | Track front (End A) | 177.7 mm | Outer face to outer face of the hex hubs |
 | Track rear (End B) | 173.7 mm | Outer face to outer face of the hex hubs |
 | Axle height front | 22.0 mm | From the bottom face of the chassis plate |
-| Axle height rear | 21.7 mm | From the bottom face of the chassis plate |
+| Axle height rear | 19.7 mm | From the bottom face of the chassis plate |
 | Ride height front | 10.0 mm | Ground to the bottom face of the chassis plate (wheel radius 32, wheels not modelled) |
-| Ride height rear | 10.3 mm | Ground to the bottom face of the chassis plate (wheel radius 32, wheels not modelled) |
+| Ride height rear | 12.3 mm | Ground to the bottom face of the chassis plate (wheel radius 32, wheels not modelled) |
 | Height of the front shock tower | 53.3 mm | From the bottom face of the chassis plate |
 | Width of the front splitter | 187.0 mm | Front splitter (End A) |
 | Distance of the front kingpin axes | 131.3 mm | At the height of the front axle |

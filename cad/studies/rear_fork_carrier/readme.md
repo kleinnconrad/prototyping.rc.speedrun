@@ -81,7 +81,7 @@ Results of `generate_rear_fork_carrier_study.py`:
 | Interference of the study parts (right and left wishbone, 2 hub carriers, shims, pins) with the other parts of the assembly and with each other, middle position of the shims | 0 mm³ |
 | Hub carrier above the column against the hub carrier of the build | Identical (difference 0 mm³) |
 | Distance of the wishbone to the CVD drive shaft (static) | 3.56 mm (build: 3.56 mm) |
-| Swing of the hub carrier on the pin relative to the wishbone, -25 to +25 degrees in steps of 2.5 degrees (positive: top of the hub carrier toward the outside of the car) | Free over the whole range. Smallest distance 1.31 mm from -10 to +25 degrees, 1.02 mm at -15 degrees, 0.70 mm at -20 degrees and 0.35 mm at -25 degrees (fork to the neck of the wishbone) |
+| Swing of the hub carrier on the pin relative to the wishbone, -25 to +25 degrees in steps of 2.5 degrees (positive: top of the hub carrier toward the outside of the car) | Free from -20 to +25 degrees: smallest distance 1.31 mm from -10 to +25 degrees, 0.95 mm at -15 degrees and 0.26 mm at -20 degrees (fork to the neck of the wishbone); overlap 0.015 mm³ at -22.5 degrees and 0.75 mm³ at -25 degrees. Since 2026-12-01 the bearing tube of the hub carrier is 2.0 mm lower, as in the build; before: free over the whole range, 1.02 mm at -15, 0.70 mm at -20 and 0.35 mm at -25 degrees |
 | End positions of the shims (-1.5 and +1.5 mm): hub carrier and axle group moved along the pin, against all other parts and the fixed pin (the CVD drive shaft and the camber link of this corner follow the hub carrier and are left out) | 0 mm³ in both positions |
 
 ## Open points
@@ -89,7 +89,7 @@ Results of `generate_rear_fork_carrier_study.py`:
 * **Grub screw in the tongue:** the thread M3 is cut into the boss under the printed tongue (as in the hub carrier of the build); the pin turns in the bores Ø3.1 mm of the lugs of the hub carrier.
 * **Right and left wishbone:** 2 parts to print instead of one part for both sides.
 * **Bridge of the fork:** 5.0 mm of material remain between the lower face of the bridge and the bearing seats.
-* **Swing range:** the free range of ±25 degrees is to be compared with the suspension travel (not checked).
+* **Swing range:** the free range of -20 to +25 degrees is to be compared with the suspension travel (not checked for the study). In the build, the camber link and the wishbone reach their dead point in droop at a relative angle of approx. -21 degrees (see the rear corner in the CAD readme).
 * **Shims:** shims 3x6x0.5 are to be bought.
 * **Camber link:** the wheelbase adjustment moves the camber stud by up to 1.5 mm along the car; the angle of the rod ends is not checked.
 * **Front wishbone:** the front corner keeps the C-hub between 2 lugs of the wishbone; the study covers the rear corner only.
