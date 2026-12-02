@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.1](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.1.0...v2.1.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* front caster split 4 degrees in the C-hub and 6 degrees from the caster block ([7da6686](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/7da66869767a0d692b91b8087492fe7c9ba18d70))
+* front caster split 4 degrees in the C-hub and 6 degrees from the caster block ([be25707](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/be25707c6a6e1334e17d2680c12faa6e25d6c403))
+
 ## [2.1.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.0.0...v2.1.0) (2026-12-01)
 
 
