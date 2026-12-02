@@ -14,7 +14,7 @@ The artefacts of this repository are:
 * Architecture decision records (ADRs) in the `/architecture` directory
 * System specification in the `specs/full_spec.yaml` file
 
-<img src="photos/rc_car_speedrun_parts_top_view.jpg" alt="Top view of the car without the body, with the custom chassis plate, the custom top brace, the custom front splitter and the custom battery tray" width="480">
+<img src="photos/rc_car_speedrun_parts_oblique_view.jpg" alt="Car without the body, seen obliquely from the front, with the custom chassis plate, the custom top brace, the custom front splitter and the custom battery tray" width="640">
 
 The photo shows the car without the body in the version with the custom chassis plate, the custom top brace, the custom front splitter and the custom battery tray (speedrun chassis plate, speedrun top brace, speedrun front splitter and speedrun battery tray, see [speedrun chassis design](#speedrun-chassis-design)). Apart from these four parts, the car has the parts of the manufacturers (Carten T410R kit and purchased components).
 
