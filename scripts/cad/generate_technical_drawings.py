@@ -166,7 +166,7 @@ def parts():
                     step=f"c_hub_end_a_{name}.step", stem=f"c_hub_end_a_{name}",
                     title=f"Front C-hub, {name}", number="CH-R" if side > 0 else "CH-L", frame=(Rc, O_),
                     **TEST_MATERIAL, quantity="1",
-                    edges=EDGES_TREATED, status="measures qualified; changed after the MJF test print (2026-12-01): caster 5 deg; not printed yet",
+                    edges=EDGES_TREATED, status="measures qualified; changed after the MJF test print: caster 4 deg (2026-12-02); not printed yet",
                     frame_note=f"Drawing frame: origin O on the axis of the outer hinge pin in the middle of the lug, axes as "
                                f"in the chassis plate coordinates (x across the car, y along the car, z up); the STEP file is "
                                f"in the assembly position: O = ({O_[0]:.2f}, {O_[1]:.3f}, {O_[2]:.2f}).",
@@ -268,13 +268,14 @@ def parts():
              stem="pivot_block_caster_T410R", title="Pivot block, caster (End A, outer)",
              dims=[("F", (-20.7, 0, PB_ZC), (20.7, 0, PB_ZC), "h", "below", None), ("T", (-14.56, 0, 0), (14.56, 0, 0), "h", "below", None)],
              number="PB-C", material="Nylon PA12 (MJF 3D print)", density=1.01, density_txt="PA12", quantity="1", tol=MJF_TOL,
-             edges="chamfer 0.3 (modelled)", status="measures qualified; new (owner, 2026-12-01), not printed yet",
+             edges="chamfer 0.3 (modelled)", status="measures qualified; new (owner, 2026-12-01; 6 deg since 2026-12-02), not printed yet",
              sections=[dict(label="B", point=(0, 0, 0), d=(0, -1, 0), x=(1, 0, 0), title="Section B-B (axes of the bores)",
                             callouts=[((-20.7, 0, PB_ZC + 2.5), "Ø5.0, depth 4.7 (2x)", (-14, 16))])],
              notes=[f"Caster block (owner, 2026-12-01): short block with the bores of the hinge pins {PB_ZC - 4.6:.2f} higher "
                     f"(axis {PB_ZC:.2f} above the bottom face instead of 4.6); the front hinge pins rise toward End A by "
-                    f"{PB_ANG:g} deg (caster from the hinge pins; {PB_ANG:g} deg more in the C-hub, together 10 deg).",
-                    "The lobes are trimmed where they would touch the lower bulkhead at End A (clearance 0.5); wall around "
+                    f"{PB_ANG:g} deg (caster from the hinge pins; {rgp['caster']:g} deg more in the C-hub, together "
+                    f"{PB_ANG + rgp['caster']:g} deg).",
+                    f"The lobes are trimmed where they would touch the lower bulkhead at End A (clearance {pb['caster_block'][1]:g}); wall around "
                     "the bores at least 0.5 on the side of the bulkhead (short block: 1.8). Check the fit with the inserts.",
                     "Threads M3 for the countersunk screws from below through the chassis plate. MJF print recommended "
                     "(test print on the car first)."]),
