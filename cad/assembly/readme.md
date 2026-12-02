@@ -21,14 +21,14 @@
 | Overall length | 421.4 mm | Sway bar holder (End B) to front splitter (End A) |
 | Overall width, width of the chassis plate | 200.0 mm | Chassis plate |
 | Overall height | 61.6 mm | Bottom face of the chassis plate to the top of the rear shock tower |
-| Wheelbase | 257.6 mm | Axle axes at the outer faces of the hex hubs |
-| Front overhang | 122.9 mm | Front axle axis to the front splitter |
+| Wheelbase | 257.5 mm | Axle axes at the outer faces of the hex hubs |
+| Front overhang | 123.0 mm | Front axle axis to the front splitter |
 | Rear overhang | 40.8 mm | Rear axle axis to the sway bar holder |
 | Track front (End A) | 177.7 mm | Outer face to outer face of the hex hubs |
 | Track rear (End B) | 173.7 mm | Outer face to outer face of the hex hubs |
-| Axle height front | 23.6 mm | From the bottom face of the chassis plate |
+| Axle height front | 23.9 mm | From the bottom face of the chassis plate |
 | Axle height rear | 19.7 mm | From the bottom face of the chassis plate |
-| Ride height front | 8.4 mm | Ground to the bottom face of the chassis plate (wheel radius 32, wheels not modelled) |
+| Ride height front | 8.1 mm | Ground to the bottom face of the chassis plate (wheel radius 32, wheels not modelled) |
 | Ride height rear | 12.3 mm | Ground to the bottom face of the chassis plate (wheel radius 32, wheels not modelled) |
 | Height of the front shock tower | 53.3 mm | From the bottom face of the chassis plate |
 | Width of the front splitter | 187.0 mm | Front splitter (End A) |

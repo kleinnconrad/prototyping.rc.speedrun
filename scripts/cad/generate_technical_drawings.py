@@ -166,7 +166,7 @@ def parts():
                     step=f"c_hub_end_a_{name}.step", stem=f"c_hub_end_a_{name}",
                     title=f"Front C-hub, {name}", number="CH-R" if side > 0 else "CH-L", frame=(Rc, O_),
                     **TEST_MATERIAL, quantity="1",
-                    edges=EDGES_TREATED, status="measures qualified; changed after the MJF test print (2026-12-01): caster 5 deg; not printed yet",
+                    edges=EDGES_TREATED, status="verified (owner, 2026-12-02); caster 4 deg",
                     frame_note=f"Drawing frame: origin O on the axis of the outer hinge pin in the middle of the lug, axes as "
                                f"in the chassis plate coordinates (x across the car, y along the car, z up); the STEP file is "
                                f"in the assembly position: O = ({O_[0]:.2f}, {O_[1]:.3f}, {O_[2]:.2f}).",
@@ -268,13 +268,14 @@ def parts():
              stem="pivot_block_caster_T410R", title="Pivot block, caster (End A, outer)",
              dims=[("F", (-20.7, 0, PB_ZC), (20.7, 0, PB_ZC), "h", "below", None), ("T", (-14.56, 0, 0), (14.56, 0, 0), "h", "below", None)],
              number="PB-C", material="Nylon PA12 (MJF 3D print)", density=1.01, density_txt="PA12", quantity="1", tol=MJF_TOL,
-             edges="chamfer 0.3 (modelled)", status="measures qualified; new (owner, 2026-12-01), not printed yet",
+             edges="chamfer 0.3 (modelled)", status="measures qualified; new (owner, 2026-12-01; 6 deg since 2026-12-02), not printed yet",
              sections=[dict(label="B", point=(0, 0, 0), d=(0, -1, 0), x=(1, 0, 0), title="Section B-B (axes of the bores)",
                             callouts=[((-20.7, 0, PB_ZC + 2.5), "Ø5.0, depth 4.7 (2x)", (-14, 16))])],
              notes=[f"Caster block (owner, 2026-12-01): short block with the bores of the hinge pins {PB_ZC - 4.6:.2f} higher "
                     f"(axis {PB_ZC:.2f} above the bottom face instead of 4.6); the front hinge pins rise toward End A by "
-                    f"{PB_ANG:g} deg (caster from the hinge pins; {PB_ANG:g} deg more in the C-hub, together 10 deg).",
-                    "The lobes are trimmed where they would touch the lower bulkhead at End A (clearance 0.5); wall around "
+                    f"{PB_ANG:g} deg (caster from the hinge pins; {rgp['caster']:g} deg more in the C-hub, together "
+                    f"{PB_ANG + rgp['caster']:g} deg).",
+                    f"The lobes are trimmed where they would touch the lower bulkhead at End A (clearance {pb['caster_block'][1]:g}); wall around "
                     "the bores at least 0.5 on the side of the bulkhead (short block: 1.8). Check the fit with the inserts.",
                     "Threads M3 for the countersunk screws from below through the chassis plate. MJF print recommended "
                     "(test print on the car first)."]),
@@ -1029,9 +1030,52 @@ SHEET_TEXT = {1: "views, main dimensions, labels of the holes",
 
 # sections of a directory readme in front of the overview (heading, lines), extra rows of the file table and extra
 # lines of the generation section
+CASTER_SPLIT = "Caster of the front corner: split between C-hub and caster block"
 FOLDER_EXTRA = {
     "cad/generic_parts/front_corner": {
-        "sections": [("Kingpin of the C-hub: sleeves and washers to buy", [
+        "sections": [(CASTER_SPLIT, [
+            "The front corner has 10 degrees of caster (setup sheet 4). The caster comes from 2 parts:",
+            "",
+            "| Part | Caster | Folder |",
+            "|:---|:---|:---|",
+            "| C-hub (right and left, this folder) | 4 degrees, built in between the bore of the outer hinge pin and the "
+            "kingpin bores, as the stock T410R C-hub | `front_corner` |",
+            "| Caster pivot block (End A, outer) | 6 degrees: the bores of the front hinge pins lie 4.12 mm higher than on "
+            "the short block, so the front hinge pins rise toward End A and the whole front corner (wishbones, C-hubs, "
+            "knuckles, wheels) turns with them | [`pivot_block`](../pivot_block/readme.md#caster-block) |",
+            "| Total in the car | 10 degrees (top of the kingpin toward the middle of the car) | |",
+            "",
+            "**Issue with 10 degrees in the C-hub** (first version, MJF test print in the test car, owner 2026-12-01):",
+            "* The first C-hub had the full 10 degrees built in, the front hinge pins were horizontal.",
+            "* The lower kingpin bore has to stay inside the lower arm of the C-hub, which sits between the rails of the "
+            "wishbone. With 10 degrees the kingpin axis runs far toward the front at the height of the lower arm, so the "
+            "axle had to lie 2.0 mm behind the middle of the wishbone: the wheel moved backward, the wishbone stayed "
+            "where it was.",
+            "* Result: the lower front edge of the front outer lug of the wishbone was 23.7 mm from the axle and rubbed "
+            "on the inside of the rim, also straight ahead. The original car with the stock C-hub and the same rims does "
+            "not rub.",
+            "",
+            "**Fix** (owner, 2026-12-01 and 2026-12-02):",
+            "* Less caster in the C-hub moves the axle forward over the wishbone. With 4 degrees the lower kingpin bore "
+            "lies at the same place in the lower arm as with 5 degrees (walls 1.74 mm front, 3.06 mm rear).",
+            "* The rest of the caster comes from the front hinge pins, tilted by the caster pivot block. The original "
+            "car gets this tilt from shims under the front pivot block; here a shim under the short block would run "
+            "into the lower bulkhead, so the block itself has the higher bores.",
+            "* Distance of the lug corner from the axle, straight ahead (model):",
+            "",
+            "| Caster in the C-hub | Axle behind the middle of the wishbone | Lug corner to the axle |",
+            "|:---|:---|:---|",
+            "| 10 degrees, pins horizontal (printed, rubbed) | 2.0 mm | 23.69 mm |",
+            "| 5 degrees + 5 degrees from the caster block (2026-12-01) | 0.5 mm | 22.83 mm |",
+            "| 4 degrees + 6 degrees from the caster block (2026-12-02, current) | 0.27 mm | 22.70 mm |",
+            "",
+            "* Status: the C-hubs with 4 degrees are verified (owner, 2026-12-02); the caster block is not printed yet. "
+            "Check the clearance between "
+            "the wishbone and the rim on the car (inner diameter of the rim of the owner: 45.25 mm). The model does not "
+            "contain the wheels; the open points are listed in the [CAD readme](../../readme.md#running-gear).",
+            "* Side effect of the tilt: the edges of the end faces of the tube on the inner hinge pin touch the faces "
+            "of the inner front pivot block (0.79 mm³ in the model), as on the original car with shims."]),
+                     ("Kingpin of the C-hub: sleeves and washers to buy", [
             "Owner (2026-11-22): the knuckle mounts to the C-hub with standard parts instead of the Carten flanged "
             "sleeves. Per kingpin a plain brass spacer sleeve and a washer M3 take the place of the flanged sleeve.",
             "",
@@ -1088,6 +1132,18 @@ FOLDER_EXTRA = {
         "generate": ["", "The explanation picture of the kingpin is generated from the assembly STEP file (after "
                      "`scripts/cad/generate_speedrun_assembly.py`):", "", "```bash",
                      "python scripts/cad/generate_kingpin_stack_drawing.py", "```"],
+    },
+    "cad/generic_parts/pivot_block": {
+        "sections": [("Caster block", [
+            "* The outer pivot block at End A is a caster block: a short block with the bores of the hinge pins 4.12 mm "
+            "higher (axis 8.72 mm above the bottom face instead of 4.6 mm). The front hinge pins rise toward End A by 6 "
+            "degrees and give 6 of the 10 degrees of caster; the C-hub has the other 4 degrees (owner, 2026-12-02; "
+            "2026-12-01: 5 + 5 degrees).",
+            "* Reason: with the full 10 degrees in the C-hub the front wishbones rubbed on the rims of the test car. "
+            "Description of the split and of the issue: [front corner readme]"
+            "(../front_corner/readme.md#caster-of-the-front-corner-split-between-c-hub-and-caster-block).",
+            "* The lobes are trimmed 0.6 mm clear of the lower bulkhead at End A (remaining clearance 0.42 mm); the wall "
+            "around the bores is at least 0.5 mm. Base, bar and shoulders as the short block."])],
     },
     "cad/generic_parts/steering": {
         "sections": [("Bridge joint: sleeves and washers to buy", [

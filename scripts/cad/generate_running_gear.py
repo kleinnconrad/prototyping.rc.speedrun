@@ -8,8 +8,8 @@ follows the principle of the T410R and deviates from it where the function requi
 with their source: cad/generic_parts/running_gear_parameters.json.
 
 Placement (chassis plate coordinates): front corner built with horizontal hinge pins at the ride height 10 mm (setup
-sheet 4) and 5 degrees of caster in the C-hub, then turned with the front hinge pins, which rise toward End A by 5
-degrees (caster block, owner 2026-12-01; together 10 degrees of caster); rear axle height from the hub carrier
+sheet 4) and 4 degrees of caster in the C-hub (as the stock T410R C-hub), then turned with the front hinge pins, which
+rise toward End A by 6 degrees (caster block, owner 2026-12-02; together 10 degrees of caster); rear axle height from the hub carrier
 with the wishbones horizontal (ride height 12.3 mm in the model, setup sheet 4: 15 mm), rear
 wheel centres as the original car at +-80.5 mm (overall width 187 mm over tyres of 26 mm), front 2 mm further out
 (front wishbone 51.7 mm for the front CVD drive shafts, owner), caster 10 degrees front, rear toe from the pivot blocks.

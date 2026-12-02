@@ -63,7 +63,7 @@ The speedrun chassis is designed in this project for speeds over 130 km/h. It co
 | Part | Quantity | Status | Directory |
 |:---|---:|:---|:---|
 | Pivot blocks of the wishbones (long and short block) | 3 | $\color{green}\checkmark$ Verified | `cad/generic_parts/pivot_block` |
-| Caster pivot block (End A, outer; hinge pin bores 3.43 mm higher for 5 degrees caster) | 1 | $\color{gold}\blacktriangle$ Measures qualified: new (2026-12-01), derived from the short block, not printed yet | `cad/generic_parts/pivot_block` |
+| Caster pivot block (End A, outer; hinge pin bores 4.12 mm higher for 6 degrees caster) | 1 | $\color{gold}\blacktriangle$ Measures qualified: new (2026-12-01; 6 degrees since 2026-12-02), derived from the short block, not printed yet | `cad/generic_parts/pivot_block` |
 | Centre driveshaft with fixed metal pins | 1 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/driveshaft` |
 | Rear pinion shaft with pinion 17T, spur gear 72T, bearings and retaining pin | 1 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/rear_drive` |
 | Front pinion shaft with pinion 17T, bearings and retaining pin | 1 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/front_drive` |
@@ -72,7 +72,7 @@ The speedrun chassis is designed in this project for speeds over 130 km/h. It co
 | Spool (End A) with ring gear 42T and bearings | 1 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/diff` |
 | Front wishbones | 2 | $\color{green}\checkmark$ Verified (edge chamfers 0.3 mm added after the print) | `cad/generic_parts/wishbone` |
 | Rear wishbones | 2 | $\color{green}\checkmark$ Verified (edge chamfers 0.3 mm added after the print) | `cad/generic_parts/wishbone` |
-| Front C-hubs with 5 degrees caster (right and left part) | 2 | $\color{gold}\blacktriangle$ Measures qualified: the previous version (10 degrees caster) was verified (3D print of the owner, fit checked) and tested as MJF print in the test car, where the front wishbones rubbed on the rims; changed (2026-12-01): 5 degrees caster in the C-hub, 5 degrees from the caster pivot block; not printed yet. Kingpin bores 4.9 mm with brass guide sleeves 4.8 mm and washers M3 (owner) | `cad/generic_parts/front_corner` |
+| Front C-hubs with 4 degrees caster (right and left part) | 2 | $\color{green}\checkmark$ Verified (owner, 2026-12-02): 4 degrees caster in the C-hub as the stock T410R C-hub, 6 degrees from the caster pivot block. History: the version with 10 degrees caster was verified (3D print of the owner, fit checked) and tested as MJF print in the test car, where the front wishbones rubbed on the rims; 2026-12-01: 5 + 5 degrees. Kingpin bores 4.9 mm with brass guide sleeves 4.8 mm and washers M3 (owner) | `cad/generic_parts/front_corner` |
 | Front steering knuckles | 2 | $\color{green}\checkmark$ Verified (3D print of the owner); MJF test print (nylon PA12) fits in the test car (owner, 2026-12-01) | `cad/generic_parts/front_corner` |
 | Rear hub carriers | 2 | $\color{green}\checkmark$ Verified (3D print of the owner, fit checked); MJF test print (nylon PA12) in the test car; after the test bearing tube 2 mm lower and upper part 2 mm higher (the rear wishbone touched the rim), not printed yet | `cad/generic_parts/rear_corner` |
 | Axles with joint cup, hex hubs 12 mm | 4 + 4 | $\color{red}\times$ Completely unqualified | `cad/generic_parts/front_corner`, `cad/generic_parts/rear_corner` |
