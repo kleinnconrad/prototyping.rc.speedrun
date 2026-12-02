@@ -1,12 +1,18 @@
 # Pivot blocks: technical drawings
 
 ## Table of contents
+* [Caster block](#caster-block)
 * [Overview](#overview)
 * [Pivot block, long (End B, outer)](#pivot-block-long-end-b-outer)
 * [Pivot block, short (End B inner, End A inner)](#pivot-block-short-end-b-inner-end-a-inner)
 * [Pivot block, caster (End A, outer)](#pivot-block-caster-end-a-outer)
 * [Files](#files)
 * [Generating the drawings](#generating-the-drawings)
+
+## Caster block
+* The outer pivot block at End A is a caster block: a short block with the bores of the hinge pins 4.12 mm higher (axis 8.72 mm above the bottom face instead of 4.6 mm). The front hinge pins rise toward End A by 6 degrees and give 6 of the 10 degrees of caster; the C-hub has the other 4 degrees (owner, 2026-12-02; 2026-12-01: 5 + 5 degrees).
+* Reason: with the full 10 degrees in the C-hub the front wishbones rubbed on the rims of the test car. Description of the split and of the issue: [front corner readme](../front_corner/readme.md#caster-of-the-front-corner-split-between-c-hub-and-caster-block).
+* The lobes are trimmed 0.6 mm clear of the lower bulkhead at End A (remaining clearance 0.42 mm); the wall around the bores is at least 0.5 mm. Base, bar and shoulders as the short block.
 
 ## Overview
 * Technical drawings for manufacturing. The views and sections are projected from the STEP files (hidden line removal); the hole table is read from the STEP files.

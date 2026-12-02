@@ -1,6 +1,7 @@
 # Front corner: technical drawings of the C-hubs and the steering knuckle
 
 ## Table of contents
+* [Caster of the front corner: split between C-hub and caster block](#caster-of-the-front-corner-split-between-c-hub-and-caster-block)
 * [Kingpin of the C-hub: sleeves and washers to buy](#kingpin-of-the-c-hub-sleeves-and-washers-to-buy)
 * [Overview](#overview)
 * [Front C-hub, right](#front-c-hub-right)
@@ -8,6 +9,34 @@
 * [Front steering knuckle (same part on both sides)](#front-steering-knuckle-same-part-on-both-sides)
 * [Files](#files)
 * [Generating the drawings](#generating-the-drawings)
+
+## Caster of the front corner: split between C-hub and caster block
+The front corner has 10 degrees of caster (setup sheet 4). The caster comes from 2 parts:
+
+| Part | Caster | Folder |
+|:---|:---|:---|
+| C-hub (right and left, this folder) | 4 degrees, built in between the bore of the outer hinge pin and the kingpin bores, as the stock T410R C-hub | `front_corner` |
+| Caster pivot block (End A, outer) | 6 degrees: the bores of the front hinge pins lie 4.12 mm higher than on the short block, so the front hinge pins rise toward End A and the whole front corner (wishbones, C-hubs, knuckles, wheels) turns with them | [`pivot_block`](../pivot_block/readme.md#caster-block) |
+| Total in the car | 10 degrees (top of the kingpin toward the middle of the car) | |
+
+**Issue with 10 degrees in the C-hub** (first version, MJF test print in the test car, owner 2026-12-01):
+* The first C-hub had the full 10 degrees built in, the front hinge pins were horizontal.
+* The lower kingpin bore has to stay inside the lower arm of the C-hub, which sits between the rails of the wishbone. With 10 degrees the kingpin axis runs far toward the front at the height of the lower arm, so the axle had to lie 2.0 mm behind the middle of the wishbone: the wheel moved backward, the wishbone stayed where it was.
+* Result: the lower front edge of the front outer lug of the wishbone was 23.7 mm from the axle and rubbed on the inside of the rim, also straight ahead. The original car with the stock C-hub and the same rims does not rub.
+
+**Fix** (owner, 2026-12-01 and 2026-12-02):
+* Less caster in the C-hub moves the axle forward over the wishbone. With 4 degrees the lower kingpin bore lies at the same place in the lower arm as with 5 degrees (walls 1.74 mm front, 3.06 mm rear).
+* The rest of the caster comes from the front hinge pins, tilted by the caster pivot block. The original car gets this tilt from shims under the front pivot block; here a shim under the short block would run into the lower bulkhead, so the block itself has the higher bores.
+* Distance of the lug corner from the axle, straight ahead (model):
+
+| Caster in the C-hub | Axle behind the middle of the wishbone | Lug corner to the axle |
+|:---|:---|:---|
+| 10 degrees, pins horizontal (printed, rubbed) | 2.0 mm | 23.69 mm |
+| 5 degrees + 5 degrees from the caster block (2026-12-01) | 0.5 mm | 22.83 mm |
+| 4 degrees + 6 degrees from the caster block (2026-12-02, current) | 0.27 mm | 22.70 mm |
+
+* Status: the C-hubs with 4 degrees and the caster block are not printed yet. Check the clearance between the wishbone and the rim on the car (inner diameter of the rim of the owner: 45.25 mm). The model does not contain the wheels; the open points are listed in the [CAD readme](../../readme.md#running-gear).
+* Side effect of the tilt: the edges of the end faces of the tube on the inner hinge pin touch the faces of the inner front pivot block (0.79 mm³ in the model), as on the original car with shims.
 
 ## Kingpin of the C-hub: sleeves and washers to buy
 Owner (2026-11-22): the knuckle mounts to the C-hub with standard parts instead of the Carten flanged sleeves. Per kingpin a plain brass spacer sleeve and a washer M3 take the place of the flanged sleeve.
