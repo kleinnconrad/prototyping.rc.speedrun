@@ -166,7 +166,7 @@ def parts():
                     step=f"c_hub_end_a_{name}.step", stem=f"c_hub_end_a_{name}",
                     title=f"Front C-hub, {name}", number="CH-R" if side > 0 else "CH-L", frame=(Rc, O_),
                     **TEST_MATERIAL, quantity="1",
-                    edges=EDGES_TREATED, status="measures qualified; changed after the MJF test print: caster 4 deg (2026-12-02); not printed yet",
+                    edges=EDGES_TREATED, status="verified (owner, 2026-12-02); caster 4 deg",
                     frame_note=f"Drawing frame: origin O on the axis of the outer hinge pin in the middle of the lug, axes as "
                                f"in the chassis plate coordinates (x across the car, y along the car, z up); the STEP file is "
                                f"in the assembly position: O = ({O_[0]:.2f}, {O_[1]:.3f}, {O_[2]:.2f}).",
@@ -1069,7 +1069,8 @@ FOLDER_EXTRA = {
             "| 5 degrees + 5 degrees from the caster block (2026-12-01) | 0.5 mm | 22.83 mm |",
             "| 4 degrees + 6 degrees from the caster block (2026-12-02, current) | 0.27 mm | 22.70 mm |",
             "",
-            "* Status: the C-hubs with 4 degrees and the caster block are not printed yet. Check the clearance between "
+            "* Status: the C-hubs with 4 degrees are verified (owner, 2026-12-02); the caster block is not printed yet. "
+            "Check the clearance between "
             "the wishbone and the rim on the car (inner diameter of the rim of the owner: 45.25 mm). The model does not "
             "contain the wheels; the open points are listed in the [CAD readme](../../readme.md#running-gear).",
             "* Side effect of the tilt: the edges of the end faces of the tube on the inner hinge pin touch the faces "
