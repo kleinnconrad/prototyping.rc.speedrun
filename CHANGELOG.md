@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.2.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.1.1...v2.2.0) (2026-12-04)
+
+
+### Features
+
+* front splitter as 2 flat carbon plates ([77c44b8](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/77c44b8189e7d8cf2ea6041fd4f1c1fce000fcdf))
+* front splitter follows the front shape of the body ([51bd60d](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/51bd60df08d90abeee366e6d5c43847dce794c62))
+
+
+### Bug Fixes
+
+* DXF files of the front splitter plates in the frame of the plate ([3b3f0d7](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/3b3f0d74a2a55ed73ba9182f45c9193b5be44125))
+
 ## [2.1.1](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.1.0...v2.1.1) (2026-12-02)
 
 
