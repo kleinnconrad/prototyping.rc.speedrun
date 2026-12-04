@@ -104,8 +104,8 @@ Parts designed for the speedrun chassis.
 | [Speedrun top brace](#speedrun-top-brace) | 1 | `/speedrun_parts/chassis/top_brace_speedrun` | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | Carbon or 7075 | 14 g (carbon), 25 g (7075) |
 | [Speedrun front shock tower](#speedrun-shock-towers) | 1 | `/speedrun_parts/shock_tower` | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | Carbon or 7075 | 4.4 g (carbon), 7.7 g (7075) |
 | [Speedrun rear shock tower](#speedrun-shock-towers) | 1 | `/speedrun_parts/shock_tower` | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | Carbon or 7075 | 7.6 g (carbon), 13.4 g (7075) |
-| [Speedrun front splitter plate](#speedrun-front-splitter) | 1 | `/speedrun_parts/front_splitter` | $\color{gold}\blacktriangle$ Measures qualified: new design (owner, 2026-12-04), not manufactured yet | Carbon plate (2D milling) | Carbon | 43 g |
-| [Mounting plate of the speedrun front splitter](#speedrun-front-splitter) | 1 | `/speedrun_parts/front_splitter` | $\color{gold}\blacktriangle$ Measures qualified: new design (owner, 2026-12-04), not manufactured yet | Carbon plate (2D milling) | Carbon | 10 g |
+| [Speedrun front splitter plate](#speedrun-front-splitter) | 1 | `/speedrun_parts/front_splitter` | $\color{green}\checkmark$ Verified (owner, 2026-12-04: the hole positions are taken from the verified former design; not manufactured yet) | Carbon plate (2D milling) | Carbon | 43 g |
+| [Mounting plate of the speedrun front splitter](#speedrun-front-splitter) | 1 | `/speedrun_parts/front_splitter` | $\color{green}\checkmark$ Verified (owner, 2026-12-04: the hole positions are taken from the verified former design; not manufactured yet) | Carbon plate (2D milling) | Carbon | 10 g |
 | [Speedrun battery tray (LiPo Absima GreenHorn 3S 5000 hardcase)](#speedrun-battery-tray) | 1 | `/speedrun_parts/battery_tray` | $\color{green}\checkmark$ Verified (owner) | MJF 3D print (nylon PA12) | Nylon PA12 (MJF 3D print) | 24 g |
 | **Total** | | | | | Chassis plate 6082, bulkheads and battery tray PA12, top brace, shock towers and front splitter carbon | **382 g** |
 
@@ -670,7 +670,7 @@ Both shock towers are verified by the owner. The following points are not requir
 ## Speedrun front splitter
 * **Author:** [@kleinnconrad](https://github.com/kleinnconrad)
 * **Description:** Speedrun front splitter at End A. The car runs without the front foam bumper: the splitter takes its place and the body sits above it. Owner (2026-12-04): a closed plate under the whole front of the body, made from carbon plates, so the part consists of 2 flat plates: the splitter plate in the plane of the chassis plate and a mounting plate that joins it to the chassis plate on the holes H34, H35 and H36. It replaces the former one-part splitter (3D print: the body post mount of the T410R enlarged to the splitter).
-* **Status:** $\color{gold}\blacktriangle$ Measures qualified: new design, not manufactured yet. The hole positions on the chassis plate and of the body posts are those of the former part, which was verified with a 3D print of the owner; the outer form follows the edge of the body from a photo of the owner.
+* **Status:** $\color{green}\checkmark$ Verified (owner, 2026-12-04): everything critical is taken exactly from the former design, which was verified with a 3D print of the owner: the hole positions on the chassis plate (H34, H35, H36) and of the body posts. The outer form follows the edge of the body from a photo of the owner. The plates are not manufactured yet.
 
 ### Design of the speedrun front splitter
 ![Speedrun front splitter: top view of the splitter plate and the mounting plate with the front tyres up to full steering lock and the edge of the body, 3D views assembled and exploded, sections through a screw of the chassis plate and through a joint of the 2 plates](../photos/cad_front_splitter_drawing.png)

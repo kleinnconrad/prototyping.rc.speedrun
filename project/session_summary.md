@@ -207,6 +207,7 @@ for f in subprocess.run(["git", "diff", "--name-only", "--diff-filter=M"], captu
   * Assembly: keys `splitter`, `splitter_mount` (carbon 1.6), `splitter_screws` (no mass) in `MATERIALS` and `palette.py`; 196 parts; mass total 382 g (splitter plate 43 g, mounting plate 10 g; before 364 g with the PA12 part).
   * Checks: overlaps 0; tyres 3.95 at 45 deg with 4 droop (5.9 at ride height; droop series 6: 3.1, 8: 2.4, 10: 1.7, 12: 1.2: never touches); assembly: the 7 known interferences. Status yellow (measures qualified, not manufactured). Root readme: the photo of the car shows the old splitter design (note below the photo).
   * Open: manufacture and check with the body; body corners +-2 from the photo; thickness of the mounting plate; countersinks or plain holes.
+* **Front splitter plates verified** (owner, 2026-12-04: everything critical is taken exactly from the old design): splitter plate and mounting plate green in the parts tables of the root readme and the CAD readme, in the status text of the CAD readme, in the readme of the directory and in the title blocks of FS-P and FS-M ("verified (owner, 2026-12-04); not manufactured yet").
 
 ## Current geometry (key values)
 | Value | Model |
@@ -226,9 +227,9 @@ for f in subprocess.run(["git", "diff", "--name-only", "--diff-filter=M"], captu
 | Dual motor study (not part of the build) | motor axes x = ±31.90 mm, z = 19.20 mm; mount 99.0 x 6.0 x 33.0 mm |
 
 ## Status of the parts
-* Verified (green): C-hubs (owner, 2026-12-02: version with 4 deg caster), chassis plate, bulkheads, top brace, shock towers, battery tray, servo mount (holes for the servo ears to be checked before printing), pivot blocks (long and short block), motor mount with cap, rear hub carriers (3D prints of the owner, fit checked, 2026-11-24; changed after the MJF test print in the test car, 2026-12-01, not printed yet), steering knuckles, wishbones (the new optical design and the bores Ø3.2 are not printed yet).
+* Verified (green): C-hubs (owner, 2026-12-02: version with 4 deg caster), chassis plate, bulkheads, top brace, shock towers, front splitter plate and its mounting plate (owner, 2026-12-04: the critical values are taken from the verified former design; not manufactured), battery tray, servo mount (holes for the servo ears to be checked before printing), pivot blocks (long and short block), motor mount with cap, rear hub carriers (3D prints of the owner, fit checked, 2026-11-24; changed after the MJF test print in the test car, 2026-12-01, not printed yet), steering knuckles, wishbones (the new optical design and the bores Ø3.2 are not printed yet).
 * Orders (owner): chassis plate CNC part (aluminium 6082); bulkheads and battery tray MJF 3D print (nylon PA12; the one-part front splitter was ordered as MJF print before the new design of 2026-12-04); top brace and shock towers carbon plates (2D milling); C-hubs, steering knuckles and rear hub carriers MJF test prints (nylon PA12) for the test car.
-* Measures qualified (yellow): front splitter plate and its mounting plate (new design of 2026-12-04, not manufactured), caster pivot block (owner, 2026-12-01, 6 deg since 2026-12-02; new, derived from the short block), centre driveshaft, rear and front drive line, differential, spool, steering posts, bellcranks, steering bridge.
+* Measures qualified (yellow): caster pivot block (owner, 2026-12-01, 6 deg since 2026-12-02; new, derived from the short block), centre driveshaft, rear and front drive line, differential, spool, steering posts, bellcranks, steering bridge.
 * Completely unqualified (red): axles and hex hubs.
 * Purchased (owner, no status, assembly only, no part files): cup joints of the centre driveshaft, diff outdrives, inner hinge pins of the wishbones, camber links, CVD drive shafts, steering links, servo link and servo horn, sway bars, dampers.
 
