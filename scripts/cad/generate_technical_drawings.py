@@ -367,7 +367,7 @@ def parts():
              stem="front_splitter_plate_end_a", title="Speedrun front splitter plate", number="FS-P", flat=True,
              frame=(np.eye(3), np.array([0.0, 317.982, 0.0])), material="Carbon plate 2.0 mm", density=1.6,
              density_txt="carbon", quantity="1", tol=GENERAL_CNC, edges="edges broken 0.1 to 0.2",
-             status="verified (owner, 2026-12-04); not manufactured yet",
+             status="verified; ordered as carbon plate 2.0 mm (2026-12-04)",
              names=splitter_names("front_splitter_plate_geometry.json"), label_names=True,
              frame_note="Drawing frame: origin O in the middle between the holes H34 and H35 of the chassis plate, on the "
                         "bottom face; axes as in the chassis plate coordinates (the STEP file is in the assembly position: "
@@ -386,7 +386,7 @@ def parts():
              title="Mounting plate of the speedrun front splitter", number="FS-M", flat=True,
              frame=(np.eye(3), np.array([0.0, 317.982, 2.0])), material="Carbon plate 2.0 mm", density=1.6,
              density_txt="carbon", quantity="1", tol=GENERAL_CNC, edges="edges broken 0.1 to 0.2",
-             status="verified (owner, 2026-12-04); not manufactured yet",
+             status="verified; ordered as carbon plate 2.0 mm (2026-12-04)",
              names=splitter_names("front_splitter_mounting_plate_geometry.json"), label_names=True,
              frame_note="Drawing frame: origin O in the middle between the holes H34 and H35 of the chassis plate, on the "
                         "bottom face of the mounting plate (top face of the chassis plate); axes as in the chassis plate "
