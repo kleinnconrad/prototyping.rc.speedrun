@@ -142,7 +142,7 @@ def hub_face_point(hub, axle):
 
 def label_of(name):
     """Readable name of a part of the STEP file (without the group prefix and the side)."""
-    nm = name.replace("running_gear_", "").replace("speedrun_", "").replace("_one-piece", "")
+    nm = name.replace("running_gear_", "").replace("speedrun_", "")
     for s in ("_right", "_left", "_End_A", "_End_B"):
         nm = nm.removesuffix(s)
     return nm.replace("_", " ")
@@ -391,7 +391,8 @@ def draw_sheet(parts, v, date):
     linear(ax, T.P(H["A"]["left"]), T.P(H["B"]["left"]), "h", ab, f1(v["wheelbase"]))
     linear(ax, T.P(H["B"]["left"]), TB, "h", ab, f1(v["overhang"]["B"]))
     linear(ax, T.P(H["B"]["right"]), T.P(H["B"]["left"]), "v", bt[2] + 8, f1(v["track"]["B"]), tside="r")
-    linear(ax, extreme(pt, 1, +1, +1), extreme(pt, 1, -1, +1), "v", bt[2] + 17,
+    pl = v["plate"]                                        # width of the chassis plate at the middle of its length
+    linear(ax, T.P((pl[3], (pl[1] + pl[4]) / 2, 0)), T.P((pl[0], (pl[1] + pl[4]) / 2, 0)), "v", bt[2] + 17,
            f"{f1(v['plate_width'])} (chassis plate)", tside="r")
     centre_line(ax, T.P((0, hi[1] + 6, 0)), T.P((0, lo[1] - 6, 0)))
     for e in ENDS:
@@ -428,7 +429,8 @@ def write_readme(v, n_parts):
     ride = f"ground to the bottom face of the chassis plate (wheel radius {v['wheel_r']:.0f}, wheels not modelled)"
     rows = [("Overall length", mm(v["length"]),
              f"{', '.join(v['ext']['ymin'])} (End B) to {', '.join(v['ext']['ymax'])} (End A)"),
-            ("Overall width, width of the chassis plate", mm(v["width"]), ", ".join(v["ext"]["x"])),
+            ("Overall width", mm(v["width"]), ", ".join(v["ext"]["x"])),
+            ("Width of the chassis plate", mm(v["plate_width"]), "chassis plate"),
             ("Overall height", mm(v["height"]),
              f"bottom face of the chassis plate to the top of the {', '.join(v['ext']['zmax'])}"),
             ("Wheelbase", mm(v["wheelbase"]), "axle axes at the outer faces of the hex hubs"),

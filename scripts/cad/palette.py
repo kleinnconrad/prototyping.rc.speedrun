@@ -13,7 +13,9 @@ PARTS = {
     "brace": (0.56, 0.63, 0.72),          # top brace
     "tower_front": (0.17, 0.19, 0.23),    # shock towers
     "tower_rear": (0.17, 0.19, 0.23),
-    "onepiece": (0.12, 0.16, 0.26),       # front splitter
+    "splitter": (0.12, 0.16, 0.26),       # front splitter plate
+    "splitter_mount": (0.47, 0.55, 0.66), # mounting plate of the front splitter
+    "splitter_screws": (0.78, 0.79, 0.82),  # screws and nuts of the front splitter
     "battery_tray": (0.78, 0.81, 0.86),
     "battery": (0.11, 0.2, 0.4),
     "strap": (0.08, 0.08, 0.1),

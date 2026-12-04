@@ -415,7 +415,11 @@ def top_view(geo, face, zones, path, outline=None):
     for k, col in (("tyres", (0.55, 0.6, 0.66)), ("moving parts", (0.80, 0.84, 0.90))):
         ax.add_collection(PolyCollection([p for p in zones[k]], facecolors=[col], edgecolors=[col], lw=0.3, alpha=0.6))
     for f in zones["static faces"]:
-        q = prim_points(prims_of(f))
+        edges = f.outerWire().Edges()
+        if len(edges) == 1:                                   # one closed edge (circle: section of a screw)
+            q = np.array([edges[0].positionAt(u).toTuple()[:2] for u in np.linspace(0, 1, 48)])
+        else:
+            q = prim_points(prims_of(f))
         ax.fill(q[:, 0], q[:, 1], color=(0.93, 0.80, 0.62), alpha=0.6, lw=0)
     new = prim_points(outline or prims_of(face))
     ax.fill(new[:, 0], new[:, 1], color=P.rgb("plate"), alpha=0.35, lw=0)
@@ -430,7 +434,7 @@ def top_view(geo, face, zones, path, outline=None):
         ax.add_patch(plt.Circle((h["x"], h["y"]), geo["hole_d"] / 2, fc="white", ec="k", lw=0.5, zorder=4))
     ax.plot([], [], "s", color=(0.55, 0.6, 0.66), label=f"tyres at the height of the plate (steering, droop 0 to {DROOP:g})")
     ax.plot([], [], "s", color=(0.80, 0.84, 0.90), label=f"moving parts lower than {Z_CLEAR:g} above the plate (droop 0 to {DROOP:g})")
-    ax.plot([], [], "s", color=(0.93, 0.80, 0.62), label=f"static parts at the height of the plate (front splitter), enlarged by {STATIC_CLEAR:g}")
+    ax.plot([], [], "s", color=(0.93, 0.80, 0.62), label=f"static parts at the height of the plate (front splitter plate and screws), enlarged by {STATIC_CLEAR:g}")
     ax.set_aspect("equal")
     ax.set_xlim(-125, 125)
     ax.set_ylim(-30, 350)

@@ -13,9 +13,9 @@ T410R; they are not in the mass total):
   battery Absima GreenHorn 3S 5000 (hardcase) and the 2 velcro straps (battery and straps: not in the
   mass total and not in the picture, owner: only the battery tray is part of the chassis; they stay in the
   STEP file for the checks)
-* speedrun front splitter at End A (scripts/cad/generate_front_splitter.py): one part, the body
-  post mount enlarged to the splitter, on H34 to H36; the body posts (stock parts) are not in the
-  mass total
+* speedrun front splitter at End A (scripts/cad/generate_front_splitter.py): splitter plate in the plane
+  of the chassis plate and mounting plate on H34 to H36 (flat carbon plates); the screws, the nuts and
+  the body posts (stock parts) are not in the mass total
 * pivot blocks of the wishbones: long block on H01/H02, short blocks on H07/H08, H26/H27 and
   H32/H33
 * centre driveshaft with the fixed metal pins, cup joints, front and rear pinion shaft with the
@@ -88,7 +88,9 @@ MATERIALS = {"plate": ("Speedrun chassis plate (wide, longer motor window)", {"6
              "brace": ("Speedrun top brace", {"carbon": 1.6, "7075": 2.81}),
              "tower_front": ("Speedrun front shock tower", {"carbon": 1.6, "7075": 2.81}),
              "tower_rear": ("Speedrun rear shock tower", {"carbon": 1.6, "7075": 2.81}),
-             "onepiece": ("Speedrun front splitter (one piece)", {"PA12": 1.01, "PETG": 1.27}),
+             "splitter": ("Speedrun front splitter plate", {"carbon": 1.6}),
+             "splitter_mount": ("Speedrun front splitter mounting plate", {"carbon": 1.6}),
+             "splitter_screws": ("Screws M3 and hex nuts of the front splitter", {}),
              "battery_tray": ("Speedrun battery tray", {"PA12": 1.01}),
              "battery": ("Battery Absima GreenHorn 3S 5000 (hardcase, 370 g)", {}),
              "strap": ("Velcro straps 20 mm", {}),
@@ -152,7 +154,7 @@ def build():
     # running gear: wheel suspension, axles, CVD drive shafts, steering, servo, dampers, sway bars
     rg, _ = running_gear()
     parts += [(f"running gear {name}", kind, s) for name, kind, s in rg]
-    # speedrun front splitter (End A, one part) with the body posts
+    # speedrun front splitter (End A: splitter plate, mounting plate, screws and nuts) with the body posts
     parts += front_splitter_in_plate()
     # speedrun battery tray with the battery and the velcro straps
     parts += battery_tray_in_plate()
@@ -234,7 +236,7 @@ def image(parts, path):
     # line at End B seen from the middle of the car (top brace and shock towers left out, they hide the spur gear)
     closeups = (("End A (front): shock tower, C-hubs with knuckles, dampers,\nsway bar, view from the outer end "
                  "(front splitter not shown)",
-                 (-92, BULKHEAD_Y["front"] - 32, -5, 184, 64, 90), ("onepiece", "bodypost"), 55,
+                 (-92, BULKHEAD_Y["front"] - 32, -5, 184, 64, 90), ("splitter", "splitter_mount", "splitter_screws", "bodypost"), 55,
                  22),
                 ("End B (rear): shock tower, hub carriers, dampers, sway bar,\nview from the outer end",
                  (-92, BULKHEAD_Y["rear"] - 32, -5, 184, 64, 90), (), -125, 22),

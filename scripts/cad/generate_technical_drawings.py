@@ -98,6 +98,12 @@ def csv_names(path, z=0.0):
         return [(r["id"], (float(r["x_mm"]), float(r["y_mm"]), z)) for r in csv.DictReader(f)]
 
 
+def splitter_names(name, folder="cad/speedrun_parts/front_splitter", y0=317.982):
+    """Hole names of a plate of the front splitter in its drawing frame (origin between H34 and H35)."""
+    with open(f"{folder}/{name}", encoding="utf-8") as f:
+        return [(h["id"], (h["x"], h["y"] - y0, 0.0)) for h in json.load(f)["holes"]]
+
+
 def chassis_names(path="cad/speedrun_parts/chassis/chassis_plate_speedrun_wide_motor10/chassis_plate_speedrun_wide_motor10_geometry.json"):
     d = json.load(open(path))
     return [(h["id"], (h["x"], h["y"], 0.0)) for h in d["holes"]]
@@ -357,26 +363,41 @@ def parts():
                     f"instead of 60 deg.",
                     "Movement on the wishbone: the camber link holds the top of the part, it turns on the outer hinge pin "
                     "when the suspension moves; checked from -25 to +25 deg against the rear wishbone (no overlap)."]),
-        dict(key="front_splitter", folder="cad/speedrun_parts/front_splitter", step="front_splitter_one_piece_end_a.step",
-             stem="front_splitter_one_piece_end_a", title="Speedrun front splitter (one part)", number="FS",
-             frame=(np.eye(3), np.array([0.0, 317.982, 0.0])), material="Nylon PA12 (MJF 3D print)", density=1.01, density_txt="PA12",
-             quantity="1", tol="process tolerance (MJF approx. ±0.3)", edges="as modelled",
-             status="ordered as MJF 3D print (PA12)",
+        dict(key="front_splitter_plate", folder="cad/speedrun_parts/front_splitter", step="front_splitter_plate_end_a.step",
+             stem="front_splitter_plate_end_a", title="Speedrun front splitter plate", number="FS-P", flat=True,
+             frame=(np.eye(3), np.array([0.0, 317.982, 0.0])), material="Carbon plate 2.0 mm", density=1.6,
+             density_txt="carbon", quantity="1", tol=GENERAL_CNC, edges="edges broken 0.1 to 0.2",
+             status="measures qualified; not manufactured yet",
+             names=splitter_names("front_splitter_plate_geometry.json"), label_names=True,
              frame_note="Drawing frame: origin O in the middle between the holes H34 and H35 of the chassis plate, on the "
                         "bottom face; axes as in the chassis plate coordinates (the STEP file is in the assembly position: "
                         "O = (0, 317.982, 0)).",
-             sections=[dict(label="B", point=(16.677, 0, 0), d=(-1, 0, 0), x=(0, -1, 0), title="Section B-B (through H35)",
-                            clip=(-24.0, 9.0, -1.5, 11.5), scale=5.0,
-                            axes=[((16.677, 0, -2), (16.677, 0, 12))],
-                            callouts=[((16.677, 3.15, 9.0), "boss Ø6.3, top at z = 11.0", (-24, 10)),
-                                      ((16.677, -1.25, 5.0), "Ø2.5 (thread M3), depth 4.5", (40, 14)),
-                                      ((16.677, -3.0, 1.0), "pocket for the chassis plate, 2.0 deep", (34, -14))])],
-             details=[dict(title="Detail X (body post mount)", box=(-42.0, 42.0, -6.0, 22.0), scale=2.0, plane="T")],
-             notes=["Blind holes Ø2.5 in the bosses on H34, H35 and H36: thread M3 cut by hand or formed by the screws "
-                    "M3x6 (countersunk, from below through the chassis plate).", "Hexagon recesses 7.06 across the flats "
-                    "in the ears: fit of the body posts.", "Orient the part in the printer for a flat bottom face.",
-                    "Outer form (owner, 2026-12-04): the front edge of the body, measured in a top view photo with the body "
-                    "on the car, offset outward by 10; the splitter shows 10 in front of the body along the whole front."]),
+             notes=["Carbon plate, 2D milling: outline and holes as in the DXF file front_splitter_plate_end_a.dxf. The "
+                    "plate is as thick as the chassis plate and lies in its plane; the notch in the rear edge takes the "
+                    "front end of the chassis plate with a gap of 0.3.",
+                    "Countersinks Ø6.2 x 90 deg on the bottom face for countersunk screws M3 (ISO 10642), as the chassis "
+                    "plate (second machining step).",
+                    "Holes: J1 to J5 joints to the mounting plate (countersunk screws M3x8 from below, hex nuts M3 on the "
+                    "mounting plate), P1 and P2 screws of the body posts.",
+                    "Outer form (owner, 2026-12-04): the edge of the body, measured in a top view photo with the body on "
+                    "the car, offset outward by 10 at the front and 4 at the sides."]),
+        dict(key="front_splitter_mount", folder="cad/speedrun_parts/front_splitter",
+             step="front_splitter_mounting_plate_end_a.step", stem="front_splitter_mounting_plate_end_a",
+             title="Mounting plate of the speedrun front splitter", number="FS-M", flat=True,
+             frame=(np.eye(3), np.array([0.0, 317.982, 2.0])), material="Carbon plate 2.0 mm", density=1.6,
+             density_txt="carbon", quantity="1", tol=GENERAL_CNC, edges="edges broken 0.1 to 0.2",
+             status="measures qualified; not manufactured yet",
+             names=splitter_names("front_splitter_mounting_plate_geometry.json"), label_names=True,
+             frame_note="Drawing frame: origin O in the middle between the holes H34 and H35 of the chassis plate, on the "
+                        "bottom face of the mounting plate (top face of the chassis plate); axes as in the chassis plate "
+                        "coordinates (the STEP file is in the assembly position: O = (0, 317.982, 2.0)).",
+             notes=["Carbon plate, 2D milling: outline and holes as in the DXF file "
+                    "front_splitter_mounting_plate_end_a.dxf. No countersinks.",
+                    "The plate lies on the top faces of the chassis plate and of the splitter plate. Holes: M1 to M3 on "
+                    "H34, H35 and H36 of the chassis plate, J1 to J5 joints to the splitter plate, P1 and P2 body posts "
+                    "(the posts stand on this plate).",
+                    "Screws: countersunk screws M3x8 from below, hex nuts M3 on this plate (10 screws, 8 nuts; the "
+                    "screws of the body posts end in the posts)."]),
         dict(key="dual_motor_mount", folder="cad/studies/dual_motor", step="dual_motor_mount_study.step",
              stem="dual_motor_mount_study", title="Dual motor mount (study)", number="DM-M", material="EN AW-7075-T6",
              density=2.81, density_txt="7075", quantity="1", tol=GENERAL_CNC, edges=EDGES_BREAK,
@@ -1018,7 +1039,8 @@ FOLDERS = {
     "cad/generic_parts/front_corner": ("Front corner: technical drawings of the C-hubs and the steering knuckle",
                                       "../../readme.md#running-gear"),
     "cad/generic_parts/rear_corner": ("Rear corner: technical drawing of the hub carrier", "../../readme.md#running-gear"),
-    "cad/speedrun_parts/front_splitter": ("Speedrun front splitter: technical drawing", "../../readme.md#speedrun-front-splitter"),
+    "cad/speedrun_parts/front_splitter": ("Speedrun front splitter: technical drawings of the splitter plate and the mounting plate",
+                                          "../../readme.md#speedrun-front-splitter"),
     "cad/generic_parts/wishbone": ("Wishbones: technical drawings", "../../readme.md#wishbones"),
     "cad/generic_parts/steering": ("Steering: technical drawings of the bellcrank, the steering bridge and the steering post",
                                   "../../readme.md#running-gear"),
