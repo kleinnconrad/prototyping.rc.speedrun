@@ -9,7 +9,7 @@
 
 ## Overview
 * Assembly drawing of the speedrun chassis with the further own parts: views and main dimensions, one sheet A3, first angle projection, scale 1:2.
-* The views are projected from the assembly STEP file (hidden line removal). They show the 192 parts of the assembly picture (`photos/cad_speedrun_chassis_assembly.png`): without the battery and the velcro straps (not part of the chassis), with the servo output shaft, the horn and the servo link 7.0 mm lower than in the STEP file. All dimensions are read from the model.
+* The views are projected from the assembly STEP file (hidden line removal). They show the 194 parts of the assembly picture (`photos/cad_speedrun_chassis_assembly.png`): without the battery and the velcro straps (not part of the chassis), with the servo output shaft, the horn and the servo link 7.0 mm lower than in the STEP file. All dimensions are read from the model.
 * Views: side view from the left side of the car (End A left), top view below it, view from End A (front) right of it.
 * The wheels are not modelled. The side view shows the tyres as phantom lines and the ground, from which the ride height is measured. Heights are measured from the bottom face of the chassis plate (z = 0).
 * Description of the assembly, parts and status: [CAD readme](../readme.md#speedrun-chassis).
@@ -18,11 +18,12 @@
 ## Main dimensions
 | Dimension | Value | Reference |
 |:---|:---|:---|
-| Overall length | 421.4 mm | Sway bar holder (End B) to front splitter (End A) |
-| Overall width, width of the chassis plate | 200.0 mm | Chassis plate |
+| Overall length | 421.1 mm | Sway bar holder (End B) to front splitter plate (End A) |
+| Overall width | 203.5 mm | Front splitter plate |
+| Width of the chassis plate | 200.0 mm | Chassis plate |
 | Overall height | 61.6 mm | Bottom face of the chassis plate to the top of the rear shock tower |
 | Wheelbase | 257.5 mm | Axle axes at the outer faces of the hex hubs |
-| Front overhang | 123.0 mm | Front axle axis to the front splitter |
+| Front overhang | 122.8 mm | Front axle axis to the front splitter plate |
 | Rear overhang | 40.8 mm | Rear axle axis to the sway bar holder |
 | Track front (End A) | 177.7 mm | Outer face to outer face of the hex hubs |
 | Track rear (End B) | 173.7 mm | Outer face to outer face of the hex hubs |
@@ -31,7 +32,7 @@
 | Ride height front | 8.1 mm | Ground to the bottom face of the chassis plate (wheel radius 32, wheels not modelled) |
 | Ride height rear | 12.3 mm | Ground to the bottom face of the chassis plate (wheel radius 32, wheels not modelled) |
 | Height of the front shock tower | 53.3 mm | From the bottom face of the chassis plate |
-| Width of the front splitter | 187.0 mm | Front splitter (End A) |
+| Width of the front splitter | 203.5 mm | Front splitter (End A) |
 | Distance of the front kingpin axes | 131.3 mm | At the height of the front axle |
 | Caster | 10.0° | Front kingpin axis to the vertical, top toward the rear, End B |
 | Toe front | 0.0° | Axle axes in the top view |

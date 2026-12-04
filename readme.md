@@ -16,7 +16,7 @@ The artefacts of this repository are:
 
 <img src="photos/rc_car_speedrun_parts_oblique_view.jpg" alt="Car without the body, seen obliquely from the front, with the custom chassis plate, the custom top brace, the custom front splitter and the custom battery tray" width="640">
 
-The photo shows the car without the body in the version with the custom chassis plate, the custom top brace, the custom front splitter and the custom battery tray (speedrun chassis plate, speedrun top brace, speedrun front splitter and speedrun battery tray, see [speedrun chassis design](#speedrun-chassis-design)). Apart from these four parts, the car has the parts of the manufacturers (Carten T410R kit and purchased components).
+The photo shows the car without the body in the version with the custom chassis plate, the custom top brace, the custom front splitter and the custom battery tray (speedrun chassis plate, speedrun top brace, speedrun front splitter and speedrun battery tray, see [speedrun chassis design](#speedrun-chassis-design)). The front splitter in the photo is the old design (one 3D printed part); the current design consists of 2 flat carbon plates and is wider (see [speedrun chassis design](#speedrun-chassis-design)). Apart from these four parts, the car has the parts of the manufacturers (Carten T410R kit and purchased components).
 
 ## Table of contents
 * [Speedrun chassis design](#speedrun-chassis-design)
@@ -30,7 +30,7 @@ The photo shows the car without the body in the version with the custom chassis 
 * [Copyright](#copyright)
 
 ## Speedrun chassis design
-The speedrun chassis is designed in this project for speeds over 130 km/h. It consists of a wide aluminium chassis plate that matches the body, new bulkheads (gear boxes), designed for CNC manufacturing from 7075 and made as MJF 3D prints from nylon PA12, a new top brace, new front and rear shock towers, a front splitter (one part: the body post mount enlarged to the splitter) in place of the front foam bumper and a battery tray for the 3S hardcase LiPo. The drive line, the wishbones with the pivot blocks, the camber links and the running gear are the owner's own design. Some of them are based on parts of the Carten T410R, others deviate from them.
+The speedrun chassis is designed in this project for speeds over 130 km/h. It consists of a wide aluminium chassis plate that matches the body, new bulkheads (gear boxes), designed for CNC manufacturing from 7075 and made as MJF 3D prints from nylon PA12, a new top brace, new front and rear shock towers, a front splitter (2 flat carbon plates: a splitter plate under the whole front of the body and a mounting plate) in place of the front foam bumper and a battery tray for the 3S hardcase LiPo. The drive line, the wishbones with the pivot blocks, the camber links and the running gear are the owner's own design. Some of them are based on parts of the Carten T410R, others deviate from them.
 
 **Motivation for the speedrun parts:**
 * Aluminium: the parts are designed so that they can be made from aluminium. The aluminium parts increase the stability of the car.
@@ -54,9 +54,10 @@ The speedrun chassis is designed in this project for speeds over 130 km/h. It co
 | Speedrun top brace | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 14 g (carbon) |
 | Speedrun front shock tower | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 4.4 g (carbon) |
 | Speedrun rear shock tower | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 7.6 g (carbon) |
-| Speedrun front splitter (one part: body post mount enlarged to the splitter) | 1 | $\color{green}\checkmark$ Verified | MJF 3D print (nylon PA12) | 38 g (PA12) |
+| Speedrun front splitter plate (closed plate under the front of the body) | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 43 g (carbon) |
+| Mounting plate of the speedrun front splitter | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 10 g (carbon) |
 | Speedrun battery tray (LiPo Absima GreenHorn 3S 5000 hardcase) | 1 | $\color{green}\checkmark$ Verified | MJF 3D print (nylon PA12) | 24 g (PA12) |
-| **Total** | | | | **368 g** |
+| **Total** | | | | **382 g** |
 
 **Generic parts** (own design, partly based on the T410R; manufactured or potentially manufactured; not in the mass total):
 
@@ -250,7 +251,7 @@ To avoid thermal or mechanical overload of the electronic components, custom-dev
     * **`/chassis`**: Speedrun chassis plate (wide, with the longer motor window) and speedrun top brace with one subdirectory per part, the T410R chassis plate and top brace as source data, test print files (STEP, STL, DXF, OpenSCAD, PDF templates, geometry data, hole tables, technical drawings)
     * **`/bulkhead`**: Lower and upper bulkhead (STEP, STL, test print files, parameter files, measurement sheets, technical drawings)
     * **`/shock_tower`**: Front and rear shock tower for the speedrun upper bulkhead (STEP, STL, DXF, PDF templates, geometry data, parameter file, technical drawings)
-    * **`/front_splitter`**: Front splitter at End A, one part: the body post mount enlarged to the splitter (STEP, STL, test print STL, parameter file, measurement sheet, technical drawing)
+    * **`/front_splitter`**: Front splitter at End A, 2 flat carbon plates: splitter plate and mounting plate (STEP, STL, DXF, geometry data, parameter file, technical drawings)
     * **`/battery_tray`**: Battery tray for the 3S hardcase LiPo (STEP, STL, parameter file, technical drawing)
   * **`/generic_parts`**: Own parts for manufacturing (own design, partly based on the T410R); parameter files of the running gear and of the camber links, measurement sheet of the wishbones and the motor mount
     * **`/pivot_block`**: Pivot blocks of the wishbones (STEP, STL, parameter file, technical drawings)
