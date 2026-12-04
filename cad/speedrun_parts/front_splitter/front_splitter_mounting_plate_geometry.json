@@ -246,5 +246,16 @@
    "x": 0.0,
    "y": 341.0
   }
- ]
+ ],
+ "dxf_frame": {
+  "origin_in_chassis_plate_coordinates": [
+   -47.0,
+   314.0
+  ],
+  "size": [
+   94.0,
+   34.0
+  ],
+  "note": "The DXF file is in the frame of the plate: chassis plate coordinates minus this origin (lower left corner of the outline at 0, 0)."
+ }
 }

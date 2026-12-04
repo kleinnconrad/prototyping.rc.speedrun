@@ -696,9 +696,9 @@ All files are stored in the directory `/speedrun_parts/front_splitter` and are g
 
 | File | Content |
 |:---|:---|
-| `front_splitter_plate_end_a.step`, `.stl`, `.dxf` | Splitter plate in the position in the car; DXF for the 2D milling (layers: outline, holes, countersinks as information) |
-| `front_splitter_mounting_plate_end_a.step`, `.stl`, `.dxf` | Mounting plate in the position in the car (z = 2.0 to 4.0 mm); DXF for the 2D milling |
-| `front_splitter_plate_geometry.json`, `front_splitter_mounting_plate_geometry.json` | Geometry data of the plates (outline of lines and arcs, holes with their names, thickness), in the format of the chassis plates |
+| `front_splitter_plate_end_a.step`, `.stl`, `.dxf` | Splitter plate: STEP and STL in the position in the car. DXF for the 2D milling (layers: outline, holes, countersinks as information) in the frame of the plate: lower left corner of the outline at (0, 0), 203.5 x 93.7 mm, extents in the header (in the coordinates of the car the plate lies 314 to 408 mm from the origin, and online calculators of the workshops read it as more than 400 mm long) |
+| `front_splitter_mounting_plate_end_a.step`, `.stl`, `.dxf` | Mounting plate: STEP and STL in the position in the car (z = 2.0 to 4.0 mm). DXF for the 2D milling in the frame of the plate: lower left corner at (0, 0), 94 x 34 mm, extents in the header |
+| `front_splitter_plate_geometry.json`, `front_splitter_mounting_plate_geometry.json` | Geometry data of the plates (outline of lines and arcs, holes with their names, thickness), in the format of the chassis plates, in chassis plate coordinates; `dxf_frame` gives the origin of the DXF frame in these coordinates |
 | `front_splitter_parameters.json` | All dimensions, each with its source and a note |
 | `front_splitter_plate_end_a_technical_drawing.pdf`, `front_splitter_mounting_plate_end_a_technical_drawing.pdf` | Technical drawings FS-P and FS-M (shown in the [readme of the directory](speedrun_parts/front_splitter/readme.md)) |
 

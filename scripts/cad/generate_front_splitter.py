@@ -23,6 +23,8 @@ Usage (from the root directory of the repository):
 Outputs (chassis plate coordinates; directory cad/speedrun_parts/front_splitter):
 * front_splitter_plate_geometry.json, front_splitter_plate_end_a.step, .stl and .dxf
 * front_splitter_mounting_plate_geometry.json, front_splitter_mounting_plate_end_a.step, .stl and .dxf
+  (geometry data, STEP and STL in the position in the car; the DXF files for the order in the frame of the plate,
+  lower left corner of the outline at (0, 0), with the extents in the header)
 * photos/cad_front_splitter_drawing.png
 
 Checks: overlap of the plates with each other, with the chassis plate and with the screws, clearance to the front
@@ -497,14 +499,44 @@ def drawing(p, parts, plate, notes, tyre, path=DRAWING):
 
 
 # ------------------------------------------------------------------ main
-def write_plate(geometry_data, solid, geom_path, stem):
+def dxf_for_order(geometry_data):
+    """DXF document of a plate for the order: in its own frame, the lower left corner of the outline at (0, 0) (x
+    across the car, y toward End A), with the extents in the header. In the coordinates of the car the plates lie
+    314 to 408 mm from the origin; online calculators that measure from the origin read them far too large.
+    Returns (document, origin of the DXF frame in chassis plate coordinates, size)."""
+    from ezdxf import bbox, zoom
     from generate_dxf import build_dxf
+    doc = build_dxf(geometry_data)
+    msp = doc.modelspace()
+    ext = bbox.extents(e for e in msp if e.dxf.layer == "OUTLINE")
+    x0, y0 = ext.extmin.x, ext.extmin.y
+    for e in msp:
+        e.translate(-x0, -y0, 0)
+    size = (ext.size.x, ext.size.y)
+    # extents and limits: on the layout (ezdxf copies them to the header when saving; an extent of (0, 0, 0) counts as
+    # not set there) and in the header itself
+    msp.dxf.extmin, msp.dxf.extmax = (0.0, 0.0, 0.0), (size[0], size[1], 0.0)
+    msp.dxf.limmin, msp.dxf.limmax = (0.0, 0.0), (size[0], size[1])
+    doc.header["$EXTMIN"], doc.header["$EXTMAX"] = (0.0, 0.0, 0.0), (size[0], size[1], 0.0)
+    zoom.extents(msp)                                                                # view on the part when opened
+    return doc, (x0, y0), size
+
+
+def write_plate(geometry_data, solid, geom_path, stem):
+    """Geometry data, STEP and STL in the position in the car; DXF in the frame of the plate (dxf_for_order)."""
+    doc, origin, size = dxf_for_order(geometry_data)
+    data = dict(geometry_data)
+    data["dxf_frame"] = {"origin_in_chassis_plate_coordinates": [round(origin[0], 4), round(origin[1], 4)],
+                         "size": [round(size[0], 3), round(size[1], 3)],
+                         "note": "The DXF file is in the frame of the plate: chassis plate coordinates minus this origin "
+                                 "(lower left corner of the outline at 0, 0)."}
     with open(geom_path, "w", encoding="utf-8") as f:
-        json.dump(geometry_data, f, indent=1)
+        json.dump(data, f, indent=1)
         f.write("\n")
     cq.exporters.export(cq.Workplane().add(solid), stem + ".step")
     cq.exporters.export(cq.Workplane().add(solid), stem + ".stl", tolerance=0.01, angularTolerance=0.1)
-    build_dxf(geometry_data).saveas(stem + ".dxf")
+    doc.saveas(stem + ".dxf")
+    return origin, size
 
 
 def main():
@@ -515,9 +547,11 @@ def main():
     geom = plate_geometry()
     os.makedirs(OUT, exist_ok=True)
     sp, mp, fs, post_list = splitter_solid(p, geom), mount_solid(p, geom), fasteners(p, geom), posts(p)
-    write_plate(geometry(p, "splitter", geom), sp, SPLITTER_GEOM, SPLITTER_STEM)
-    write_plate(geometry(p, "mount", geom), mp, MOUNT_GEOM, MOUNT_STEM)
-    print(f"Wrote {SPLITTER_STEM} and {MOUNT_STEM} (.step, .stl, .dxf) and the geometry files")
+    for name, which, solid, gp, stem in (("splitter plate", "splitter", sp, SPLITTER_GEOM, SPLITTER_STEM),
+                                         ("mounting plate", "mount", mp, MOUNT_GEOM, MOUNT_STEM)):
+        origin, size = write_plate(geometry(p, which, geom), solid, gp, stem)
+        print(f"Wrote {stem} (.step, .stl, .dxf) and {gp}; DXF of the {name}: {size[0]:.2f} x {size[1]:.2f} mm, "
+              f"lower left corner at (0, 0) = ({origin[0]:.3f}, {origin[1]:.3f}) in chassis plate coordinates")
     plate = cq.importers.importStep(PLATE_STEP).val()
     sb, mb = sp.BoundingBox(), mp.BoundingBox()
     rho = p["density"]
