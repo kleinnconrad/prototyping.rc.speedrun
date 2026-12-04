@@ -313,6 +313,8 @@ def front_corner(p, d, c):
     xs0 = xr0 + x_cup                                                     # end of the entry bore (section of the joint cup)
     xl0 = xs0 + t_seat                                                    # lip: inner face (end of the inner seat)
     xl1 = xr1 - t_seat                                                    # lip: outer face (end of the outer seat)
+    xr_end = xr1 - p["knuckle_outer_cut"]                                # outer end face of the ring (owner, 2026-12-04:
+    #                                     0.5 shorter; lip, bearings and hex hub stay at the positions of K2 = xr1)
     xb = bx1 - J[0]                                                       # inner face of the back plate (local)
     zu = r_ring + 1.0                                                     # bottom of the upper arm: 1.0 above the ring
     rs = r_boss + 0.5                                                     # U-slot around the upper boss
@@ -413,7 +415,7 @@ def front_corner(p, d, c):
     bx_, by_ = kb_l[0], kb_l[1]
     h2 = np.array([bx_, by_ + d_hole2 * sg])                              # second hole, toward the ring
     ay0, yt = -1.0 * sg, h2[1] + 3.0 * sg                                 # root inside the ring, start of the tab
-    outline = [(xr0 + 0.3, ay0), (xr1 - 0.3, ay0), (bx_ + wt, yt), (bx_ + wt, by_), (bx_ - wt, by_), (bx_ - wt, yt),
+    outline = [(xr0 + 0.3, ay0), (xr_end - 0.3, ay0), (bx_ + wt, yt), (bx_ + wt, by_), (bx_ - wt, by_), (bx_ - wt, yt),
                (xr0 + 0.6, -8.5 * sg)]                # inner edge straight back near the kingpin: clear of the C-hub
     a0, a1 = z_arm - t_arm / 2, z_arm + t_arm / 2
     arm = fuse(prism_z(outline, a0, a1), cyl_z(wt, a0, a1, bx_, by_))
@@ -421,7 +423,7 @@ def front_corner(p, d, c):
     web = cq.Workplane("YZ").workplane(offset=xr0).polyline(
         [(ay0, z_arm - zw), (ay0, z_arm + zw), (-10.0 * sg, a1), (-10.0 * sg, a0)]).close().extrude(6.0).val()
     web = web.intersect(prism_z(outline, z_arm - t_web, z_arm + t_web))      # gussets at the bosses
-    knu = fuse(cyl_x(r_ring, xr0, xr1, 0, 0), cyl_z(r_boss, kz0, kz1, 0, 0), arm, web)
+    knu = fuse(cyl_x(r_ring, xr0, xr_end, 0, 0), cyl_z(r_boss, kz0, kz1, 0, 0), arm, web)
     knu = knu.cut(cyl_x(r_cup, -10.0, xs0, 0, 0))                                        # entry bore around the joint cup
     knu = knu.cut(cyl_x(d_seat / 2, xs0 - 0.1, xl0, 0, 0))                               # seat of the inner bearing
     knu = knu.cut(cyl_x(d_lip / 2, xl0 - 0.1, xl1 + 0.1, 0, 0))                          # lip between the bearings
