@@ -191,7 +191,7 @@ def mount_outline_points(p, step=0.5):
 
 
 def yb_gap(p):
-    """Distance of the front end of the splitter ahead of the lower front edge of the body (owner: 15 to 20)."""
+    """Distance of the front edge of the splitter ahead of the front edge of the body (body_overhang, owner)."""
     return float(np.mean(p["body_overhang"]))
 
 
@@ -223,9 +223,9 @@ def outer_form(p):
 
 
 def splitter_vertices(p):
-    """Vertices (counterclockwise) and fillet radii of the splitter outline. Outer form (owner): the form of the lower
-    front edge of the body (front_form), offset outward and moved forward, so that the front end lies
-    splitter_front_distance ahead of the axis H34-H35, from tip to tip. Rear edge: straight in the middle, then
+    """Vertices (counterclockwise) and fillet radii of the splitter outline. Outer form (owner): the front edge of the
+    body (front_form, tangent polygon of the edge measured in a photo), offset outward by front_form_offset, so that
+    the front end lies splitter_front_distance ahead of the axis H34-H35, from tip to tip. Rear edge: straight in the middle, then
     concave around the front corners of the tyres at full steering lock to the tips (splitter_rear_outline)."""
     off = outer_form(p)
     n_half = len(p["front_form"])
@@ -239,15 +239,18 @@ def splitter_vertices(p):
 
 
 def body_edge(p, overhang=None):
-    """Lower front edge of the body (both halves, from left to right, points every 0.5): the outer form of the
-    splitter offset inward by the overhang (body_overhang, mean of 15 and 20: the body sits on the splitter)."""
+    """Front edge of the body (both halves, from left to right, points every 0.5): the outer form of the splitter
+    offset inward by the overhang (body_overhang; the body sits on the splitter), with the fillets of the outer form
+    reduced by the overhang."""
     over = float(np.mean(p["body_overhang"])) if overhang is None else overhang
-    line = offset_open(outer_form(p), -over)
-    dense = [line[0]]
-    for a_, b_ in zip(line[:-1], line[1:]):
-        n = max(2, int(np.linalg.norm(b_ - a_) / 0.5))
-        dense += [a_ + (b_ - a_) * k / n for k in range(1, n + 1)]
-    return np.array(dense)
+    line = offset_open(outer_form(p), -over)                          # polygon, left tip to right tip
+    half = [max(r - over, 0.0) for r in p["splitter_front_radii"]]    # tip to the centre line
+    radii = [0.0] + half[1:] + half[-2:0:-1] + [0.0]
+    back = np.array([0.0, float(line[:, 1].min()) - 100.0])           # closes the polygon behind the edge
+    prims = filleted_polygon([back] + [q for q in line[::-1]], [0.0] + radii)
+    pts = prim_points(prims, 0.5)[::-1]
+    y_end = float(line[0, 1])
+    return np.array([q for q in pts if q[1] >= y_end - 1e-6])
 
 
 
@@ -466,15 +469,12 @@ def drawing(p, solid, plate, posts_, notes, tyre, path=ONE_PIECE_DRAWING):
             color="#2f6db5")
     be = body_edge(p)
     yb = float(be[np.argmin(np.abs(be[:, 0])), 1])
-    for o in p["body_overhang"]:
-        b2 = body_edge(p, o)
-        ax.plot(b2[:, 0], b2[:, 1], "--", color=P.hexcolor("spring"), lw=1.0, zorder=7)       # light blue on the dark part
+    ax.plot(be[:, 0], be[:, 1], "--", color=P.hexcolor("spring"), lw=1.0, zorder=7)           # light blue on the dark part
     yf = holes["H34"][1] + p["splitter_front_distance"]
-    lo_, hi_ = p["body_overhang"]
-    ax.text(0, yb - 27, f"dashed: lower front edge of the body, {lo_:g} and {hi_:g} behind the front edge of the "
-            "splitter (owner: the body sits on the splitter)", ha="center", fontsize=8, color=P.hexcolor("spring"), zorder=7)
+    ax.text(0, yb - 27, f"dashed: front edge of the body (top view photo of the owner), {yb_gap(p):g} behind the front "
+            "edge of the splitter", ha="center", fontsize=8, color=P.hexcolor("spring"), zorder=7)
     ax.text(0, yf + 3, f"front end of the splitter {p['splitter_front_distance']:g} ahead of the axis H34-H35 "
-            f"(y = {yf:.1f}); outer form: form of the body edge moved forward", ha="center", fontsize=8, zorder=7)
+            f"(y = {yf:.1f}); outer form: body edge offset by {p['front_form_offset']:g}", ha="center", fontsize=8, zorder=7)
     ax.set_xlim(-100, 100)
     ax.set_ylim(255, 418)
     ax.set_aspect("equal")
@@ -552,7 +552,7 @@ def main():
              f"thickness of its front part (z = 0 to {p['front_t']:g}, bottom face flush with the chassis plate, 10 above "
              f"the ground at the ride height of 10); the body sits on it at z = {p['front_t']:g}. Front end "
              f"{ob.ymax - PLATE_END:.1f} ahead of the chassis plate (y = {ob.ymax:.2f}), {yb_gap(p):.1f} ahead of the "
-             "lower front edge of the body.",
+             "front edge of the body along the whole front.",
              f"Overlap with the chassis plate {one.intersect(plate).Volume():.3f} mm3, with the body posts "
              f"{max(s.intersect(one).Volume() for s in posts_):.3f} mm3. Countersunk screws M3x6 from below through H34, "
              f"H35 and H36: tip at z = {sc[0]:g}, blind tapped holes {op[0]:g} beyond the tip, bosses up to z = "

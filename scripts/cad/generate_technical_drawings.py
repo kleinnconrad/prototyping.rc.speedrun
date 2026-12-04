@@ -368,13 +368,15 @@ def parts():
              sections=[dict(label="B", point=(16.677, 0, 0), d=(-1, 0, 0), x=(0, -1, 0), title="Section B-B (through H35)",
                             clip=(-24.0, 9.0, -1.5, 11.5), scale=5.0,
                             axes=[((16.677, 0, -2), (16.677, 0, 12))],
-                            callouts=[((16.677, 3.15, 9.0), "boss Ø6.3, top at z = 10.0", (-24, 10)),
+                            callouts=[((16.677, 3.15, 9.0), "boss Ø6.3, top at z = 11.0", (-24, 10)),
                                       ((16.677, -1.25, 5.0), "Ø2.5 (thread M3), depth 4.5", (40, 14)),
                                       ((16.677, -3.0, 1.0), "pocket for the chassis plate, 2.0 deep", (34, -14))])],
              details=[dict(title="Detail X (body post mount)", box=(-42.0, 42.0, -6.0, 22.0), scale=2.0, plane="T")],
              notes=["Blind holes Ø2.5 in the bosses on H34, H35 and H36: thread M3 cut by hand or formed by the screws "
                     "M3x6 (countersunk, from below through the chassis plate).", "Hexagon recesses 7.06 across the flats "
-                    "in the ears: fit of the body posts.", "Orient the part in the printer for a flat bottom face."]),
+                    "in the ears: fit of the body posts.", "Orient the part in the printer for a flat bottom face.",
+                    "Outer form (owner, 2026-12-04): the front edge of the body, measured in a top view photo with the body "
+                    "on the car, offset outward by 10; the splitter shows 10 in front of the body along the whole front."]),
         dict(key="dual_motor_mount", folder="cad/studies/dual_motor", step="dual_motor_mount_study.step",
              stem="dual_motor_mount_study", title="Dual motor mount (study)", number="DM-M", material="EN AW-7075-T6",
              density=2.81, density_txt="7075", quantity="1", tol=GENERAL_CNC, edges=EDGES_BREAK,

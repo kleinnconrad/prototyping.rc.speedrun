@@ -119,13 +119,13 @@ def rows(p, v):
                 "at the bottom. Own part: as the original part.",
          f"{edep:g} (bottom at {eh - edep:.2f}) / {p['screw_hole_d']:g} with countersink", "2.1 / 3.2"),
         ("B1", "Lower front edge of the body on the centre line: distance ahead of the front end of the chassis plate "
-               "(body on the splitter).", f"{v['yb'] - PLATE_END:.1f} (17.5 behind the front of the splitter)",
-         "splitter 15 to 20 ahead"),
+               "(body on the splitter).", f"{v['yb'] - PLATE_END:.1f} ({v['over']:g} behind the front of the splitter)",
+         "photo 2026-12-04; splitter 10 ahead"),
         ("B2", "Lower front edge of the body 60 from the centre line: distance ahead of the front end of the plate.",
-         f"{v['yb60'] - PLATE_END:.1f} (form assumed)", ""),
+         f"{v['yb60'] - PLATE_END:.1f}", "photo 2026-12-04"),
         ("B3", "Front corners of the body: half width where the front edge turns into the side, and its distance "
                "ahead of the front end of the plate.",
-         f"approx. {v['tip'][0]:.0f} / {v['tip'][1] - PLATE_END:.0f} (form assumed)", ""),
+         f"end of the splitter edge: {v['tip'][0]:.0f} / {v['tip'][1] - PLATE_END:.0f}", "approx. 98 at y = 335 (photo)"),
         ("B4", "Height of the lower front edge of the body above the bottom face of the chassis plate: the body sits "
                "on the splitter, so B4 equals its top face. Body posts and body mounting holes to be set for this "
                "height.", f"{v['zt']:g}", ""),
@@ -134,7 +134,7 @@ def rows(p, v):
         ("B6", "Height of the body mounting holes at the front body posts above the bottom face of the chassis plate "
                "(needed length of the posts).", f"{v['post_top']:.1f} = top of the posts (assumed)", ""),
         ("S1", "Front end of the splitter on the centre line: distance ahead of the axis through H34/H35.",
-         f"{p['splitter_front_distance']:g}", "90 (owner)"),
+         f"{p['splitter_front_distance']:g}", "B1 + 10 (owner)"),
         ("S2", "Ride height at the front for the speedruns; the bottom face of the splitter is flush with the bottom "
                "face of the chassis plate, so it lies S2 above the ground.", "10 (setup sheet 4)", ""),
         ("S3", "Droop of the front wheels: how far the wheel centre drops below the ride height when the car is "
@@ -241,8 +241,8 @@ def body_page(pdf, p, v, parts):
     rg, J, kd = F.kingpin()
     fig = plt.figure(figsize=A4)
     fig.text(0.06, 0.965, "Measurement sheet: body and front splitter (End A)", fontsize=13, fontweight="bold")
-    fig.text(0.06, 0.945, "The outer form of the splitter follows the lower front edge of the body (B1 to B3), moved "
-             "forward to the front end S1. Dimensions in mm, values on page 4.", fontsize=7.5)
+    fig.text(0.06, 0.945, "The outer form of the splitter follows the front edge of the body (B1 to B3) at a distance of "
+             f"{v['over']:g}, up to the front end S1. Dimensions in mm, values on page 4.", fontsize=7.5)
     ax = fig.add_axes([0.04, 0.47, 0.92, 0.45])
     geom = F.plate_geometry()
     ax.add_patch(MPoly(F.prim_points(geom["outline"]), closed=True, fc="#e3e5e9", ec="#55595f", lw=0.7))
@@ -303,8 +303,10 @@ def body_page(pdf, p, v, parts):
         "The splitter is the front part of the part (3.0 thick, bottom face flush with the chassis plate); its front "
         "end lies S1 ahead of the axis H34-H35, in front of the lower front edge of the body. Its outer parts stay in "
         "front of the front tyres at full steering lock (tyre check of generate_front_splitter.py with the droop S3). "
-        "The body sits on the splitter, its lower front edge 15 to 20 behind the front edge of the splitter (owner); "
-        "the form of the edge is assumed. B1 to B5 check the form on the car, B6 gives the length of the body posts.",
+        f"The body sits on the splitter, its front edge {v['over']:g} behind the front edge of the splitter along the whole "
+        "front (owner, 2026-12-04); the form of the edge is taken from a top view photo of the owner with the body on "
+        "the car (accuracy approx. 1). B4 and B5 are still to be checked on the car, B6 gives the length of the body "
+        "posts.",
         125)), fontsize=7.2, va="top", linespacing=1.4)
     pdf.savefig(fig)
     plt.close(fig)

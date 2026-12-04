@@ -54,9 +54,9 @@ The speedrun chassis is designed in this project for speeds over 130 km/h. It co
 | Speedrun top brace | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 14 g (carbon) |
 | Speedrun front shock tower | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 4.4 g (carbon) |
 | Speedrun rear shock tower | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 7.6 g (carbon) |
-| Speedrun front splitter (one part: body post mount enlarged to the splitter) | 1 | $\color{green}\checkmark$ Verified | MJF 3D print (nylon PA12) | 38 g (PA12) |
+| Speedrun front splitter (one part: body post mount enlarged to the splitter; outer form 10 mm in front of the body) | 1 | $\color{green}\checkmark$ Verified | MJF 3D print (nylon PA12) | 34 g (PA12) |
 | Speedrun battery tray (LiPo Absima GreenHorn 3S 5000 hardcase) | 1 | $\color{green}\checkmark$ Verified | MJF 3D print (nylon PA12) | 24 g (PA12) |
-| **Total** | | | | **368 g** |
+| **Total** | | | | **364 g** |
 
 **Generic parts** (own design, partly based on the T410R; manufactured or potentially manufactured; not in the mass total):
 
