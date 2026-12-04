@@ -309,19 +309,26 @@ def parts():
         c_hub(-1),
         dict(key="steering_knuckle", folder="cad/generic_parts/front_corner", step="steering_knuckle_end_a.step",
              stem="steering_knuckle_end_a", title="Front steering knuckle (same part on both sides)", number="SK",
-             frame=(Rk, Jk), **TEST_MATERIAL, quantity="2 (the left one turned upside down)",
-             edges=EDGES_BREAK, status="verified; MJF test print fits in the test car",
+             frame=(Rk, Jk), material="Metal print (sintering) recommended; MJF PA12 not stable enough",
+             tol="process tolerance of the print; bearing seats: check the fit", quantity="2 (the left one turned upside down)",
+             edges=EDGES_BREAK, status="verified; changed after the MJF test (2026-12-04)",
              frame_note=f"Drawing frame: kingpin frame, origin O in the centre of the outer CVD joint (kingpin axis at the "
                         f"height of the axle), x along the axle (toward the wheel), z along the kingpin axis; the STEP file is "
                         f"in the assembly position (caster {rgp['caster']:g} deg): O = ({Jk[0]:.2f}, {Jk[1]:.3f}, {Jk[2]:.2f}).",
              sections=[dict(label="B", point=(0, 0, 0), d=(0, -1, 0), x=(1, 0, 0), title="Section B-B (axle and kingpin axis)",
-                            callouts=[((4.0, 0, 5.0), "Ø10 K7 (2x), bearings 5x10x4", (10, 18)),
+                            callouts=[((4.0, 0, 5.0), f"Ø{rgp['knuckle_bores'][0]:g} (2x), bearings 5x10x4", (10, 18)),
                                       ((8.4, 0, 4.0), "lip Ø8.0", (12, 9)),
                                       ((2.0, 0, -6.2), "entry bore Ø12.4", (12, -10))])],
              notes=["The knuckle is symmetric to the plane through the axle square to the kingpin axis: the same part is "
                     "used on both sides (drawn: right side; on the left side it is turned upside down).",
-                    "Bearing seats Ø10 for 2 bearings 5x10x4, pressed in from both ends against the lip: Ø10 K7 (proposal; "
-                    "original part 9.98).", "Kingpin bores Ø2.7 in the bosses: thread formed by the set screws M3 (as the "
+                    f"Bearing seats Ø{rgp['knuckle_bores'][0]:g} for 2 bearings 5x10x4 (outer diameter 10), pressed in from "
+                    "both ends against the lip (owner, 2026-12-04, after the MJF test print; before Ø10; original part 9.98). "
+                    f"The ring ends {rgp['knuckle_outer_cut']:g} before the original length (16.7): the outer seat is "
+                    f"{rgp['knuckle_bores'][1] - rgp['knuckle_outer_cut']:.2f} deep, the outer bearing stands "
+                    f"{rgp['knuckle_outer_cut'] - (rgp['knuckle_bores'][1] - 4.0):.2f} out of the end face.",
+                    "Material (owner, 2026-12-04): the MJF print in nylon PA12 is not stable enough (the steering arm broke "
+                    "off the ring in the test car). Metal print (sintering) recommended. Before CNC milling (aluminium) check "
+                    "the fit of the bearing seats: aluminium does not give if the seats are not exact.", "Kingpin bores Ø2.7 in the bosses: thread formed by the set screws M3 (as the "
                     "original part).", "Threads M3 in the steering arm for the ball stud of the steering link."]),
         dict(key="hub_carrier", folder="cad/generic_parts/rear_corner", step="hub_carrier_end_b.step",
              stem="hub_carrier_end_b", title="Rear hub carrier (same part on both sides)", number="HC", auto_angles=False,

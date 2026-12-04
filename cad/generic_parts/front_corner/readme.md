@@ -108,15 +108,19 @@ Material: Nylon PA12 (MJF 3D print, test part). Quantity: 1. Status: verified (o
 ![Front C-hub, left, technical drawing, sheet 3](c_hub_end_a_left_technical_drawing_sheet_3.png)
 
 ## Front steering knuckle (same part on both sides)
-Material: Nylon PA12 (MJF 3D print, test part). Quantity: 2 (the left one turned upside down). Status: verified; MJF test print fits in the test car. Scale of the views: 2:1. 4 holes in the hole table.
+Material: Metal print (sintering) recommended; MJF PA12 not stable enough. Quantity: 2 (the left one turned upside down). Status: verified; changed after the MJF test (2026-12-04). Scale of the views: 2:1. 4 holes in the hole table.
 
 **Sheet 1:** views, main dimensions, labels of the holes
 
 ![Front steering knuckle (same part on both sides), technical drawing, sheet 1](steering_knuckle_end_a_technical_drawing_sheet_1.png)
 
-**Sheet 2:** sections, hole table and notes
+**Sheet 2:** sections
 
 ![Front steering knuckle (same part on both sides), technical drawing, sheet 2](steering_knuckle_end_a_technical_drawing_sheet_2.png)
+
+**Sheet 3:** hole table and notes
+
+![Front steering knuckle (same part on both sides), technical drawing, sheet 3](steering_knuckle_end_a_technical_drawing_sheet_3.png)
 
 ## Files
 | File | Content |
@@ -127,8 +131,8 @@ Material: Nylon PA12 (MJF 3D print, test part). Quantity: 2 (the left one turned
 | `c_hub_end_a_left_technical_drawing.pdf` | Front C-hub, left: technical drawing, 3 sheets A3 |
 | `c_hub_end_a_left_technical_drawing_sheet_1.png`, `c_hub_end_a_left_technical_drawing_sheet_2.png`, `c_hub_end_a_left_technical_drawing_sheet_3.png` | The sheets as images (150 dpi) |
 | `c_hub_end_a_left.step` | Master geometry of the part |
-| `steering_knuckle_end_a_technical_drawing.pdf` | Front steering knuckle (same part on both sides): technical drawing, 2 sheets A3 |
-| `steering_knuckle_end_a_technical_drawing_sheet_1.png`, `steering_knuckle_end_a_technical_drawing_sheet_2.png` | The sheets as images (150 dpi) |
+| `steering_knuckle_end_a_technical_drawing.pdf` | Front steering knuckle (same part on both sides): technical drawing, 3 sheets A3 |
+| `steering_knuckle_end_a_technical_drawing_sheet_1.png`, `steering_knuckle_end_a_technical_drawing_sheet_2.png`, `steering_knuckle_end_a_technical_drawing_sheet_3.png` | The sheets as images (150 dpi) |
 | `steering_knuckle_end_a.step` | Master geometry of the part |
 | `kingpin_sleeves_and_washers.png` | Explanation picture of the kingpin: section through the kingpin axis with the sleeves and the washers to buy |
 

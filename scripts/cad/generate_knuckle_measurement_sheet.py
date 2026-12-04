@@ -73,15 +73,17 @@ def rows(p):
     kz0, kz1, r_boss, r_ring, xr0, xr1, d_lip, r_cup = p["knuckle"]
     d_seat, t_seat, x_cup, d_kp = p["knuckle_bores"]
     sax, say, t_arm, t_web, d2, z_arm, w_tab = p["steering_arm_ball"]
+    cut = p["knuckle_outer_cut"]
     xs0, xl0, xl1 = layout(p)
     t_lip = xl1 - xl0
     return [
         ("K1", "Outer diameter of the bearing ring.", f"{2 * r_ring:g}", "14.1"),
-        ("K2", "Length of the ring along the axle, end face to end face.", f"{xr1 - xr0:g}", "16.7"),
+        ("K2", "Length of the ring along the axle, end face to end face.",
+               f"{xr1 - xr0 - cut:g} (owner, 2026-12-04: {cut:g} shorter at the outer end)", "16.7"),
         ("K3", "Diameter of the bearing seats (bearings 5x10x4, manual step 15). Tight press fit or slip fit?",
-               f"{d_seat:.1f} (nominal)", "9.98 (press fit)"),
+               f"{d_seat:.1f} (owner, 2026-12-04, after the MJF test print)", "9.98 (press fit)"),
         ("K4", "Depth of each bearing seat from the end face of the ring to the lip (outer seat, inner seat).",
-               f"{t_seat:g} / {t_seat:g} (bearings on the lip)", "4.29 (each seat)"),
+               f"{t_seat - cut:g} / {t_seat:g} (bearings on the lip; outer seat {cut:g} shorter)", "4.29 (each seat)"),
         ("K5", "Thickness of the lip between the bearings (along the axle).",
                f"{t_lip:.2f} = K2 - K21 (length) - 2 x K4", "2.33 (calculated by the owner)"),
         ("K6", "Inner diameter of the lip.", f"{d_lip:g}", "lip approx. 1 high"),
