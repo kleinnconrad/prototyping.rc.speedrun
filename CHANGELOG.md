@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.1](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.2.0...v2.2.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* steering knuckle after the MJF test, bearing seats 10.4 and shorter ring ([61401f7](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/61401f7d09c9c4ced477050f8bd07566935dff83))
+
 ## [2.2.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.1.1...v2.2.0) (2026-12-04)
 
 
