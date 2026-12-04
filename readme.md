@@ -48,15 +48,15 @@ The speedrun chassis is designed in this project for speeds over 130 km/h. It co
 
 | Part | Quantity | Status | Order | Mass |
 |:---|---:|:---|:---|---:|
-| Speedrun chassis plate (wide) with longer motor window | 1 | $\color{green}\checkmark$ Verified | CNC part (aluminium 6082) | 217 g (aluminium 6082) |
-| Lower bulkhead | 2 | $\color{green}\checkmark$ Verified | MJF 3D print (nylon PA12) | 2 x 12 g (PA12) |
-| Upper bulkhead | 2 | $\color{green}\checkmark$ Verified | MJF 3D print (nylon PA12) | 2 x 19 g (PA12) |
-| Speedrun top brace | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 14 g (carbon) |
-| Speedrun front shock tower | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 4.4 g (carbon) |
-| Speedrun rear shock tower | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 7.6 g (carbon) |
-| Speedrun front splitter plate (closed plate under the front of the body) | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 43 g (carbon) |
-| Mounting plate of the speedrun front splitter | 1 | $\color{green}\checkmark$ Verified | Carbon plate (2D milling) | 10 g (carbon) |
-| Speedrun battery tray (LiPo Absima GreenHorn 3S 5000 hardcase) | 1 | $\color{green}\checkmark$ Verified | MJF 3D print (nylon PA12) | 24 g (PA12) |
+| Speedrun chassis plate (wide) with longer motor window | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | CNC part (aluminium 6082) | 217 g (aluminium 6082) |
+| Lower bulkhead | 2 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | 2 x 12 g (PA12) |
+| Upper bulkhead | 2 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | 2 x 19 g (PA12) |
+| Speedrun top brace | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | Carbon plate (2D milling) | 14 g (carbon) |
+| Speedrun front shock tower | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | Carbon plate (2D milling) | 4.4 g (carbon) |
+| Speedrun rear shock tower | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | Carbon plate (2D milling) | 7.6 g (carbon) |
+| Speedrun front splitter plate (closed plate under the front of the body) | 1 | $\color{green}\checkmark$ Verified; ordered, not tested yet | Carbon plate (2D milling) | 43 g (carbon) |
+| Mounting plate of the speedrun front splitter | 1 | $\color{green}\checkmark$ Verified; ordered, not tested yet | Carbon plate (2D milling) | 10 g (carbon) |
+| Speedrun battery tray (LiPo Absima GreenHorn 3S 5000 hardcase) | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | 24 g (PA12) |
 | **Total** | | | | **382 g** |
 
 **Generic parts** (own design, partly based on the T410R; manufactured or potentially manufactured; not in the mass total):
@@ -71,11 +71,11 @@ The speedrun chassis is designed in this project for speeds over 130 km/h. It co
 | Motor mount with cap | 1 | $\color{green}\checkmark$ Verified (test print; technically good; cosmetic changes after the print: smooth faces, round upper inner corner (R9), edge chamfers 0.3 mm on the motor mount) | `cad/generic_parts/motor_mount` |
 | Differential (End B) with ring gear 42T, inner gears and bearings | 1 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/diff` |
 | Spool (End A) with ring gear 42T and bearings | 1 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/diff` |
-| Front wishbones | 2 | $\color{green}\checkmark$ Verified (edge chamfers 0.3 mm added after the print) | `cad/generic_parts/wishbone` |
-| Rear wishbones | 2 | $\color{green}\checkmark$ Verified (edge chamfers 0.3 mm added after the print) | `cad/generic_parts/wishbone` |
-| Front C-hubs with 4 degrees caster (right and left part) | 2 | $\color{green}\checkmark$ Verified (owner, 2026-12-02): 4 degrees caster in the C-hub as the stock T410R C-hub, 6 degrees from the caster pivot block. History: the version with 10 degrees caster was verified (3D print of the owner, fit checked) and tested as MJF print in the test car, where the front wishbones rubbed on the rims; 2026-12-01: 5 + 5 degrees. Kingpin bores 4.9 mm with brass guide sleeves 4.8 mm and washers M3 (owner) | `cad/generic_parts/front_corner` |
+| Front wishbones | 2 | $\color{green}\checkmark$ Verified (edge chamfers 0.3 mm added after the print); manufactured, works well in the car (owner, 2026-12-04) | `cad/generic_parts/wishbone` |
+| Rear wishbones | 2 | $\color{green}\checkmark$ Verified (edge chamfers 0.3 mm added after the print); manufactured, works well in the car (owner, 2026-12-04) | `cad/generic_parts/wishbone` |
+| Front C-hubs with 4 degrees caster (right and left part) | 2 | $\color{green}\checkmark$ Verified (owner, 2026-12-02): 4 degrees caster in the C-hub as the stock T410R C-hub, 6 degrees from the caster pivot block. Manufactured, works well in the car (owner, 2026-12-04). History: the version with 10 degrees caster was verified (3D print of the owner, fit checked) and tested as MJF print in the test car, where the front wishbones rubbed on the rims; 2026-12-01: 5 + 5 degrees. Kingpin bores 4.9 mm with brass guide sleeves 4.8 mm and washers M3 (owner) | `cad/generic_parts/front_corner` |
 | Front steering knuckles | 2 | $\color{green}\checkmark$ Verified (3D print of the owner); MJF test print (nylon PA12) fits in the test car (owner, 2026-12-01), but is not stable enough: the steering arm broke off the bearing tube (owner, 2026-12-04). Changed after the test: bearing seats 10.4 mm (before 10.0 mm), bearing tube 0.5 mm shorter at the outer end. Metal print (sintering) recommended | `cad/generic_parts/front_corner` |
-| Rear hub carriers | 2 | $\color{green}\checkmark$ Verified (3D print of the owner, fit checked); MJF test print (nylon PA12) in the test car; after the test bearing tube 2 mm lower and upper part 2 mm higher (the rear wishbone touched the rim), not printed yet | `cad/generic_parts/rear_corner` |
+| Rear hub carriers | 2 | $\color{green}\checkmark$ Verified (3D print of the owner, fit checked); MJF test print (nylon PA12) in the test car; after the test bearing tube 2 mm lower and upper part 2 mm higher (the rear wishbone touched the rim); the changed version is manufactured, works well in the car (owner, 2026-12-04) | `cad/generic_parts/rear_corner` |
 | Axles with joint cup, hex hubs 12 mm | 4 + 4 | $\color{red}\times$ Completely unqualified | `cad/generic_parts/front_corner`, `cad/generic_parts/rear_corner` |
 | Bellcranks (symmetric, the same part on both sides) | 2 | $\color{gold}\blacktriangle$ Measures qualified, no 3D print verification | `cad/generic_parts/steering` |
 | Servo mount: top plate, fixed post, floating post; position of the servo and the horn | 1 set | $\color{green}\checkmark$ Verified (owner); the holes for the servo ears (positions assumed) are to be checked against the servo before printing | `cad/generic_parts/servo_mount` |
