@@ -10,7 +10,8 @@ What it does, in the order of this file:
   3. look-up    map, outline, find, show, impact, info: answers that replace whole-file reads
   4. targets    run, status, log, wait, publish: builds/tests with summarised output, skipped when inputs are unchanged
   5. upkeep     doctor, coverage, init
-  6. hooks      SessionStart (inject the map) and PreToolUse (read guards)
+  6. hooks      SessionStart (inject the map, a handover), PreToolUse (read guards), UserPromptSubmit (handover
+                hint), status line (cost, context size, cost per request)
 
 `tkit help` lists the commands.
 """
@@ -38,7 +39,7 @@ try:
 except ImportError:  # Python < 3.11: hooks stay silent, the CLI says what is missing
     tomllib = None
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 sys.dont_write_bytecode = True  # loading profile plugins must not leave __pycache__ folders in .claude/tkit
 
 
@@ -91,6 +92,12 @@ DEFAULTS: dict = {
     },
     "map": {"inject": True, "max_files": 45, "max_chars": 6000, "recent_commits": 5},
     "savings": {"prices": {}},       # `tkit savings`: model id prefix -> [input, output, cache read] $ per M tokens
+    # Every request re-reads the whole conversation. When a handover to a fresh conversation would save at least
+    # min_gain_usd over the next task (next_task_requests requests), after its one-off cost, Claude is told to offer
+    # it if a new task starts; again after hint_step tokens more. A handover file is loaded after /clear or at the
+    # next start if it is not older than max_age_hours.
+    "handover": {"hint": True, "next_task_requests": 20, "min_gain_usd": 0.10, "hint_step": 50_000,
+                 "max_age_hours": 12},
     "summary": {"patterns": [r"(?i)\b(error|exception|traceback|fail(ed|ure|s)?|warn(ing)?|assert\w*)\b"],
                 "max_lines": 25, "tail_on_failure": 20},
     "targets": {},
@@ -1634,7 +1641,9 @@ def render_toml(cfg: dict, notes: list[str]) -> str:
     for k, v in cfg.get("project", {}).items():
         out.append(f"{k} = {_toml_value(v)}")
     out += ["", "[guards]", "# large_file_lines = 300", "# duplicate_reads = true", "# artifacts = true",
-            "# direct_target_commands = true", "# weigh_refusals = true", "# expected_requests = 20"]
+            "# direct_target_commands = true", "# weigh_refusals = true", "# expected_requests = 20",
+            "", "[handover]", "# hint = true", "# next_task_requests = 20", "# min_gain_usd = 0.10",
+            "# hint_step = 50000", "# max_age_hours = 12"]
     for name, t in cfg.get("targets", {}).items():
         out += ["", f"[targets.{_toml_key(name)}]"]
         pub = t.pop("publish", None)
@@ -2124,12 +2133,213 @@ def hook_session_start(data: dict) -> dict | None:
         for f in ledger.glob("*.json"):
             if time.time() - f.stat().st_mtime > 3 * 86400:
                 f.unlink(missing_ok=True)
-    if source == "resume" or not config()["map"].get("inject", True):
+    if source == "resume":
         return None
-    idx = Index()
-    text = build_map(idx)
-    idx.save()
-    return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}
+    parts = []
+    if config()["map"].get("inject", True):
+        idx = Index()
+        parts.append(build_map(idx))
+        idx.save()
+    try:  # a broken handover must not cost the map
+        hand = handover_context(source)
+    except Exception as exc:  # noqa: BLE001
+        hand = None
+        _log_hook_error("session-start handover", exc)
+    if hand:
+        parts.append(hand)
+    if not parts:
+        return None
+    return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n\n".join(parts)}}
+
+
+# A conversation that grew large re-reads all of it with every request, mostly details of finished tasks. The
+# handover skill writes what the next task needs to HANDOVER; the user types /clear; the SessionStart hook loads the
+# file once. Claude cannot start a new conversation itself, so the hint below only makes it offer the handover.
+HANDOVER = CACHE / "handover.md"
+HANDOVER_USED = CACHE / "handover-used.md"
+HANDOVER_MAX_CHARS = 16_000
+
+
+HANDOVER_TOKENS = 1_000   # the handover file and the note around it, in the new conversation
+HANDOVER_OUTPUT = 1_500   # output of the two extra requests: Claude's question and the handover
+
+
+def _money(v: float) -> str:
+    return f"${v:.3f}" if v < 0.1 else f"${v:.2f}"
+
+
+def _num(v, default: float = 0.0) -> float:
+    try:
+        return float(v) if not isinstance(v, bool) else default
+    except (TypeError, ValueError):
+        return default
+
+
+def handover_cfg(key: str) -> float:
+    """A number of [handover] in tkit.toml; the default if it is missing or not a number."""
+    h = config().get("handover")
+    return _num((h if isinstance(h, dict) else {}).get(key, DEFAULTS["handover"][key]), DEFAULTS["handover"][key])
+
+
+def handover_on() -> bool:
+    h = config().get("handover")
+    return (h if isinstance(h, dict) else {}).get("hint", True) is not False
+
+
+def _session_key(sid, transcript) -> str | None:
+    """File name stem for per-session state: the session id, else the transcript's name, else None (no state)."""
+    key = sid or (Path(transcript).stem if isinstance(transcript, str) and transcript else "")
+    return re.sub(r"[^\w.-]", "_", str(key))[:150] or None
+
+
+def handover_context(source: str) -> str | None:
+    """The handover of the previous conversation, after /clear or at a new start, if not older than
+    handover.max_age_hours. The file is renamed first, so it is loaded once."""
+    if source not in ("clear", "startup") or not HANDOVER.is_file():
+        return None
+    written = HANDOVER.stat().st_mtime
+    if time.time() - written > handover_cfg("max_age_hours") * 3600:
+        return None
+    try:
+        HANDOVER.replace(HANDOVER_USED)
+        text = HANDOVER_USED.read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return None
+    if not text:
+        return None
+    if len(text) > HANDOVER_MAX_CHARS:
+        text = text[:HANDOVER_MAX_CHARS] + f"\n[cut: the full text is in {rel(HANDOVER_USED)}]"
+    return (f"Handover from the previous conversation (written {ago(written)} by Claude at the user's request; "
+            f"file {rel(HANDOVER_USED)}). Continue from it; the user's next message says what to do.\n\n{text}")
+
+
+def fresh_start(sid: str | None, transcript: str | None) -> tuple[int, int] | None:
+    """(context tokens, tokens not read from the cache) of the first request of the session: what a fresh
+    conversation starts with, and the part of it that has to be written to the cache again (the system prompt and
+    the tool definitions usually stay cached). Read once from the head of the transcript, then kept in the cache."""
+    key = _session_key(sid, transcript)
+    if not key or not transcript:
+        return None
+    path = CACHE / "ledger" / f"{key}-start.json"
+    got = read_json(path)
+    if isinstance(got, list) and len(got) == 2 and all(isinstance(x, int) for x in got):
+        return got[0], got[1]
+    try:
+        with open(transcript, "rb") as f:
+            size = 0
+            for line in f:
+                size += len(line)
+                if size > 16_000_000:
+                    return None
+                if b'"usage"' not in line:
+                    continue
+                try:
+                    u = (json.loads(line).get("message") or {}).get("usage") or {}
+                    fresh = int(u.get("input_tokens") or 0) + int(u.get("cache_creation_input_tokens") or 0)
+                    n = fresh + int(u.get("cache_read_input_tokens") or 0)
+                except (ValueError, TypeError, AttributeError):
+                    continue
+                if n:
+                    write_json(path, [n, fresh])
+                    return n, fresh
+    except OSError:
+        return None
+    return None
+
+
+def handover_value(sid: str | None, transcript: str | None, ctx: int, model: str, write: float) -> dict | None:
+    """What a handover to a fresh conversation would save over the next task, against what it costs once ($).
+    Saving: each of the next task's requests reads (ctx - fresh start - handover) tokens less from the cache. Cost:
+    two extra requests on the current context (Claude asks, Claude writes the handover), their output, and the
+    cache write of the new conversation's start. None if the model's price or the fresh start is unknown."""
+    p = model_price(model)
+    start = fresh_start(sid, transcript)
+    if not p or not start:
+        return None
+    base, fresh = start
+    n = max(1, int(handover_cfg("next_task_requests")))
+    saving = n * max(0, ctx - base - HANDOVER_TOKENS) * p[2] / 1e6
+    once = (2 * ctx * p[2] + HANDOVER_OUTPUT * p[1] + (fresh + HANDOVER_TOKENS) * p[0] * write) / 1e6
+    return {"saving": saving, "once": once, "gain": saving - once, "requests": n, "base": base,
+            "worth": saving - once >= handover_cfg("min_gain_usd")}
+
+
+def hook_user_prompt(data: dict) -> dict | None:
+    """When a handover would pay (handover_value), tell Claude to offer it if the user's message starts a new task;
+    once, and again after hint_step tokens more."""
+    sid, transcript = data.get("session_id"), data.get("transcript_path")
+    key = _session_key(sid, transcript)
+    if not handover_on() or not key:
+        return None
+    last = last_request(Ledger(key, "main", transcript))
+    if not last:
+        return None
+    ctx, model, usage = last
+    v = handover_value(sid, transcript, ctx, model, cache_ratios(model, usage)[0])
+    if not v or not v["worth"]:
+        return None
+    path = CACHE / "ledger" / f"{key}-hint.json"
+    at = (read_json(path, {}) or {}).get("at")
+    if isinstance(at, (int, float)) and at <= ctx < at + max(1.0, handover_cfg("hint_step")):
+        return None
+    write_json(path, {"at": ctx})
+    return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": (
+        f"tkit: this conversation holds {ctx // 1000}k tokens; a fresh one would start with about "
+        f"{(v['base'] + HANDOVER_TOKENS) // 1000}k. Over the next {v['requests']} requests a handover saves about "
+        f"{_money(v['saving'])} against {_money(v['once'])} once (net {_money(v['gain'])}). If the user's message "
+        "starts a new task that does not need the details of this conversation, first ask in one sentence whether "
+        "to hand over to a fresh conversation, with these figures (skill handover: you write a handover file, the "
+        "user types /clear, the next conversation starts with it). Otherwise ignore this note.")}}
+
+
+def statusline_text(d: dict) -> str:
+    """One status line from the JSON Claude Code passes to the statusLine command: model, session cost, context
+    size, what the next request costs (cache read, or the rewrite of a cold cache) and, when a handover would pay,
+    its net saving."""
+    def obj(x) -> dict:
+        return x if isinstance(x, dict) else {}
+
+    model = obj(d.get("model"))
+    mid = str(model.get("id") or "")
+    parts = [str(model.get("display_name") or mid or "Claude")]
+    cost = obj(d.get("cost")).get("total_cost_usd")
+    if isinstance(cost, (int, float)) and not isinstance(cost, bool):
+        parts.append(f"${cost:.2f}")
+    cw = obj(d.get("context_window"))
+    cu = obj(cw.get("current_usage"))
+    ctx = int(sum(_num(cu.get(k)) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens",
+                                            "output_tokens")) or _num(cw.get("total_input_tokens")))
+    if ctx <= 0:
+        return " · ".join(parts)
+    size = cw.get("context_window_size")
+    parts.append(f"ctx {ctx / 1000:.0f}k" + (f" ({ctx * 100 / size:.0f}%)" if isinstance(size, (int, float))
+                                             and size > 0 else ""))
+    p = model_price(mid)
+    pc = obj(d.get("prompt_cache"))
+    write = 1.25 if pc.get("ttl") == "5m" else 2.0
+    if p and pc.get("caching_observed") and pc.get("warm") is False:
+        parts.append(f"cache cold: next request {_money((_num(pc.get('recache_tokens_if_cold')) or ctx) * p[0] * write / 1e6)}")
+    elif p:
+        parts.append(f"{_money(ctx * p[2] / 1e6)}/request")
+    try:
+        tr = d.get("transcript_path")
+        v = handover_value(d.get("session_id"), tr if isinstance(tr, str) else None, ctx, mid, write) \
+            if handover_on() else None
+    except Exception:  # noqa: BLE001 - the rest of the line still shows
+        v = None
+    if v and v["worth"]:
+        parts.append(f"/handover saves {_money(v['gain'])}")
+    return " · ".join(parts)
+
+
+def cmd_statusline(args):
+    try:
+        raw = sys.stdin.read()
+        d = json.loads(raw) if raw.strip() else {}
+        print(statusline_text(d if isinstance(d, dict) else {}))
+    except Exception:  # noqa: BLE001 - the status line stays quiet instead of showing a traceback
+        print("")
+    return 0
 
 
 def cmd_hook(args):
@@ -2140,17 +2350,22 @@ def cmd_hook(args):
     except ValueError:
         data = {}
     try:
-        out = hook_session_start(data) if event == "session-start" else hook_pre_tool(data) if event == "pre-tool" else None
+        fn = {"session-start": hook_session_start, "pre-tool": hook_pre_tool, "user-prompt": hook_user_prompt}.get(event)
+        out = fn(data) if fn else None
         if out:
             sys.stdout.write(json.dumps(out, ensure_ascii=False))
     except Exception as exc:  # a broken hook must never block Claude
-        try:
-            CACHE.mkdir(parents=True, exist_ok=True)
-            with open(CACHE / "hook-errors.log", "a", encoding="utf-8") as f:
-                f.write(f"{time.strftime('%F %T')} {event}: {type(exc).__name__}: {exc}\n")
-        except OSError:
-            pass
+        _log_hook_error(event, exc)
     return 0
+
+
+def _log_hook_error(what: str, exc: Exception) -> None:
+    try:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        with open(CACHE / "hook-errors.log", "a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%F %T')} {what}: {type(exc).__name__}: {exc}\n")
+    except OSError:
+        pass
 
 
 # ===================================================================================================== 7. workspace
@@ -2856,7 +3071,8 @@ upkeep
   savings [SESSION] [-v] [--list[=N]] [--json] [--dir=PATH]   what a session cost and what tkit saved
                                   (reads Claude Code's transcripts; run it yourself: `! tkit savings`)
   init [--profile=cad] [--write] [--force]   guess a .claude/tkit.toml
-  hook session-start|pre-tool     (called by Claude Code)
+  hook session-start|pre-tool|user-prompt     (called by Claude Code)
+  statusline                      the status line: model, cost, context, $ per request (called by Claude Code)
 workspace (a folder that holds several repositories with tkit, e.g. a Claude Code session with several repos)
   workspace install|uninstall [DIR]   hooks + `tkit` launcher in DIR that hand each call to the right repository
   workspace list [DIR]            the repositories with tkit in DIR
@@ -2865,7 +3081,7 @@ workspace (a folder that holds several repositories with tkit, e.g. a Claude Cod
 COMMANDS = {"map": cmd_map, "outline": cmd_outline, "find": cmd_find, "show": cmd_show, "impact": cmd_impact,
             "info": cmd_info, "run": cmd_run, "status": cmd_status, "log": cmd_log, "wait": cmd_wait,
             "publish": cmd_publish, "doctor": cmd_doctor, "coverage": cmd_coverage, "init": cmd_init, "hook": cmd_hook,
-            "workspace": cmd_workspace, "savings": cmd_savings}
+            "workspace": cmd_workspace, "savings": cmd_savings, "statusline": cmd_statusline}
 
 
 def main(argv: list[str]) -> int:
@@ -2877,7 +3093,7 @@ def main(argv: list[str]) -> int:
     if not argv or argv[0] in ("help", "-h", "--help"):
         print(HELP)
         return 0
-    if (argv[0] == "hook" or argv[:2] == ["workspace", "hook"]) and tomllib is None:
+    if (argv[0] in ("hook", "statusline") or argv[:2] == ["workspace", "hook"]) and tomllib is None:
         return 0
     if tomllib is None:
         print("tkit needs Python 3.11 or newer (tomllib). Set TKIT_PYTHON to a newer interpreter.", file=sys.stderr)
