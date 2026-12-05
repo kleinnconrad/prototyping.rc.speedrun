@@ -1,8 +1,10 @@
 """Colour scheme of the CAD pictures: blue and grey shades only (owner, 2026-11-20).
 
-One colour per group of parts, the same in all pictures (assembly, running gear, drive line, bulkheads, shock
-towers, battery tray, front splitter, studies). Values are sRGB from 0 to 1. Annotations (dimensions, labels, markers
-of new or closed holes) and the red and black battery wires (plus and minus) keep their own colours.
+One colour per group of parts, the same in all pictures (running gear, drive line, bulkheads, shock towers,
+battery tray, front splitter, studies) and in the assembly STEP file. The assembly picture is a rendered picture
+with its own materials (render_speedrun_assembly.py; owner, 2026-12-05). Values are sRGB from 0 to 1. Annotations
+(dimensions, labels, markers of new or closed holes) and the red and black battery wires (plus and minus) keep their
+own colours.
 """
 
 PARTS = {

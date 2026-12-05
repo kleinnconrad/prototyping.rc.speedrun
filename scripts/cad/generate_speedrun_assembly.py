@@ -11,8 +11,8 @@ T410R; they are not in the mass total):
   rear tower at End B
 * speedrun battery tray on H11, H12, H22 and H23 (scripts/cad/generate_battery_tray.py) with the
   battery Absima GreenHorn 3S 5000 (hardcase) and the 2 velcro straps (battery and straps: not in the
-  mass total and not in the picture, owner: only the battery tray is part of the chassis; they stay in the
-  STEP file for the checks)
+  mass total and not in the assembly picture, owner: only the battery tray is part of the chassis; they stay
+  in the STEP file for the checks)
 * speedrun front splitter at End A (scripts/cad/generate_front_splitter.py): splitter plate in the plane
   of the chassis plate and mounting plate on H34 to H36 (flat carbon plates); the screws, the nuts and
   the body posts (stock parts) are not in the mass total
@@ -28,11 +28,12 @@ T410R; they are not in the mass total):
   hub carriers, axles, hex hubs, CVD drive shafts, steering, servo with the servo mount, dampers,
   sway bars
 
-Outputs:
-* cad/assembly/speedrun_chassis_T410R.step: assembly (STEP AP214, one solid per part)
-* photos/cad_speedrun_chassis_assembly.png: 3D view, side view, top view, close-ups of both ends and of the drive line at End B
-  (picture only: without the battery and the straps, servo shaft lower; see picture_parts, also used by
-  generate_assembly_drawing.py)
+Output:
+* cad/assembly/speedrun_chassis_T410R.step: assembly (STEP AP214, one solid per part, colours of palette.py)
+
+The assembly picture photos/cad_speedrun_chassis_assembly.png is rendered by render_speedrun_assembly.py (owner,
+2026-12-05: the rendered picture replaces the former picture of this script). picture_parts gives the parts of the
+picture (without the battery and the straps, servo shaft lower); generate_assembly_drawing.py uses it as well.
 
 The script checks all pairs of parts for interference and lists the volume and the mass of
 each part.
@@ -41,7 +42,7 @@ Usage (from the root directory of the repository, after the scripts of the bulkh
 speedrun top brace, the shock towers, the pivot blocks, the driveshaft and the wishbones):
     python scripts/cad/generate_speedrun_assembly.py
 
-Requires the packages cadquery and matplotlib.
+Requires the package cadquery.
 """
 import itertools
 import json
@@ -70,9 +71,8 @@ PLATE_STEP = "cad/speedrun_parts/chassis/chassis_plate_speedrun_wide_motor10/cha
 LOWER = "cad/speedrun_parts/bulkhead/bulkhead_lower_parameters.json"
 UPPER = "cad/speedrun_parts/bulkhead/bulkhead_upper_parameters.json"
 OUT_STEP = "cad/assembly/speedrun_chassis_T410R.step"
-OUT_PNG = "photos/cad_speedrun_chassis_assembly.png"
-COLORS = dict(PARTS)                       # colour scheme of the CAD pictures: blue and grey (palette.py)
-PICTURE_ONLY = set()                       # keys of parts shown in the picture only (not in the STEP file)
+COLORS = dict(PARTS)                       # colours of the parts in the STEP file: blue and grey (palette.py)
+PICTURE_ONLY = set()                       # keys of parts that are left out of the STEP file
 # parts in the STEP file (checks), not in the picture and not in the assembly drawing: not part of the chassis (owner);
 # beginnings of the part names (generate_battery_tray.car_parts_in_plate), so that the assembly drawing can use them
 # with the parts read from the STEP file
@@ -161,12 +161,6 @@ def build():
     return parts
 
 
-def tess(shape, tol=0.05):
-    verts, idx = shape.tessellate(tol, 0.2)
-    v = np.array([[p.x, p.y, p.z] for p in verts])
-    return v[np.array(idx)]
-
-
 def picture_parts(parts):
     """Parts of the picture and of the assembly drawing, list of (name, key, solid) as from build() (the key is not
     used): without the battery and the straps (owner: only the battery tray is part of the chassis) and with the servo
@@ -192,82 +186,6 @@ def picture_parts(parts):
     return [(n, k, repl.get(n, s)) for n, k, s in out]
 
 
-def image(parts, path):
-    parts = picture_parts(parts)
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from mesh_views import subdivide, draw_mesh, iso_basis
-    tris, cols = [], []
-    for _, key, s in parts:
-        t = subdivide(tess(s), 6.0 if key == "plate" else 2.0)
-        tris.append(t)
-        cols.append(np.tile(COLORS[key], (len(t), 1)))
-    tris, cols = np.concatenate(tris), np.concatenate(cols)
-    fig = plt.figure(figsize=(16, 15))
-    fig.suptitle("Speedrun Chassis", fontsize=13, y=0.987)                                    # owner
-    top = 1 / 3                                             # overview in the upper 2/3, close-ups below
-
-    def upper(rect):
-        return [rect[0], top + rect[1] * (1 - top), rect[2], rect[3] * (1 - top)]
-    views = [(upper([0.0, 0.27, 0.68, 0.68]), iso_basis(-35, 28), ""),                  # no legend (owner)
-             (upper([0.0, 0.0, 0.68, 0.3]), ((-1, 0, 0), (0, 1, 0), (0, 0, 1)), "Side view"),
-             (upper([0.66, 0.02, 0.34, 0.88]), ((0, 0, -1), (1, 0, 0), (0, 1, 0)), "Top view")]
-    for rect, view, title in views:
-        ax = fig.add_axes(rect)
-        if isinstance(view[0], tuple):
-            d, r, u = (np.asarray(v, float) for v in view)
-            view = (d, r, u)
-        lo, hi = draw_mesh(ax, tris, view, tri_colors=cols, depth_cue=0.3)
-        ax.set_xlim(lo[0] - 2, hi[0] + 2)
-        ax.set_ylim(lo[1] - 2, hi[1] + 2)
-        ax.set_aspect("equal")
-        ax.axis("off")
-        ax.set_title(title, fontsize=10, loc="left")
-        if title == "Top view":
-            ax.text(0, hi[1] + 1, "End A", ha="center", va="bottom", fontsize=9)
-            ax.text(0, lo[1] - 1, "End B (motor, spur gear)", ha="center", va="top", fontsize=9)
-            ax.set_ylim(lo[1] - 9, hi[1] + 9)
-        elif title == "Side view":
-            ax.text(lo[0], hi[1] + 1, "End B", ha="left", va="bottom", fontsize=9)
-            ax.text(hi[0], hi[1] + 1, "End A", ha="right", va="bottom", fontsize=9)
-            ax.set_ylim(lo[1] - 2, hi[1] + 8)
-    # close-ups: both ends seen from the outer end (bulkheads, shock tower, end of the top brace) and the drive
-    # line at End B seen from the middle of the car (top brace and shock towers left out, they hide the spur gear)
-    closeups = (("End A (front): shock tower, C-hubs with knuckles, dampers,\nsway bar, view from the outer end "
-                 "(front splitter not shown)",
-                 (-92, BULKHEAD_Y["front"] - 32, -5, 184, 64, 90), ("splitter", "splitter_mount", "splitter_screws", "bodypost"), 55,
-                 22),
-                ("End B (rear): shock tower, hub carriers, dampers, sway bar,\nview from the outer end",
-                 (-92, BULKHEAD_Y["rear"] - 32, -5, 184, 64, 90), (), -125, 22),
-                ("End B: drive line (spur gear, motor mount with cap, cup joint),\n"
-                 "view from the middle of the car, top brace and shock tower not shown",
-                 (-38, -8, -5, 105, 110, 65), ("brace", "tower_front", "tower_rear"), 125, 28))
-    for k, (title, (x0, y0, z0, dx, dy, dz), hidden, azim, elev) in enumerate(closeups):
-        region = cq.Solid.makeBox(dx, dy, dz, cq.Vector(x0, y0, z0))
-        tris_e, cols_e = [], []
-        for _, key, s in parts:
-            bb = s.BoundingBox()
-            if key in hidden or bb.ymin > y0 + dy or bb.ymax < y0:
-                continue
-            cut = s.intersect(region)
-            if cut.Volume() < 1e-3:
-                continue
-            t = subdivide(tess(cut, 0.02), 4.0 if key == "plate" else 1.2)
-            tris_e.append(t)
-            cols_e.append(np.tile(COLORS[key], (len(t), 1)))
-        ax = fig.add_axes([k / 3, 0.01, 1 / 3, 0.3])
-        lo, hi = draw_mesh(ax, np.concatenate(tris_e), iso_basis(azim, elev), tri_colors=np.concatenate(cols_e),
-                           depth_cue=0.3)
-        ax.set_xlim(lo[0] - 2, hi[0] + 2)
-        ax.set_ylim(lo[1] - 2, hi[1] + 2)
-        ax.set_aspect("equal")
-        ax.axis("off")
-        ax.set_title(title, fontsize=10, loc="left")
-    fig.savefig(path, dpi=100)
-    plt.close(fig)
-
-
 def main():
     os.makedirs(os.path.dirname(OUT_STEP), exist_ok=True)
     parts = build()
@@ -276,8 +194,7 @@ def main():
         if key not in PICTURE_ONLY:
             assy.add(s, name=name.replace(" ", "_"), color=cq.Color(*COLORS[key]))
     exportAssembly(assy, OUT_STEP)
-    image(parts, OUT_PNG)
-    print(f"Wrote {OUT_STEP} and {OUT_PNG}")
+    print(f"Wrote {OUT_STEP}")
     total = {}
     seen = set()
     for name, key, s in parts:
@@ -287,7 +204,7 @@ def main():
         n = sum(1 for p in parts if p[1] == key)
         label, mats = MATERIALS[key]
         if not mats:
-            note = "simple bodies, picture only" if key in PICTURE_ONLY else "no material given"
+            note = "simple bodies, not in the STEP file" if key in PICTURE_ONLY else "no material given"
             print(f"  {label}: {n} piece{'s' if n > 1 else ''}, {note}, not in the mass total")
             continue
         vol = s.Volume() / 1000
