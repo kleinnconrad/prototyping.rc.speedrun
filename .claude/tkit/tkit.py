@@ -38,7 +38,7 @@ try:
 except ImportError:  # Python < 3.11: hooks stay silent, the CLI says what is missing
     tomllib = None
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 sys.dont_write_bytecode = True  # loading profile plugins must not leave __pycache__ folders in .claude/tkit
 
 
@@ -90,6 +90,7 @@ DEFAULTS: dict = {
         "expected_requests": 20,       # requests that still follow in a session (for the value of a token not read)
     },
     "map": {"inject": True, "max_files": 45, "max_chars": 6000, "recent_commits": 5},
+    "savings": {"prices": {}},       # `tkit savings`: model id prefix -> [input, output, cache read] $ per M tokens
     "summary": {"patterns": [r"(?i)\b(error|exception|traceback|fail(ed|ure|s)?|warn(ing)?|assert\w*)\b"],
                 "max_lines": 25, "tail_on_failure": 20},
     "targets": {},
@@ -1695,12 +1696,52 @@ def _deny(reason: str) -> dict:
                                    "permissionDecisionReason": reason}}
 
 
-CACHE_WRITE, CACHE_READ = 2.0, 0.1  # price of a token written to / read from the prompt cache (1 h), x input price
+# $ per million tokens: input, output, cache read, by model id prefix (the longest one wins). A cache write costs the
+# input price x 1.25 (5-minute cache) or x 2 (1-hour cache). Prices of 2026-11; `[savings.prices]` in tkit.toml
+# overrides or adds models, e.g. "claude-opus-5-5" = [4, 20, 0.2].
+PRICES = {
+    "claude-fable-5-2": (8, 40, 0.2), "claude-mythos-5-2": (8, 40, 0.2), "claude-fable-5": (10, 50, 1.0),
+    "claude-mythos-5": (10, 50, 1.0), "claude-opus-5-5": (4, 20, 0.2), "claude-opus-5": (5, 25, 0.5),
+    "claude-opus-4-5": (5, 25, 0.5), "claude-opus-4-6": (5, 25, 0.5), "claude-opus-4-7": (5, 25, 0.5),
+    "claude-opus-4-8": (5, 25, 0.5), "claude-opus-4": (15, 75, 1.5), "claude-sonnet-5-5": (2, 10, 0.1),
+    "claude-sonnet-5": (2, 10, 0.2), "claude-sonnet-4": (3, 15, 0.3), "claude-haiku-5-5": (0.1, 0.5, 0.01),
+    "claude-haiku-4": (1, 5, 0.1),
+}
+READ_MAX_TOKENS = 25_000                                              # Claude Code's Read returns at most this
+try:
+    BASH_MAX_TOKENS = int(os.environ.get("BASH_MAX_OUTPUT_LENGTH") or 30_000) / 3.5  # Bash output is cut there
+except ValueError:
+    BASH_MAX_TOKENS = 30_000 / 3.5
 
 
-def context_tokens(led: Ledger) -> int | None:
-    """Size of the agent's context at its last request (input + cache + output tokens), from the session transcript
-    that Claude Code passes to hooks; a subagent's transcript lies in <session>/subagents/. None if unknown."""
+def model_price(model: str) -> tuple | None:
+    """(input, output, cache read) $ per million tokens; entries of `[savings.prices]` that are not three numbers
+    with a positive input price are ignored."""
+    table = dict(PRICES)
+    extra = (config().get("savings") or {}).get("prices")
+    for k, v in (extra.items() if isinstance(extra, dict) else ()):
+        try:
+            v = tuple(float(x) for x in v)
+        except (TypeError, ValueError):
+            continue
+        if len(v) == 3 and v[0] > 0:
+            table[str(k)] = v
+    best = max((k for k in table if model and model.startswith(k)), key=len, default=None)
+    return tuple(float(x) for x in table[best]) if best else None
+
+
+def cache_ratios(model: str, usage: dict | None = None) -> tuple[float, float]:
+    """(cache write, cache read) price of the model as multiples of its input price; 1-hour cache unless the
+    request's usage shows only 5-minute writes."""
+    p = model_price(model or "")
+    cc = (usage or {}).get("cache_creation") or {}
+    write = 1.25 if cc.get("ephemeral_5m_input_tokens") and not cc.get("ephemeral_1h_input_tokens") else 2.0
+    return write, (p[2] / p[0] if p else 0.1)
+
+
+def last_request(led: Ledger) -> tuple[int, str, dict] | None:
+    """(context tokens, model, usage) of the agent's last request, from the session transcript that Claude Code
+    passes to hooks; a subagent's transcript lies in <session>/subagents/. None if unknown."""
     if not led.transcript:
         return None
     path = Path(led.transcript)
@@ -1717,26 +1758,29 @@ def context_tokens(led: Ledger) -> int | None:
         if b'"usage"' not in line:
             continue
         try:
-            u = (json.loads(line).get("message") or {}).get("usage") or {}
+            m = json.loads(line).get("message") or {}
         except ValueError:
             continue
+        u = m.get("usage") or {}
         n = sum(u.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens",
                                          "output_tokens"))
         if n:
-            return n
+            return n, m.get("model") or "", u
     return None
 
 
 def worth_refusing(led: Ledger, saving: float, refusal: str) -> bool:
     """A refusal makes the agent send one more request, which re-reads its whole context from the cache. Refuse only
     if the tokens kept out of the context (written to the cache once, then re-read with every later request) are worth
-    more than that request plus the refusal's own text."""
+    more than that request plus the refusal's own text, at the cache prices of the agent's model."""
     g = config()["guards"]
-    ctx = context_tokens(led) if g["weigh_refusals"] else None
-    if not ctx:
+    last = last_request(led) if g["weigh_refusals"] else None
+    if not last:
         return True
-    k = CACHE_WRITE + CACHE_READ * g["expected_requests"]
-    return saving * k > CACHE_READ * ctx + len(refusal.encode()) / 3.5 * k
+    ctx, model, usage = last
+    write, read = cache_ratios(model, usage)
+    k = write + read * g["expected_requests"]
+    return saving * k > read * ctx + len(refusal.encode()) / 3.5 * k
 
 
 def native_path(s: str) -> str:
@@ -1828,7 +1872,7 @@ def guard_read(ti: dict, led: Ledger) -> dict | None:
                       f"If you need the whole file, repeat the same Read and it will go through.\n"
                       + "\n".join(outline_lines(r, e, limit=60)))
             # the part Claude then reads is on average about half the file
-            if worth_refusing(led, len(data) / 3.5 / 2, reason):
+            if worth_refusing(led, min(len(data) / 3.5, READ_MAX_TOKENS) / 2, reason):
                 led.give_pass(key)
                 led.save()
                 return _deny(reason)
@@ -2031,7 +2075,7 @@ def guard_bash(ti: dict, led: Ledger, cwd: str | None = None) -> dict | None:
                     reason = (f"{r} has {n} lines (~{tok(p.stat().st_size)} tokens). Read the part you need (Read "
                               f"with offset/limit, `tkit show {r} SYMBOL`); repeat the command to print it all anyway.\n"
                               + "\n".join(outline_lines(r, e, limit=40)))
-                    if not worth_refusing(led, p.stat().st_size / 3.5 / 2, reason):
+                    if not worth_refusing(led, min(p.stat().st_size / 3.5, BASH_MAX_TOKENS) / 2, reason):
                         return None
                     led.give_pass(key)
                     led.save()
@@ -2395,6 +2439,402 @@ def cmd_workspace(args):
 
 
 # ===================================================================================================== CLI
+# ===================================================================================================== 7. savings
+# What a session cost and what the toolkit saved, read afterwards from Claude Code's transcripts (no hook, no model
+# tokens). Spent and toolkit cost are measured; savings are estimates by the rules in the README.
+TKIT_CALL_RE = re.compile(r"(?:^|[\s;&|(/])tkit(?:\.py)?\s+(show|outline|info|find|run)\b([^\n;&|]*)")
+REFUSAL_RES = [
+    ("large file", re.compile(r"error: (\S+) has \d+ lines \(~([\d.]+)(k?) tokens\)")),
+    ("duplicate read", re.compile(r"error: You already read (?:this range of )?(\S+) ")),
+    ("artifact", re.compile(r"error: (\S+) is a generated artifact or data file(?: \((\d+) KB\))?")),
+]
+
+
+def _image_tokens(b64: str) -> float:
+    """Tokens of an image block: Claude scales it to <= 1568 px and <= 1.15 MP, then ~750 px per token."""
+    import base64
+    try:
+        raw = base64.b64decode(str(b64 or "")[:4000] + "==", validate=False)
+    except (ValueError, TypeError):
+        return 1500
+    wh = None
+    if raw[:8] == b"\x89PNG\r\n\x1a\n" and len(raw) >= 24:
+        wh = struct.unpack(">II", raw[16:24])
+    elif raw[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(raw):
+            if raw[i] != 0xFF:
+                i += 1
+                continue
+            marker, size = raw[i + 1], struct.unpack(">H", raw[i + 2:i + 4])[0]
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                h, w = struct.unpack(">HH", raw[i + 5:i + 9])
+                wh = (w, h)
+                break
+            i += 2 + size
+    if not wh or not wh[0] or not wh[1]:
+        return 1500
+    w, h = wh
+    s = min(1.0, 1568 / max(w, h), math.sqrt(1.15e6 / (w * h)))
+    return w * s * h * s / 750
+
+
+def _result_text(content) -> tuple[str, float]:
+    """(text, tokens) of a tool result: text at bytes / 3.5, images by Claude's formula."""
+    if isinstance(content, str):
+        return content, len(content.encode()) / 3.5
+    text, n = [], 0.0
+    for x in content or []:
+        if not isinstance(x, dict):
+            continue
+        if x.get("type") == "text":
+            t = str(x.get("text") or "")
+            text.append(t)
+            n += len(t.encode()) / 3.5
+        elif x.get("type") == "image":
+            n += _image_tokens((x.get("source") or {}).get("data", ""))
+    return "\n".join(text), n
+
+
+class Thread:
+    """One transcript of a session: the main conversation or one subagent."""
+
+    def __init__(self, path: Path, meta: dict | None = None):
+        self.path, self.meta = path, meta or {}
+        self.reqs: list[dict] = []    # one per API request: model, in, w5, w1, cr, out
+        self.calls: dict = {}         # tool_use id -> (tool, input, request index, call number)
+        self.results: dict = {}       # tool_use id -> {at: request that first carries it, tok, text, refused}
+        self.order: list[str] = []    # tool_use ids in call order
+        self.maps: list = []          # (request index, tokens) of each injected tkit map
+        self.bounds: list[int] = []   # request indices where a compaction dropped the context
+        self.first = self.last = ""
+        seen = set()
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(d, dict):
+                    continue
+                ts = d.get("timestamp") or ""
+                if ts:
+                    self.first, self.last = self.first or ts, ts
+                m = d.get("message") if isinstance(d.get("message"), dict) else {}
+                if d.get("type") == "assistant":
+                    u, rid = m.get("usage"), m.get("id") or d.get("requestId")
+                    if isinstance(u, dict) and (rid is None or rid not in seen) and m.get("model") != "<synthetic>":
+                        seen.add(rid)
+                        cc, w = u.get("cache_creation") or {}, u.get("cache_creation_input_tokens") or 0
+                        w1 = cc.get("ephemeral_1h_input_tokens") if cc else w
+                        self.reqs.append({"model": m.get("model") or "", "in": u.get("input_tokens") or 0,
+                                          "w5": cc.get("ephemeral_5m_input_tokens") or 0, "w1": w1 or 0,
+                                          "cr": u.get("cache_read_input_tokens") or 0,
+                                          "out": u.get("output_tokens") or 0})
+                    for c in m.get("content") or []:
+                        if (isinstance(c, dict) and c.get("type") == "tool_use" and c.get("id")
+                                and c["id"] not in self.calls):
+                            self.calls[c["id"]] = (c.get("name"), c.get("input") or {}, len(self.reqs) - 1,
+                                                   len(self.order))
+                            self.order.append(c["id"])
+                elif d.get("type") == "user" and isinstance(m.get("content"), list):
+                    for c in m["content"]:
+                        if isinstance(c, dict) and c.get("type") == "tool_result":
+                            text, n = _result_text(c.get("content"))
+                            refused = text.startswith("PreToolUse:") and "hook error" in text[:60] and (
+                                "tkit" in text or "repeat the" in text)
+                            self.results[c.get("tool_use_id")] = {"at": len(self.reqs), "tok": n,
+                                                                  "text": text[:4000], "refused": refused}
+                elif d.get("type") == "system" and d.get("subtype") == "compact_boundary":
+                    self.bounds.append(len(self.reqs))
+                att = d.get("attachment") if isinstance(d.get("attachment"), dict) else {}
+                if att.get("type") == "hook_additional_context":
+                    t = "\n".join(x for x in att.get("content") or [] if isinstance(x, str))
+                    if t.startswith("tkit map"):
+                        self.maps.append((len(self.reqs), len(t.encode()) / 3.5))
+        models = [r["model"] for r in self.reqs if r["model"]]
+        self.model = max(set(models), key=models.count) if models else ""
+        self.price = model_price(self.model) or PRICES["claude-opus-5-5"]
+        w1, w5 = sum(r["w1"] for r in self.reqs), sum(r["w5"] for r in self.reqs)
+        self.write = 2.0 if w1 >= w5 else 1.25
+
+    def cost(self, r: dict) -> float:
+        i, o, cr = model_price(r["model"]) or self.price
+        return (r["in"] * i + r["w5"] * i * 1.25 + r["w1"] * i * 2 + r["cr"] * cr + r["out"] * o) / 1e6
+
+    def total(self) -> float:
+        return sum(self.cost(r) for r in self.reqs)
+
+    def context(self, k: int) -> int:
+        r = self.reqs[min(k, len(self.reqs) - 1)] if self.reqs and k >= 0 else {}   # -1: before the first request
+        return sum(r.get(x, 0) for x in ("in", "w5", "w1", "cr"))
+
+    def carry(self, at: int, tokens: float, keep: bool = False) -> float:
+        """$ of `tokens` that enter the context at request `at`: written to the cache once, then read by every later
+        request until the end or the next compaction (`keep`: the system prompt, which a compaction keeps)."""
+        end = min([b for b in self.bounds if b > at and not keep] + [len(self.reqs)])
+        if tokens <= 0 or at >= end:
+            return 0.0
+        i, _, cr = self.price
+        return tokens * (i * self.write + cr * (end - at - 1)) / 1e6
+
+    def sum_tokens(self, key: str) -> int:
+        return sum(r[key] for r in self.reqs)
+
+
+def _session_dir(arg: str | None = None) -> Path | None:
+    """Claude Code keeps a project's transcripts in ~/.claude/projects/<project path, non-alphanumerics as ->/."""
+    if arg:
+        return Path(arg).expanduser()
+    base = Path(os.environ.get("CLAUDE_CONFIG_DIR") or (Path.home() / ".claude")).expanduser() / "projects"
+    d = base / re.sub(r"[^A-Za-z0-9]", "-", str(ROOT))
+    if d.is_dir():
+        return d
+    want = json.dumps(str(ROOT))[1:-1]
+    for x in sorted(base.glob("*"))[:500]:                 # a long path is shortened: look for a session run here
+        newest = max(x.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, default=None) if x.is_dir() else None
+        if newest:
+            with open(newest, encoding="utf-8", errors="replace") as f:
+                if any(f'"cwd":"{want}"' in ln.replace('": "', '":"') for _, ln in zip(range(40), f)):
+                    return x
+    return None
+
+
+def _grep_tokens(name: str, cache: dict) -> float:
+    """Tokens of a Grep content search for `name` over the code and docs (path:line:text, at most 250 lines)."""
+    if name not in cache:
+        pat, n, lines = re.compile(rf"\b{re.escape(name)}\b"), 0, 0
+        for r in source_files() + doc_files():
+            try:
+                for no, ln in enumerate((ROOT / r).read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                    if lines < 250 and pat.search(ln):
+                        n += len(f"{r}:{no}:{ln}\n".encode())
+                        lines += 1
+            except OSError:
+                continue
+        cache[name] = n / 3.5
+    return cache[name]
+
+
+def _file_tokens(path_str: str, limit: float) -> float:
+    hit = _in_project(path_str)
+    if not hit or not hit[0].is_file():
+        return 0.0
+    return min(hit[0].stat().st_size / 3.5, limit)
+
+
+def _kit_block_tokens() -> float:
+    """Tokens the kit puts into every request: its CLAUDE.md block and the descriptions of its subagents."""
+    n = 0
+    md = ROOT / "CLAUDE.md"
+    if md.is_file():
+        t = md.read_text(encoding="utf-8", errors="replace")
+        m = re.search(r"<!-- tkit:start.*?<!-- tkit:end -->", t, re.S)
+        n += len(m.group(0).encode()) if m else 0
+    for a in _kit_agents():
+        f = ROOT / ".claude" / "agents" / f"{a}.md"
+        m = re.search(r"(?m)^description:\s*(.+)$", f.read_text(encoding="utf-8", errors="replace")) if f.is_file() else None
+        n += len(m.group(1).encode()) + 40 if m else 0
+    return n / 3.5
+
+
+def _kit_agents() -> set[str]:
+    files = (read_json(KIT / "manifest.json", {}) or {}).get("files") or {}
+    return {Path(k).stem for k in files if k.startswith(".claude/agents/")}
+
+
+def _thread_items(th: Thread, grep_cache: dict) -> tuple[list, list]:
+    """(cost items, saving items) of one transcript: refusals and tkit look-ups. Item: (kind, label, tokens, $)."""
+    costs, saves = [], []
+    whole_reads = {(_in_project(str(inp.get("file_path") or "")) or (None, ""))[1]
+                   for tid, (tool, inp, _, _) in th.calls.items()
+                   if tool == "Read" and inp.get("offset") is None and inp.get("limit") is None
+                   and tid in th.results and not th.results[tid]["refused"]}
+    i_out = th.price[1]
+    for tid in th.order:
+        tool, inp, _, num = th.calls[tid]
+        res = th.results.get(tid)
+        if not res:
+            continue
+        at = res["at"]
+        if res["refused"]:
+            nxt = th.reqs[at] if at < len(th.reqs) else None
+            extra = (nxt["cr"] * th.price[2] + nxt["out"] * i_out) / 1e6 if nxt else 0.0
+            costs.append(("refusal", f"{tool}: {res['text'][len('PreToolUse:'):90].split('error: ', 1)[-1]}",
+                          res["tok"], extra + th.carry(at, res["tok"])))
+            kind, path, raw = "", "", 0.0
+            for k, rx in REFUSAL_RES:
+                m = rx.search(res["text"])
+                if m:
+                    kind, path = k, m.group(1)
+                    cap = READ_MAX_TOKENS if tool == "Read" else BASH_MAX_TOKENS
+                    if k == "large file":
+                        raw = min(float(m.group(2)) * (1000 if m.group(3) else 1), cap)
+                    elif k == "artifact":
+                        raw = min(int(m.group(2)) * 1024 / 3.5, cap) if m.group(2) else _file_tokens(path, cap)
+                    else:
+                        prev = [th.results[p]["tok"] for p in th.order[:num] if p in th.results
+                                and not th.results[p]["refused"] and path in json.dumps(th.calls[p][1])]
+                        raw = prev[-1] if prev else 0.0
+                    break
+            if not kind:
+                saves.append(("refusal", f"{tool} refusal: saving not estimated", 0, 0.0))
+                continue
+            later = [p for p in th.order[num + 1:num + 9] if p in th.results and not th.results[p]["refused"]]
+            if tool == "Bash" and path not in _shell_statements(str(inp.get("command", ""))):
+                saves.append(("refusal", f"{kind} {path}: false refusal (named only in a here-document)", 0, 0.0))
+                continue                                            # an older guard misread the command
+            if any(th.calls[p][:2] == (tool, inp) for p in later):
+                kept = 0.0                                          # Claude repeated the call: nothing kept out
+            else:
+                kept = max(0.0, raw - sum(th.results[p]["tok"] for p in later
+                                          if path in json.dumps(th.calls[p][1])))
+            saves.append(("refusal", f"{kind} {path}: kept out {kept / 1000:.1f}k of {raw / 1000:.1f}k tok",
+                          kept, th.carry(at, kept)))
+            continue
+        if tool != "Bash":
+            continue
+        m = TKIT_CALL_RE.search(str(inp.get("command", "")))
+        if not m:
+            continue
+        sub = m.group(1)
+        try:
+            args = [a for a in shlex.split(m.group(2)) if not a.startswith("-")]
+        except ValueError:
+            args = m.group(2).split()
+        raw = 0.0
+        if sub in ("show", "outline", "info"):
+            for a in args[:1] if sub == "show" else args:
+                if (_in_project(a) or (None, ""))[1] not in whole_reads:   # read whole anyway: nothing saved
+                    raw += _file_tokens(a, READ_MAX_TOKENS)
+            label = f"{sub} {' '.join(args)[:50]}: instead of reading the file"
+        elif sub == "find" and args:
+            raw = _grep_tokens(args[0], grep_cache)
+            label = f"find {args[0]}: instead of a Grep content search"
+        elif sub == "run":
+            for name, t in config()["targets"].items():
+                if re.search(rf"(?m)^\W*{re.escape(name)}\b", res["text"]):
+                    log = ROOT / ((state(name) or {}).get("log") or "-")
+                    raw += min(log.stat().st_size / 3.5, BASH_MAX_TOKENS) if log.is_file() else 0.0
+            label = f"run {' '.join(args)[:50]}: summary instead of the raw output"
+        else:
+            continue
+        kept = max(0.0, raw - res["tok"])
+        saves.append((sub if sub in ("run", "find") else "look-up", label, kept, th.carry(at, kept)))
+    return costs, saves
+
+
+_GREP_CACHE: dict = {}
+
+
+def analyse_session(path: Path) -> dict:
+    main = Thread(path)
+    subs = []
+    for f in sorted((path.with_suffix("") / "subagents").glob("agent-*.jsonl")):
+        meta = read_json(f.with_name(f.name[:-len(".jsonl")] + ".meta.json"), {})
+        subs.append(Thread(f, meta if isinstance(meta, dict) else {}))
+    grep_cache = _GREP_CACHE
+    costs, saves = _thread_items(main, grep_cache)
+    if main.reqs:
+        costs.insert(0, ("fixed", "CLAUDE.md block and subagent list in every request", _kit_block_tokens(),
+                         main.carry(0, _kit_block_tokens(), keep=True)))
+    for at, n in main.maps:
+        costs.insert(1, ("fixed", "session-start map", n, main.carry(at, n)))
+    kit = _kit_agents()
+    for s in subs:
+        c, sv = _thread_items(s, grep_cache)
+        costs += c
+        saves += sv
+        kind = s.meta.get("agentType") or "?"
+        call = main.calls.get(s.meta.get("toolUseId"))
+        res = main.results.get(s.meta.get("toolUseId"))
+        if kind not in kit or not call or not res:
+            continue
+        # the same work in the main conversation: its requests on the main context, its tool results kept there
+        i, o, cr = main.price
+        results = sum(r["tok"] for r in s.results.values())
+        would = (len(s.reqs) * main.context(call[2]) * cr + s.sum_tokens("out") * o) / 1e6 + main.carry(res["at"], results)
+        did = s.total() + main.carry(res["at"], res["tok"])
+        saves.append(("subagent", f"{kind} ({s.model}, {len(s.reqs)} req): instead of the main conversation",
+                      results - res["tok"], would - did))
+    spent = main.total() + sum(s.total() for s in subs)
+    cost, saved = sum(x[3] for x in costs), sum(x[3] for x in saves)
+    return {"session": path.stem, "start": main.first, "end": main.last,
+            "threads": [{"name": t.meta.get("agentType") or "main", "model": t.model, "requests": len(t.reqs),
+                         "input": t.sum_tokens("in"), "cache_write": t.sum_tokens("w5") + t.sum_tokens("w1"),
+                         "cache_read": t.sum_tokens("cr"), "output": t.sum_tokens("out"), "usd": round(t.total(), 4)}
+                        for t in [main] + subs],
+            "spent_usd": round(spent, 4), "toolkit_cost_usd": round(cost, 4), "saved_usd": round(saved, 4),
+            "net_usd": round(saved - cost, 4), "compactions": len(main.bounds),
+            "cost_items": [dict(zip(("kind", "label", "tokens", "usd"), (k, lb, round(t), round(u, 4))))
+                           for k, lb, t, u in costs],
+            "saving_items": [dict(zip(("kind", "label", "tokens", "usd"), (k, lb, round(t), round(u, 4))))
+                             for k, lb, t, u in saves]}
+
+
+def _m(n: float) -> str:
+    return f"{n / 1e6:.2f}M" if n >= 1e6 else f"{n / 1e3:.1f}k" if n >= 1e3 else f"{n:.0f}"
+
+
+def _usd(x: float) -> str:
+    return f"-${-x:.2f}" if x < 0 else f"${x:.2f}"
+
+
+def _grouped(items: list) -> list[tuple[str, int, float, float]]:
+    g: dict = {}
+    for it in items:
+        n, t, u = g.get(it["kind"], (0, 0, 0.0))
+        g[it["kind"]] = (n + 1, t + it["tokens"], u + it["usd"])
+    return [(k, n, t, u) for k, (n, t, u) in g.items()]
+
+
+def cmd_savings(args):
+    opt = {a.split("=", 1)[0]: (a.split("=", 1)[1] if "=" in a else "") for a in args if a.startswith("-")}
+    pos = [a for a in args if not a.startswith("-")]
+    d = _session_dir(opt.get("--dir"))
+    if pos and pos[0].endswith(".jsonl") and Path(pos[0]).is_file():
+        files = [Path(pos[0])]
+    else:
+        files = sorted(d.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True) if d and d.is_dir() else []
+        if pos:
+            files = [f for f in files if f.stem.startswith(pos[0])]
+    if not files:
+        return print(f"no Claude Code transcripts found{f' for {pos[0]}' if pos else ''} in "
+                     f"{d or '~/.claude/projects'} (--dir=PATH names the folder)") or 1
+    if "--list" in opt:
+        n = int(opt["--list"] or 10)
+        print(f"{'session':<10}{'start':<18}{'req':>5}{'spent':>10}{'tkit cost':>11}{'saved (est.)':>14}{'net':>10}")
+        for f in files[:n]:
+            r = analyse_session(f)
+            print(f"{r['session'][:8]:<10}{r['start'][:16].replace('T', ' '):<18}{r['threads'][0]['requests']:>5}"
+                  f"{_usd(r['spent_usd']):>10}{_usd(r['toolkit_cost_usd']):>11}{_usd(r['saved_usd']):>14}"
+                  f"{_usd(r['net_usd']):>10}")
+        return 0
+    r = analyse_session(files[0])
+    if "--json" in opt:
+        return print(json.dumps(r, indent=1))
+    print(f"tkit savings · {config()['name']} · session {r['session'][:8]} · "
+          f"{r['start'][:16].replace('T', ' ')} - {r['end'][11:16]}"
+          + (f" · {r['compactions']} compaction(s)" if r["compactions"] else ""))
+    print(f"Spent (measured, API prices): {_usd(r['spent_usd'])}")
+    for t in r["threads"]:
+        print(f"  {t['name']:<16} {t['model']:<20} {t['requests']:>4} req  cache read {_m(t['cache_read']):>6}  "
+              f"cache write {_m(t['cache_write']):>6}  output {_m(t['output']):>6}  {_usd(t['usd']):>8}")
+    verbose = "-v" in opt
+    for title, items in ((f"Toolkit cost (measured): {_usd(r['toolkit_cost_usd'])}", r["cost_items"]),
+                         (f"Toolkit savings (estimated by rule): {_usd(r['saved_usd'])}", r["saving_items"])):
+        print(title)
+        if verbose:
+            for it in items:
+                print(f"  {it['kind']:<10} {short(it['label'], 78):<78} {_m(it['tokens']):>6} tok {_usd(it['usd']):>8}")
+        else:
+            for k, n, t, u in _grouped(items):
+                print(f"  {k:<10} {n:>3} x  {_m(t):>6} tok  {_usd(u):>8}")
+    pct = f" ({r['net_usd'] / r['spent_usd'] * 100:+.1f}% of spent)" if r["spent_usd"] else ""
+    print(f"Net: {_usd(r['net_usd'])}{pct}. Savings are estimates (README: tkit savings); -v lists every item.")
+    return 0
+
+
 HELP = """tkit - token-saving helpers for Claude Code (utilities.toolkit.token)
 
 look-up (instead of reading whole files)
@@ -2413,6 +2853,8 @@ targets (builds, tests, renders, exports: .claude/tkit.toml [targets.NAME])
 upkeep
   doctor                          what loads into every session, large files, hooks, agents
   coverage OLD NEW...             every sentence of OLD still present in NEW (CLAUDE.md splits)
+  savings [SESSION] [-v] [--list[=N]] [--json] [--dir=PATH]   what a session cost and what tkit saved
+                                  (reads Claude Code's transcripts; run it yourself: `! tkit savings`)
   init [--profile=cad] [--write] [--force]   guess a .claude/tkit.toml
   hook session-start|pre-tool     (called by Claude Code)
 workspace (a folder that holds several repositories with tkit, e.g. a Claude Code session with several repos)
@@ -2423,7 +2865,7 @@ workspace (a folder that holds several repositories with tkit, e.g. a Claude Cod
 COMMANDS = {"map": cmd_map, "outline": cmd_outline, "find": cmd_find, "show": cmd_show, "impact": cmd_impact,
             "info": cmd_info, "run": cmd_run, "status": cmd_status, "log": cmd_log, "wait": cmd_wait,
             "publish": cmd_publish, "doctor": cmd_doctor, "coverage": cmd_coverage, "init": cmd_init, "hook": cmd_hook,
-            "workspace": cmd_workspace}
+            "workspace": cmd_workspace, "savings": cmd_savings}
 
 
 def main(argv: list[str]) -> int:
