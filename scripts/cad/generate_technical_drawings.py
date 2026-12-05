@@ -1038,21 +1038,21 @@ def draw_part(cfg, date):
 
 FOLDERS = {
     "cad/speedrun_parts/chassis/chassis_plate_speedrun_wide_motor10": ("Speedrun chassis plate (wide) with longer motor window: technical drawing",
-                                                        "../../../readme.md#speedrun-chassis-plate-wide-with-longer-motor-window"),
-    "cad/speedrun_parts/chassis/top_brace_speedrun": ("Speedrun top brace: technical drawing", "../../../readme.md#speedrun-top-brace"),
-    "cad/speedrun_parts/shock_tower": ("Speedrun shock towers: technical drawings", "../../readme.md#speedrun-shock-towers"),
-    "cad/generic_parts/pivot_block": ("Pivot blocks: technical drawings", "../../readme.md#pivot-blocks"),
-    "cad/generic_parts/motor_mount": ("Motor mount and cap: technical drawings", "../../readme.md#centre-driveshaft-and-drive-line"),
+                                                        "../../../docs/chassis_plate.md"),
+    "cad/speedrun_parts/chassis/top_brace_speedrun": ("Speedrun top brace: technical drawing", "../../../docs/top_brace.md"),
+    "cad/speedrun_parts/shock_tower": ("Speedrun shock towers: technical drawings", "../../docs/shock_towers.md"),
+    "cad/generic_parts/pivot_block": ("Pivot blocks: technical drawings", "../../docs/pivot_blocks.md"),
+    "cad/generic_parts/motor_mount": ("Motor mount and cap: technical drawings", "../../docs/drive_line.md"),
     "cad/generic_parts/front_corner": ("Front corner: technical drawings of the C-hubs and the steering knuckle",
-                                      "../../readme.md#running-gear"),
-    "cad/generic_parts/rear_corner": ("Rear corner: technical drawing of the hub carrier", "../../readme.md#running-gear"),
+                                      "../../docs/running_gear.md"),
+    "cad/generic_parts/rear_corner": ("Rear corner: technical drawing of the hub carrier", "../../docs/running_gear.md"),
     "cad/speedrun_parts/front_splitter": ("Speedrun front splitter: technical drawings of the splitter plate and the mounting plate",
-                                          "../../readme.md#speedrun-front-splitter"),
-    "cad/generic_parts/wishbone": ("Wishbones: technical drawings", "../../readme.md#wishbones"),
+                                          "../../docs/front_splitter.md"),
+    "cad/generic_parts/wishbone": ("Wishbones: technical drawings", "../../docs/wishbones.md"),
     "cad/generic_parts/steering": ("Steering: technical drawings of the bellcrank, the steering bridge and the steering post",
-                                  "../../readme.md#running-gear"),
-    "cad/generic_parts/servo_mount": ("Servo mount: technical drawings", "../../readme.md#running-gear"),
-    "cad/speedrun_parts/battery_tray": ("Speedrun battery tray: technical drawing", "../../readme.md#speedrun-battery-tray"),
+                                  "../../docs/running_gear.md"),
+    "cad/generic_parts/servo_mount": ("Servo mount: technical drawings", "../../docs/running_gear.md"),
+    "cad/speedrun_parts/battery_tray": ("Speedrun battery tray: technical drawing", "../../docs/battery_tray.md"),
 }
 SHEET_TEXT = {1: "views, main dimensions, labels of the holes",
               2: "sections and detail views, hole table and notes",
@@ -1103,7 +1103,7 @@ FOLDER_EXTRA = {
             "* Status: the C-hubs with 4 degrees are verified (owner, 2026-12-02); the caster block is not printed yet. "
             "Check the clearance between "
             "the wishbone and the rim on the car (inner diameter of the rim of the owner: 45.25 mm). The model does not "
-            "contain the wheels; the open points are listed in the [CAD readme](../../readme.md#running-gear).",
+            "contain the wheels; the open points are listed in the [CAD readme](../../docs/running_gear.md).",
             "* Side effect of the tilt: the edges of the end faces of the tube on the inner hinge pin touch the faces "
             "of the inner front pivot block (0.79 mm³ in the model), as on the original car with shims."]),
                      ("Kingpin of the C-hub: sleeves and washers to buy", [
