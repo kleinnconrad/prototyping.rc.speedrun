@@ -1,12 +1,12 @@
 {
- "version": "1.3.0",
+ "version": "1.5.0",
  "profiles": [
   "cad"
  ],
  "files": {
   ".claude/tkit/bin/hook": "fd5848a6f1cfe3da2e9d2fd83da727195d7d9a47",
   ".claude/tkit/bin/tkit": "85e1f5c61ac44745bc6bcaba1ecf94cfc6cbbd7c",
-  ".claude/tkit/tkit.py": "def4188a79af32dfe01b56e7c6657b55f54869db",
+  ".claude/tkit/tkit.py": "7529d88f17ed3f860955c7735729612058032af3",
   ".claude/agents/Explore.md": "17cfa5bf4f01e5136d90a021e2411bccce5d9f0b",
   ".claude/agents/change-reviewer.md": "6b6e7faca876388e5d5e3ceef6c2e420f15fd048",
   ".claude/agents/deep-search.md": "f5a9dce8000f81a0cbd9f4a53f0aec767de3c928",
