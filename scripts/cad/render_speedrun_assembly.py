@@ -1,10 +1,12 @@
-"""Rendered picture (Cycles) of the assembly of the speedrun chassis.
+"""Assembly picture of the speedrun chassis: rendered picture (Cycles) of the assembly.
+
+The picture replaces the former assembly picture of generate_speedrun_assembly.py (owner, 2026-12-05; views drawn with
+matplotlib in the colours of palette.py). The colour scheme of palette.py does not apply to it.
 
 Style as the renders of the repository prototyping.rc.leanbuild (scripts/render.py there): carbon plates with a 2x2
 twill weave under a clear coat, machined aluminium, grey ground, 3 area lights, view transform AgX.
 
-Parts: the parts of the assembly picture (picture_parts of generate_speedrun_assembly.py: without the battery and the
-straps, servo shaft lower). The 4 wheels (tyres 64 x 26, rims with the measured inner diameter 45.25, wheel nuts) are
+Parts: picture_parts of generate_speedrun_assembly.py (without the battery and the straps, servo shaft lower). The 4 wheels (tyres 64 x 26, rims with the measured inner diameter 45.25, wheel nuts) are
 simple bodies for the picture only; they are not part of the assembly (STEP file, checks, mass). The car stands on
 its tyres (axle heights of the model).
 
@@ -15,8 +17,8 @@ Look of the parts (picture only; materials and masses of the parts stay as in th
   the designed parts in the leanbuild renders); the bulkheads of the car are MJF prints from nylon PA12
 
 Outputs:
-* photos/cad_speedrun_chassis_render.png: view from the front right, with the wheels
-* photos/cad_speedrun_chassis_render_no_tyres.png: the same view without the wheels
+* photos/cad_speedrun_chassis_assembly.png: view from the front right (End A), with the wheels
+* photos/cad_speedrun_chassis_assembly_no_tyres.png: the same view without the wheels
 
 Usage (from the root directory of the repository, after the scripts of the parts, see generate_speedrun_assembly.py):
     uv run --with bpy python scripts/cad/render_speedrun_assembly.py [--reuse] [--views car,carbare] [--size 1600x1070]
@@ -40,8 +42,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 STL_DIR = "out/render/stl"
-OUT = {"car": "photos/cad_speedrun_chassis_render.png",
-       "carbare": "photos/cad_speedrun_chassis_render_no_tyres.png"}
+OUT = {"car": "photos/cad_speedrun_chassis_assembly.png",
+       "carbare": "photos/cad_speedrun_chassis_assembly_no_tyres.png"}
 S = 0.01                                   # scene scale: 1 mm = 0.01 Blender units (as the leanbuild renders)
 TYRE = (64.0, 26.0)                        # diameter and width (wheel_r of the running gear, tyres of 26 mm)
 RIM = (52.0, 45.25, 2.5)                   # barrel: outer diameter, inner diameter (owner, measured); thickness of the disc
