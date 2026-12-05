@@ -38,7 +38,7 @@ try:
 except ImportError:  # Python < 3.11: hooks stay silent, the CLI says what is missing
     tomllib = None
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 sys.dont_write_bytecode = True  # loading profile plugins must not leave __pycache__ folders in .claude/tkit
 
 
@@ -84,6 +84,10 @@ DEFAULTS: dict = {
         "small_read_lines": 200,       # a Read with limit <= this always passes the artifact guard
         "small_grep_lines": 20,        # a content Grep with head_limit <= this always passes the artifact guard
         "small_artifact_bytes": 4096,  # a text artifact up to this size is read like any file (cheaper than info)
+        # A refusal makes Claude send one more request, which re-reads the whole context. The large file and the
+        # duplicate read guards therefore refuse only if the expected saving outweighs that request (see README).
+        "weigh_refusals": True,
+        "expected_requests": 20,       # requests that still follow in a session (for the value of a token not read)
     },
     "map": {"inject": True, "max_files": 45, "max_chars": 6000, "recent_commits": 5},
     "summary": {"patterns": [r"(?i)\b(error|exception|traceback|fail(ed|ure|s)?|warn(ing)?|assert\w*)\b"],
@@ -1629,7 +1633,7 @@ def render_toml(cfg: dict, notes: list[str]) -> str:
     for k, v in cfg.get("project", {}).items():
         out.append(f"{k} = {_toml_value(v)}")
     out += ["", "[guards]", "# large_file_lines = 300", "# duplicate_reads = true", "# artifacts = true",
-            "# direct_target_commands = true"]
+            "# direct_target_commands = true", "# weigh_refusals = true", "# expected_requests = 20"]
     for name, t in cfg.get("targets", {}).items():
         out += ["", f"[targets.{_toml_key(name)}]"]
         pub = t.pop("publish", None)
@@ -1667,9 +1671,10 @@ LEDGER_TTL = 15 * 60  # seconds a "repeat once" pass stays valid
 class Ledger:
     """What one agent (main conversation or a subagent) has read in this session, to refuse redundant re-reads."""
 
-    def __init__(self, sid: str, agent: str):
+    def __init__(self, sid: str, agent: str, transcript: str | None = None):
         safe = re.sub(r"[^\w.-]", "_", f"{sid}-{agent}")[:150]
         self.path = CACHE / "ledger" / f"{safe}.json"
+        self.agent, self.transcript = agent, transcript
         d = read_json(self.path, {}) or {}
         self.reads: dict = d.get("reads", {})
         self.passes: dict = d.get("passes", {})
@@ -1688,6 +1693,50 @@ class Ledger:
 def _deny(reason: str) -> dict:
     return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                    "permissionDecisionReason": reason}}
+
+
+CACHE_WRITE, CACHE_READ = 2.0, 0.1  # price of a token written to / read from the prompt cache (1 h), x input price
+
+
+def context_tokens(led: Ledger) -> int | None:
+    """Size of the agent's context at its last request (input + cache + output tokens), from the session transcript
+    that Claude Code passes to hooks; a subagent's transcript lies in <session>/subagents/. None if unknown."""
+    if not led.transcript:
+        return None
+    path = Path(led.transcript)
+    if led.agent != "main" and not path.name.startswith("agent-"):
+        path = path.with_suffix("") / "subagents" / f"agent-{led.agent}.jsonl"
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            f.seek(max(0, f.tell() - 262_144))
+            lines = f.read().split(b"\n")
+    except OSError:
+        return None
+    for line in reversed(lines):
+        if b'"usage"' not in line:
+            continue
+        try:
+            u = (json.loads(line).get("message") or {}).get("usage") or {}
+        except ValueError:
+            continue
+        n = sum(u.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens",
+                                         "output_tokens"))
+        if n:
+            return n
+    return None
+
+
+def worth_refusing(led: Ledger, saving: float, refusal: str) -> bool:
+    """A refusal makes the agent send one more request, which re-reads its whole context from the cache. Refuse only
+    if the tokens kept out of the context (written to the cache once, then re-read with every later request) are worth
+    more than that request plus the refusal's own text."""
+    g = config()["guards"]
+    ctx = context_tokens(led) if g["weigh_refusals"] else None
+    if not ctx:
+        return True
+    k = CACHE_WRITE + CACHE_READ * g["expected_requests"]
+    return saving * k > CACHE_READ * ctx + len(refusal.encode()) / 3.5 * k
 
 
 def native_path(s: str) -> str:
@@ -1757,26 +1806,32 @@ def guard_read(ti: dict, led: Ledger) -> dict | None:
                 led.reads[key] = {"h": h, "t": time.time()}
                 led.save()
                 return None
-            led.give_pass(key)
-            led.save()
             what = "this range of " if key != whole and led.reads.get(key) else ""
-            return _deny(f"You already read {what}{r} {ago(prev['t'])} and it has not changed since - it is still in "
-                         f"your context. If it really is not (for example after a long session), repeat the same Read "
-                         f"and it will go through.")
+            reason = (f"You already read {what}{r} {ago(prev['t'])} and it has not changed since - it is still in "
+                      f"your context. If it really is not (for example after a long session), repeat the same Read "
+                      f"and it will go through.")
+            lines = data.count(b"\n") + 1
+            shown = min(lines, limit or 2000, max(0, lines - (offset or 1) + 1))
+            if worth_refusing(led, len(data) * shown / lines / 3.5, reason):
+                led.give_pass(key)
+                led.save()
+                return _deny(reason)
     is_text = b"\0" not in data[:8192]
     if is_text and offset is None and limit is None and not allow_large:
         n = data.count(b"\n")
-        if n > g["large_file_lines"]:
-            if not led.take_pass(key):
+        if n > g["large_file_lines"] and not led.take_pass(key):
+            idx = Index()
+            e = idx.get(r)
+            idx.save()
+            reason = (f"{r} has {n} lines (~{tok(len(data))} tokens). Read only the part you need: Read with "
+                      f"offset/limit using the outline below, `tkit show {r} SYMBOL`, or `tkit find NAME`. "
+                      f"If you need the whole file, repeat the same Read and it will go through.\n"
+                      + "\n".join(outline_lines(r, e, limit=60)))
+            # the part Claude then reads is on average about half the file
+            if worth_refusing(led, len(data) / 3.5 / 2, reason):
                 led.give_pass(key)
                 led.save()
-                idx = Index()
-                e = idx.get(r)
-                idx.save()
-                return _deny(f"{r} has {n} lines (~{tok(len(data))} tokens). Read only the part you need: Read with "
-                             f"offset/limit using the outline below, `tkit show {r} SYMBOL`, or `tkit find NAME`. "
-                             f"If you need the whole file, repeat the same Read and it will go through.\n"
-                             + "\n".join(outline_lines(r, e, limit=60)))
+                return _deny(reason)
     led.reads[key] = {"h": h, "t": time.time()}
     led.save()
     return None
@@ -1843,6 +1898,60 @@ def guard_grep(ti: dict, led: Ledger, cwd: str | None = None) -> dict | None:
 
 
 VIEWERS = {"cat", "less", "more", "bat", "nl", "tac", "head", "tail", "type", "get-content", "gc", "xxd", "od", "strings"}
+HEREDOC_RE = re.compile(r"(?<!<)<<(?!<)(-?)[ \t]*\\?(['\"]?)([A-Za-z_][\w.-]*)\2")
+REDIRECT_RE = re.compile(r"^(\d*|&)(>>|>\||>|<<<|<<|<>|<)(.*)$")
+
+
+def _shell_statements(cmd: str) -> str:
+    """The command without the bodies of its here-documents (text fed to a program, never files it shows), with
+    every unquoted newline turned into `;` (a newline ends a statement in the shell, but shlex reads it as a space)."""
+    out, pending = [], []
+    for line in cmd.split("\n"):
+        if pending:                                   # inside a here-document: skip to its delimiter line
+            dash, word = pending[0]
+            if (line.lstrip("\t") if dash else line).rstrip() == word:
+                pending.pop(0)
+            continue
+        pending = [(m.group(1) == "-", m.group(3)) for m in HEREDOC_RE.finditer(line)]
+        out.append(HEREDOC_RE.sub(" ", line))
+    chars, quote, esc = [], None, False
+    for ch in "\n".join(out):
+        if esc:
+            esc = False
+            if ch == "\n":                            # backslash-newline continues the line
+                chars.pop()
+                ch = " "
+        elif ch == "\\" and quote != "'":
+            esc = True
+        elif quote:
+            quote = None if ch == quote else quote
+        elif ch in "'\"":
+            quote = ch
+        elif ch == "\n":
+            ch = " ; "
+        chars.append(ch)
+    return "".join(chars)
+
+
+def _viewed_files(argv: list[str]) -> tuple[list[str], bool]:
+    """(the file arguments a command shows, whether its output goes into a file instead of the terminal)."""
+    files, to_file, i = [], False, 1
+    while i < len(argv):
+        a = argv[i]
+        i += 1
+        m = REDIRECT_RE.match(a)
+        if not m:
+            files.append(a)
+            continue
+        fd, op, target = m.groups()
+        if not target and i < len(argv):              # `> file`: the target is the next word
+            target = argv[i]
+            i += 1
+        if op in (">", ">>", ">|") and fd in ("", "1", "&") and target and not target.startswith("&"):
+            to_file = True                            # stdout into a file (2>, >&2 and 2>&1 still print)
+        elif op == "<" and target:
+            files.append(target)                      # `cat < file` shows the file
+    return files, to_file
 
 
 def _norm_cmd(cmd: str) -> str:
@@ -1874,24 +1983,31 @@ def guard_bash(ti: dict, led: Ledger, cwd: str | None = None) -> dict | None:
                              f"kept, skipped when its inputs are unchanged) - or hand it to the task-runner subagent. "
                              f"To run it raw anyway (for example to debug its output), repeat the command.")
     try:
-        tokens = shlex.split(cmd, posix=True)
+        tokens = shlex.split(_shell_statements(cmd), posix=True)
     except ValueError:
         return None
     stages, cur = [], []
     for t in tokens:
-        if t in ("|", "||", "&&", ";", "|&"):
+        if t in ("|", "||", "&&", ";", "|&", "&"):
             stages.append((cur, t))
             cur = []
         else:
             cur.append(t)
     stages.append((cur, None))
     for i, (argv, sep) in enumerate(stages):
+        if len(argv) == 2 and argv[0] in ("cd", "pushd") and sep in (None, "&&", ";"):  # later paths count from there
+            d = Path(native_path(argv[1]))
+            cwd = str(d if d.is_absolute() else Path(cwd or ROOT) / d)
+            continue
         if not argv or Path(argv[0]).name.lower() not in VIEWERS:
             continue
         prog = Path(argv[0]).name.lower()
+        files, to_file = _viewed_files(argv)
+        if to_file:                                   # `cat x > y`, `cat > y <<EOF`: nothing reaches the context
+            continue
         n_given = any(a.startswith(("-n", "-c", "--lines", "--bytes")) or re.fullmatch(r"-\d+", a) for a in argv[1:])
-        last = sep is None or sep in ("&&", ";", "||")
-        for a in argv[1:]:
+        last = sep is None or sep in ("&&", ";", "||", "&")
+        for a in files:
             if a.startswith("-"):
                 continue
             hit = _in_project(a, cwd)
@@ -1909,14 +2025,17 @@ def guard_bash(ti: dict, led: Ledger, cwd: str | None = None) -> dict | None:
                     if led.take_pass(key):
                         led.save()
                         return None
-                    led.give_pass(key)
-                    led.save()
                     idx = Index()
                     e = idx.get(r)
                     idx.save()
-                    return _deny(f"{r} has {n} lines (~{tok(p.stat().st_size)} tokens). Read the part you need (Read with "
-                                 f"offset/limit, `tkit show {r} SYMBOL`); repeat the command to print it all anyway.\n"
-                                 + "\n".join(outline_lines(r, e, limit=40)))
+                    reason = (f"{r} has {n} lines (~{tok(p.stat().st_size)} tokens). Read the part you need (Read "
+                              f"with offset/limit, `tkit show {r} SYMBOL`); repeat the command to print it all anyway.\n"
+                              + "\n".join(outline_lines(r, e, limit=40)))
+                    if not worth_refusing(led, p.stat().st_size / 3.5 / 2, reason):
+                        return None
+                    led.give_pass(key)
+                    led.save()
+                    return _deny(reason)
     return None
 
 
@@ -1925,7 +2044,7 @@ def hook_pre_tool(data: dict) -> dict | None:
     if tool not in ("Read", "Grep", "Bash"):
         return None
     ti = data.get("tool_input") or {}
-    led = Ledger(data.get("session_id") or "nosession", data.get("agent_id") or "main")
+    led = Ledger(data.get("session_id") or "nosession", data.get("agent_id") or "main", data.get("transcript_path"))
     cwd = data.get("cwd") or None
     if tool == "Read":
         return guard_read(ti, led)
