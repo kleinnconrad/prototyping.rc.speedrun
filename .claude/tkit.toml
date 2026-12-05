@@ -1,0 +1,53 @@
+# tkit configuration (utilities.toolkit.token) for prototyping.rc.speedrun. Every key is optional;
+# defaults and all options: README of utilities.toolkit.token.
+profiles = ["cad"]
+
+[project]
+source_dirs = ["cad", "scripts"]
+doc_globs = ["*.md", "docs/**/*.md", "architecture/README.md"]
+artifact_globs = ["**/*.mp4", "**/*.mov"]
+
+[guards]
+# large_file_lines = 300
+# duplicate_reads = true
+# artifacts = true
+# direct_target_commands = true
+
+# ---------------------------------------------------------------- bulkheads (CLAUDE.md, "CAD rules")
+# The generators write into out/bulkhead/; `tkit publish NAME` copies the parts whose geometry changed into
+# cad/speedrun_parts/bulkhead/. The functional check compares each part with the verified inside: a bulkhead
+# change is not committed if it fails.
+[targets.bulkhead-lower]
+cmd = "mkdir -p out/bulkhead && uv run python scripts/cad/generate_bulkhead_lower.py --out out/bulkhead/bulkhead_lower_T410R --testprint out/bulkhead/testprint_bulkhead_lower.stl"
+success = "functional check: passed"
+summary = ["solids:", "volume:", "enclosure check", "thin slits", "inside corners without radius", "functional check"]
+inputs = ["cad/speedrun_parts/bulkhead/bulkhead_lower_parameters.json"]
+timeout = 1200
+
+[targets.bulkhead-lower.publish]
+"out/bulkhead/bulkhead_lower_T410R.*" = "cad/speedrun_parts/bulkhead/"
+"out/bulkhead/testprint_bulkhead_lower.stl" = "cad/speedrun_parts/bulkhead/"
+
+[targets.bulkhead-upper]
+cmd = "mkdir -p out/bulkhead && uv run python scripts/cad/generate_bulkhead_upper.py --out out/bulkhead/bulkhead_upper_T410R --testprint out/bulkhead/testprint_bulkhead_upper.stl --assembly out/bulkhead/bulkhead_assembly_T410R.step"
+success = "functional check: passed"
+summary = ["solids:", "volume:", "enclosure check", "thin slits", "inside corners without radius", "functional check"]
+inputs = ["cad/speedrun_parts/bulkhead/bulkhead_lower_parameters.json", "cad/speedrun_parts/bulkhead/bulkhead_upper_parameters.json"]
+timeout = 1200
+
+[targets.bulkhead-upper.publish]
+"out/bulkhead/bulkhead_upper_T410R.*" = "cad/speedrun_parts/bulkhead/"
+"out/bulkhead/testprint_bulkhead_upper.stl" = "cad/speedrun_parts/bulkhead/"
+"out/bulkhead/bulkhead_assembly_T410R.step" = "cad/speedrun_parts/bulkhead/"
+
+# ---------------------------------------------------------------- documents (the GitHub workflows run them too)
+# They rewrite committed files in place, so they run only when asked: `tkit run adr_readme`.
+[targets.adr_readme]
+cmd = "uv run python scripts/generate_adr_readme.py"
+manual = true
+timeout = 600
+
+[targets.setup_drawing]
+cmd = "uv run python scripts/generate_setup_drawing.py"
+manual = true
+timeout = 600
