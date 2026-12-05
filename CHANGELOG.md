@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.3.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.2.1...v2.3.0) (2026-12-05)
+
+
+### Features
+
+* **cad:** add rendered picture of the speedrun chassis assembly ([3ebd876](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/3ebd876876f6ae69c8f6783e66415e829017c709))
+* **cad:** add rendered side view, top view and close-ups of the assembly ([a0f3318](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/a0f331829d86de28b80c0c6768a87464a295dd8e))
+* **cad:** replace the assembly picture with the rendered picture ([0b348eb](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/0b348eb818f14f6f6b496f309c98a87ec350472c))
+
 ## [2.2.1](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.2.0...v2.2.1) (2026-12-04)
 
 
