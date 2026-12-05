@@ -20,7 +20,7 @@ Coordinates as for the chassis plate (x across the car, + right side; y along th
 
 | Part | Model | Source |
 |:---|:---|:---|
-| Dual motor mount | The verified motor mount (see [centre driveshaft and drive line](../../readme.md#centre-driveshaft-and-drive-line)) with the tall part mirrored to the left side instead of the hook beside the bearing seat. Plate 6.0 mm, y = 59.48 to 65.48 mm, 99.0 mm wide (single mount 59.1 mm), 33.0 mm above the chassis plate. Long holes of the motor shaft and of the motor screws on both sides, as on the verified mount. Bearing seat, cap and the 2 screws M3x18 of the cap unchanged. | Verified motor mount, mirrored |
+| Dual motor mount | The verified motor mount (see [centre driveshaft and drive line](../../docs/drive_line.md)) with the tall part mirrored to the left side instead of the hook beside the bearing seat. Plate 6.0 mm, y = 59.48 to 65.48 mm, 99.0 mm wide (single mount 59.1 mm), 33.0 mm above the chassis plate. Long holes of the motor shaft and of the motor screws on both sides, as on the verified mount. Bearing seat, cap and the 2 screws M3x18 of the cap unchanged. | Verified motor mount, mirrored |
 | Fixing of the mount | 3 screws M3 from below: H09, H10 and the new hole H37 at x = -45.33 mm, y = 62.48 mm (H09 mirrored) | Derived |
 | Motors | 2 x 3660 (simple bodies: can 36 x 60 mm, shaft 5 mm), face on the mount, motor axes at x = ±31.90 mm, z = 19.20 mm (height of the pinion axis) | `spec_brushless_combo.yaml` |
 | Pinions | 48T 48DP, 6.0 mm face width, centred on the spur gear 72T; ratio 1.50, the same as 45T on 68T (over 130 km/h, `spec_gearing.yaml`); centre distance 31.75 mm plus 0.15 mm backlash; teeth with the simplified profile of the spur gear | Spec, assumed (face width, hub) |
