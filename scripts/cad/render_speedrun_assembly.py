@@ -13,18 +13,28 @@ its tyres (axle heights of the model).
 Look of the parts (picture only; materials and masses of the parts stay as in the part lists):
 * chassis plate: aluminium (6082, as manufactured)
 * top brace, shock towers, splitter plate, mounting plate of the splitter: carbon
-* bulkheads, wishbones, C-hubs, knuckles, hub carriers, steering, pivot blocks, motor mount: drawn in aluminium (as
-  the designed parts in the leanbuild renders); the bulkheads of the car are MJF prints from nylon PA12
+* top plate of the servo mount: carbon (owner, 2026-12-05)
+* bulkheads, wishbones, C-hubs, knuckles, hub carriers, steering parts (with the steering bridge; owner,
+  2026-12-05), posts of the servo mount, pivot blocks, motor mount: drawn in aluminium (as the designed parts in the
+  leanbuild renders); the bulkheads of the car are MJF prints from nylon PA12
 
-Outputs:
-* photos/cad_speedrun_chassis_assembly.png: view from the front right (End A), with the wheels
-* photos/cad_speedrun_chassis_assembly_no_tyres.png: the same view without the wheels
+Outputs (photos/):
+* cad_speedrun_chassis_assembly.png: view from the front right (End A), with the wheels
+* cad_speedrun_chassis_assembly_no_tyres.png: the same view without the wheels
+* cad_speedrun_chassis_assembly_side.png: side view (parallel projection, End A on the right)
+* cad_speedrun_chassis_assembly_top.png: top view (parallel projection, End A at the top)
+* cad_speedrun_chassis_assembly_end_a.png: close-up of End A from the outer end, without the wheels, the front
+  splitter and the body posts
+* cad_speedrun_chassis_assembly_end_b.png: close-up of End B from the outer end, without the wheels
+* cad_speedrun_chassis_assembly_drive_line.png: close-up of the drive line at End B from the middle of the car,
+  without the wheels, the top brace and the shock towers
 
 Usage (from the root directory of the repository, after the scripts of the parts, see generate_speedrun_assembly.py):
-    uv run --with bpy python scripts/cad/render_speedrun_assembly.py [--reuse] [--views car,carbare] [--size 1600x1070]
+    uv run --with bpy python scripts/cad/render_speedrun_assembly.py [--reuse] [--views car,side,...] [--size 1600x1070]
         [--samples 64]
 
---reuse renders from the STL files of the last run (out/render/stl) and skips the build of the parts. Each view is
+--reuse renders from the STL files of the last run (out/render/stl, written by this version of the script) and skips
+the build of the parts. Each view is
 rendered in its own process (build of the parts approx. 3 min, approx. 1 min per picture on 4 CPU cores).
 
 Requires the packages cadquery and bpy (Blender as a Python module, built for one Python version: bpy 5.3 needs
@@ -39,11 +49,12 @@ import re
 import subprocess
 import sys
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 STL_DIR = "out/render/stl"
-OUT = {"car": "photos/cad_speedrun_chassis_assembly.png",
-       "carbare": "photos/cad_speedrun_chassis_assembly_no_tyres.png"}
+STL_TRIANGLE = np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")])     # record of a binary STL file
 S = 0.01                                   # scene scale: 1 mm = 0.01 Blender units (as the leanbuild renders)
 TYRE = (64.0, 26.0)                        # diameter and width (wheel_r of the running gear, tyres of 26 mm)
 RIM = (52.0, 45.25, 2.5)                   # barrel: outer diameter, inner diameter (owner, measured); thickness of the disc
@@ -58,14 +69,32 @@ LOOK = {"plate": "alu", "lower": "alu", "upper": "alu", "brace": "carbon", "towe
         "cvd": "steel", "steer": "alu", "damper": "shock", "spring": "spring", "servo": "motor", "swaybar": "steel",
         "bodypost": "rodend", "tyre": "tyre", "rim": "rim", "nut": "pin"}
 # single parts that differ from their group: (text in the part name, material), first match
-LOOK_BY_NAME = (("bearing", "bearing"), ("screw", "hardware"), ("nut", "hardware"), ("spur gear", "pa12"),
-                ("ring gear", "steel"), ("servo horn (aluminium", "alu"), ("ball stud", "pin"), ("hinge pin", "pin"))
+LOOK_BY_NAME = (("servo mount top plate", "carbon"), ("bearing", "bearing"), ("screw", "hardware"),
+                ("nut", "hardware"), ("spur gear", "pa12"), ("ring gear", "steel"), ("servo horn (aluminium", "alu"),
+                ("ball stud", "pin"), ("hinge pin", "pin"))
 WHEEL_KEYS = ("tyre", "rim", "nut")
-NO_WHEELS = ("tyre", "rim", "wheelnut")    # materials (first part of the STL file names) left out without the wheels
-# view: (materials left out, camera, target, lens in mm); positions in mm relative to the middle of the car on the
-# ground line of the chassis plate (x to the right, y to End A)
-VIEWS = {"car": ((), (375, 428, 288), (0, 0, 18), 50),
-         "carbare": (NO_WHEELS, (375, 428, 288), (0, 0, 18), 50)}
+SPLITTER_KEYS = ("splitter", "splitter_mount", "splitter_screws", "bodypost")
+# views. Positions in mm relative to the middle of the car, z from the bottom face of the chassis plate (x to the
+# right, y to End A). hide: keys of the parts left out; lens: focal length in mm, 0: parallel projection with the
+# width "scale" of the longer side of the picture in mm; top: view from above, End A at the top of the picture
+VIEWS = {
+    "car": dict(out="photos/cad_speedrun_chassis_assembly.png", hide=(), cam=(375, 428, 288), target=(0, 0, 18),
+                lens=50, size=(1600, 1070)),
+    "carbare": dict(out="photos/cad_speedrun_chassis_assembly_no_tyres.png", hide=WHEEL_KEYS, cam=(375, 428, 288),
+                    target=(0, 0, 18), lens=50, size=(1600, 1070)),
+    "side": dict(out="photos/cad_speedrun_chassis_assembly_side.png", hide=(), cam=(800, 0, 26), target=(0, 0, 26),
+                 lens=0, scale=470.0, size=(1600, 560)),
+    "top": dict(out="photos/cad_speedrun_chassis_assembly_top.png", hide=(), cam=(0, 0, 800), target=(0, 0, 0),
+                lens=0, scale=500.0, size=(1070, 1600), top=True),
+    # close-ups as in the former assembly picture: both ends from the outer end, drive line at End B from the middle
+    "end_a": dict(out="photos/cad_speedrun_chassis_assembly_end_a.png", hide=WHEEL_KEYS + SPLITTER_KEYS,
+                  cam=(160, 328, 135), target=(15, 100, 16), lens=50, size=(1600, 1070)),
+    "end_b": dict(out="photos/cad_speedrun_chassis_assembly_end_b.png", hide=WHEEL_KEYS, cam=(-160, -414, 135),
+                  target=(-15, -186, 16), lens=50, size=(1600, 1070)),
+    "drive_line": dict(out="photos/cad_speedrun_chassis_assembly_drive_line.png",
+                       hide=WHEEL_KEYS + ("brace", "tower_front", "tower_rear"), cam=(-127, 51, 197),
+                       target=(14, -150, 25), lens=50, size=(1600, 1070)),
+}
 
 
 # ---------------------------------------------------------------- stage 1: STL files of the parts (cadquery)
@@ -102,6 +131,8 @@ def wheels(parts):
 
 
 def material(name, key):
+    if key in WHEEL_KEYS:
+        return LOOK[key]
     for text, mat_name in LOOK_BY_NAME:
         if text in name:
             return mat_name
@@ -109,28 +140,29 @@ def material(name, key):
 
 
 def export(folder):
-    """One STL file per part (material__number_name.stl) and scene.json: rake of the car on its tyres, ground."""
+    """One STL file per part (material__number_name.stl) and scene.json: rake of the car on its tyres, ground, key
+    of the part of each file."""
     import generate_speedrun_assembly as A
     parts = A.picture_parts(A.build())
     extra, centres = wheels(parts)
     os.makedirs(folder, exist_ok=True)
     for f in glob.glob(os.path.join(folder, "*.stl")):
         os.remove(f)
-    lo, hi = [1e9] * 3, [-1e9] * 3
+    lo, hi, keys = [1e9] * 3, [-1e9] * 3, {}
     for k, (name, key, s) in enumerate(parts + extra):
         slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
-        group = "wheelnut" if key == "nut" else material(name, key)
-        s.exportStl(os.path.join(folder, f"{group}__{k:03d}_{slug}.stl"), tolerance=0.02,
-                    angularTolerance=0.1)
-        if key not in WHEEL_KEYS:
-            bb = s.BoundingBox()
-            lo = [min(a, b) for a, b in zip(lo, (bb.xmin, bb.ymin, bb.zmin))]
-            hi = [max(a, b) for a, b in zip(hi, (bb.xmax, bb.ymax, bb.zmax))]
+        file = f"{material(name, key)}__{k:03d}_{slug}.stl"
+        keys[file] = key
+        s.exportStl(os.path.join(folder, file), tolerance=0.02, angularTolerance=0.1)
+        if key not in WHEEL_KEYS:                      # extent of the mesh (the bounding box of the solid can be larger)
+            v = np.fromfile(os.path.join(folder, file), dtype=STL_TRIANGLE, offset=84)["v"].reshape(-1, 3)
+            lo = [min(a, float(b)) for a, b in zip(lo, v.min(axis=0))]
+            hi = [max(a, float(b)) for a, b in zip(hi, v.max(axis=0))]
     (ya, za), (yb, zb) = centres["End A"], centres["End B"]
     rake = math.atan2(zb - za, ya - yb)                # rotation about x that puts both axles at the same height
     y_mid = (lo[1] + hi[1]) / 2
     scene = {"rake_deg": math.degrees(rake), "y_mid": y_mid, "wheel_centres": centres, "extent": [lo, hi],
-             "parts": len(parts), "ground_z": (ya - y_mid) * math.sin(rake) + za * math.cos(rake) - TYRE[0] / 2}
+             "parts": len(parts), "keys": keys, "ground_z": (ya - y_mid) * math.sin(rake) + za * math.cos(rake) - TYRE[0] / 2}
     with open(os.path.join(folder, "scene.json"), "w", encoding="utf-8") as f:
         json.dump(scene, f, indent=1)
     print(f"Wrote {len(parts)} parts and {len(extra)} bodies of the wheels to {folder}: rake {scene['rake_deg']:.2f} deg, "
@@ -240,13 +272,15 @@ def render(folder, out, view, size, samples):
             "motor": mat("motor", (0.15, 0.16, 0.18), rough=0.35, metal=1.0),
             "tyre": mat("tyre", (0.015, 0.015, 0.016), rough=0.85),
             "rim": mat("rim", (0.08, 0.08, 0.09), rough=0.4, metal=0.8)}
-    mats["wheelnut"] = mats["pin"]
 
-    hidden, cam_pos, target, lens = VIEWS[view]
+    v = VIEWS[view]
+    if "keys" not in scene:
+        raise SystemExit(f"{folder} was written by an older version of this script: run without --reuse")
+    cam_pos, target, lens = v["cam"], v["target"], v["lens"]
     rake = math.radians(scene["rake_deg"])
     for path in sorted(glob.glob(os.path.join(folder, "*.stl"))):
         group, name = os.path.basename(path)[:-4].split("__")
-        if group in hidden:
+        if scene["keys"][os.path.basename(path)] in v["hide"]:
             continue
         bpy.ops.wm.stl_import(filepath=path)
         ob = bpy.context.selected_objects[0]
@@ -297,10 +331,17 @@ def render(folder, out, view, size, samples):
     scn.collection.objects.link(cam)
     cam.location = Vector(cam_pos) * S
     cd.clip_start, cd.clip_end = 0.01, 200
-    cd.lens = lens
-    c = cam.constraints.new("TRACK_TO")
-    c.target = tgt
-    c.track_axis, c.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
+    if lens:
+        cd.lens = lens
+    else:
+        cd.type = "ORTHO"
+        cd.ortho_scale = v["scale"] * S
+    if v.get("top"):
+        cam.rotation_euler = (0, 0, 0)                 # End A at the top of the picture
+    else:
+        c = cam.constraints.new("TRACK_TO")
+        c.target = tgt
+        c.track_axis, c.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
     scn.camera = cam
 
     scn.render.engine = "CYCLES"
@@ -329,8 +370,8 @@ def render(folder, out, view, size, samples):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--reuse", action="store_true", help="render from the STL files of the last run")
-    ap.add_argument("--views", default="car,carbare", help="views, separated by commas: " + ", ".join(VIEWS))
-    ap.add_argument("--size", default="1600x1070", help="size of the picture in pixels (width x height)")
+    ap.add_argument("--views", default=",".join(VIEWS), help="views, separated by commas (default: all): %(default)s")
+    ap.add_argument("--size", help="size of the picture in pixels, width x height (default: size of the view)")
     ap.add_argument("--samples", type=int, default=64, help="Cycles samples per pixel")
     ap.add_argument("--stl", default=STL_DIR, help="folder of the STL files")
     ap.add_argument("--out", help="file of the picture (one view only; default: photos/)")
@@ -338,13 +379,16 @@ def main():
     a = ap.parse_args()
     views = a.views.split(",")
     if a.render_only:
-        render(a.stl, a.out or OUT[views[0]], views[0], tuple(int(v) for v in a.size.split("x")), a.samples)
+        size = tuple(int(v) for v in a.size.split("x")) if a.size else VIEWS[views[0]]["size"]
+        render(a.stl, a.out or VIEWS[views[0]]["out"], views[0], size, a.samples)
         return
     if not a.reuse:
         export(a.stl)
     for v in views:                        # bpy in its own process: one scene per process, apart from cadquery
-        cmd = [sys.executable, os.path.abspath(__file__), "--render-only", "--views", v, "--size", a.size,
+        cmd = [sys.executable, os.path.abspath(__file__), "--render-only", "--views", v,
                "--samples", str(a.samples), "--stl", a.stl]
+        if a.size:
+            cmd += ["--size", a.size]
         if a.out:
             cmd += ["--out", a.out]
         subprocess.run(cmd, check=True)

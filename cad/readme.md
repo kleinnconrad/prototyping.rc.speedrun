@@ -88,11 +88,32 @@ The speedrun chassis combines the parts that are designed in this project for sp
 
 ![Speedrun chassis: complete build with the drive line, the wishbones and the running gear](../photos/cad_speedrun_chassis_assembly.png)
 
-The picture is a rendered picture (Cycles, owner, 2026-12-05) from the front right (End A in the foreground) with materials and light; it replaces the former picture drawn with matplotlib. It shows the battery tray without the battery and the straps (owner, 2026-11-23: only the battery tray is part of the chassis) and the output shaft of the servo 7 mm lower than in the model (owner: in reality nearer the bottom of the servo). These changes are in the picture only: the assembly STEP file contains the battery and the straps for the checks and the servo with the caliper value S3 (15 mm above the chassis plate). The same view without the wheels: [`photos/cad_speedrun_chassis_assembly_no_tyres.png`](../photos/cad_speedrun_chassis_assembly_no_tyres.png). Both pictures are written by the script `render_speedrun_assembly.py` (see [scripts](#scripts)). The rendered picture is an illustration, not a source of data:
+The picture is a rendered picture (Cycles, owner, 2026-12-05) from the front right (End A in the foreground) with materials and light; it replaces the former picture drawn with matplotlib. It shows the battery tray without the battery and the straps (owner, 2026-11-23: only the battery tray is part of the chassis) and the output shaft of the servo 7 mm lower than in the model (owner: in reality nearer the bottom of the servo). These changes are in the picture only: the assembly STEP file contains the battery and the straps for the checks and the servo with the caliper value S3 (15 mm above the chassis plate). The same view without the wheels: [`photos/cad_speedrun_chassis_assembly_no_tyres.png`](../photos/cad_speedrun_chassis_assembly_no_tyres.png). All rendered pictures of the assembly are written by the script `render_speedrun_assembly.py` (see [scripts](#scripts)). The rendered picture is an illustration, not a source of data:
 * The 4 wheels (tyres 64 x 26 mm, rims, wheel nuts) are simple bodies for the picture only. They are not part of the assembly STEP file, the checks and the masses.
 * The car stands on its tyres with the axle heights of the model.
-* The chassis plate is drawn in aluminium, the top brace, the shock towers and the 2 plates of the front splitter in carbon.
-* The bulkheads, the wishbones, the C-hubs, the knuckles, the hub carriers, the steering parts, the pivot blocks and the motor mount are drawn in aluminium. This is the look of the picture only; the materials of the parts are listed in the tables below (the bulkheads of the car are MJF prints from nylon PA12).
+* The chassis plate is drawn in aluminium, the top brace, the shock towers and the 2 plates of the front splitter in carbon. The top plate of the servo mount is drawn in carbon as well (owner, 2026-12-05).
+* The bulkheads, the wishbones, the C-hubs, the knuckles, the hub carriers, the steering parts (with the steering bridge; owner, 2026-12-05), the posts of the servo mount, the pivot blocks and the motor mount are drawn in aluminium. This is the look of the picture only; the materials of the parts are listed in the tables below (the bulkheads of the car are MJF prints from nylon PA12).
+
+Further rendered views (owner, 2026-12-05) show the same parts with the same materials. They replace the side view, the top view and the 3 close-ups of the former picture:
+* Side view (parallel projection): End B on the left, End A on the right.
+
+![Speedrun chassis: side view of the assembly](../photos/cad_speedrun_chassis_assembly_side.png)
+
+* Top view (parallel projection): End A at the top, End B (motor mount, spur gear) at the bottom.
+
+<img src="../photos/cad_speedrun_chassis_assembly_top.png" alt="Speedrun chassis: top view of the assembly" width="50%">
+
+* End A (front) from the outer end: shock tower, C-hubs with knuckles, dampers, sway bar. The wheels, the front splitter and the body posts are not shown.
+
+![Speedrun chassis: End A from the outer end](../photos/cad_speedrun_chassis_assembly_end_a.png)
+
+* End B (rear) from the outer end: shock tower, hub carriers, dampers, sway bar. The wheels are not shown.
+
+![Speedrun chassis: End B from the outer end](../photos/cad_speedrun_chassis_assembly_end_b.png)
+
+* Drive line at End B from the middle of the car: spur gear, motor mount with cap, cup joint. The wheels, the top brace and the shock towers are not shown.
+
+![Speedrun chassis: drive line at End B](../photos/cad_speedrun_chassis_assembly_drive_line.png)
 
 ### Parts of the speedrun chassis
 The parts are listed in three tables: the speedrun parts, the generic parts (own design, manufactured or potentially manufactured) and the purchased parts.
@@ -1200,7 +1221,7 @@ The directory `scripts/cad` contains the Python scripts that generate the CAD fi
 | `generate_battery_tray.py` | Parameter file of the battery tray, geometry data of the speedrun chassis plate, parameter file of the running gear (steering), assembly STEP file (check, picture) | STEP and STL files of the battery tray, drawing `photos/cad_battery_tray_drawing.png`, checks of the overlap with the parts of the assembly and of the left steering over the full angle of the bellcranks, distances to the top brace, the servo mount, the steering and the drive line (option `--no-check`) | cadquery, matplotlib |
 | `generate_speedrun_assembly.py` | STEP file of the speedrun chassis plate with the longer motor window, parameter files of the bulkheads, of the shock towers, of the pivot blocks, of the driveshaft, of the wishbones, of the camber links, of the running gear and of the front splitter, geometry data of the speedrun top brace | Assembly `assembly/speedrun_chassis_T410R.step`, volumes and masses, interference check of all parts | cadquery |
 | `generate_assembly_drawing.py` | Assembly STEP file, parameter file of the running gear (wheel radius), parts of the assembly picture (`picture_parts` of `generate_speedrun_assembly.py`) | Assembly drawing `assembly/speedrun_chassis_T410R_technical_drawing.pdf` (one sheet A3, views and main dimensions read from the model), PNG of the sheet and `assembly/readme.md` (option `--date`) | cadquery, matplotlib |
-| `render_speedrun_assembly.py` | Parts of the assembly picture (`picture_parts` of `generate_speedrun_assembly.py`), wheel bearings and hex hubs of the running gear (position of the wheels) | Rendered pictures `photos/cad_speedrun_chassis_assembly.png` (assembly picture, with the wheels) and `photos/cad_speedrun_chassis_assembly_no_tyres.png` (Cycles renders with materials and light, wheels as simple bodies for the picture only; options `--reuse`, `--views`, `--size`, `--samples`; run with `uv run --with bpy`, Python 3.13) | cadquery, bpy |
+| `render_speedrun_assembly.py` | Parts of the assembly picture (`picture_parts` of `generate_speedrun_assembly.py`), wheel bearings and hex hubs of the running gear (position of the wheels) | Rendered pictures `photos/cad_speedrun_chassis_assembly.png` (assembly picture, with the wheels), `photos/cad_speedrun_chassis_assembly_no_tyres.png` and the further views `photos/cad_speedrun_chassis_assembly_side.png`, `..._top.png`, `..._end_a.png`, `..._end_b.png` and `..._drive_line.png` (Cycles renders with materials and light, wheels as simple bodies for the picture only; options `--reuse`, `--views`, `--size`, `--samples`; run with `uv run --with bpy`, Python 3.13) | cadquery, bpy |
 | `generate_kingpin_stack_drawing.py` | Assembly STEP file, parameter file of the running gear (knuckle, sleeves, washers) | Explanation picture `generic_parts/front_corner/kingpin_sleeves_and_washers.png`: section through the kingpin axis of the front right corner with the brass spacer sleeves and the washers M3 to buy (shown in the readme of `generic_parts/front_corner`) | cadquery, matplotlib |
 | `generate_bridge_joint_drawing.py` | Assembly STEP file, parameter file of the running gear (bellcrank, bridge, sleeves, washers) | Explanation picture `generic_parts/steering/bridge_joint_sleeves_and_washers.png`: section through the 3 holes of the right bellcrank with the joint of the bridge (brass spacer sleeve and washers M3 to buy; shown in the readme of `generic_parts/steering`) | cadquery, matplotlib |
 | `generate_bulkhead_lower.py` | Parameter file of the lower bulkhead | STEP and STL file, test print STL file, geometry checks | cadquery |
