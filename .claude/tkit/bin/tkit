@@ -1,0 +1,10 @@
+#!/bin/sh
+# tkit launcher: runs ../tkit.py with the first Python on PATH (TKIT_PYTHON overrides). tkit needs Python 3.11+.
+here=$(cd "$(dirname "$0")" && pwd)
+for py in "${TKIT_PYTHON:-}" python3 python; do
+  [ -n "$py" ] || continue
+  command -v "$py" >/dev/null 2>&1 || continue
+  exec "$py" "$here/../tkit.py" "$@"
+done
+echo "tkit: no python3 or python on PATH (set TKIT_PYTHON)" >&2
+exit 127

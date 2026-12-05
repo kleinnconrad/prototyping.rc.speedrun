@@ -1,0 +1,61 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PROJECT_DIR}/.claude/tkit/bin/hook\" session-start",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PROJECT_DIR}/.claude/tkit/bin/hook\" pre-tool",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(tkit map*)",
+      "Bash(tkit outline *)",
+      "Bash(tkit find *)",
+      "Bash(tkit show *)",
+      "Bash(tkit impact *)",
+      "Bash(tkit info *)",
+      "Bash(tkit status*)",
+      "Bash(tkit log *)",
+      "Bash(tkit wait*)",
+      "Bash(tkit doctor*)",
+      "Bash(tkit help*)",
+      "Bash(sh .claude/tkit/bin/tkit map*)",
+      "Bash(sh .claude/tkit/bin/tkit outline *)",
+      "Bash(sh .claude/tkit/bin/tkit find *)",
+      "Bash(sh .claude/tkit/bin/tkit show *)",
+      "Bash(sh .claude/tkit/bin/tkit impact *)",
+      "Bash(sh .claude/tkit/bin/tkit info *)",
+      "Bash(sh .claude/tkit/bin/tkit status*)",
+      "Bash(sh .claude/tkit/bin/tkit log *)",
+      "Bash(sh .claude/tkit/bin/tkit wait*)",
+      "Bash(sh .claude/tkit/bin/tkit doctor*)",
+      "Bash(sh .claude/tkit/bin/tkit help*)"
+    ],
+    "ask": [
+      "Edit(**/.claude/tkit.toml)",
+      "Edit(**/.claude/tkit/**)"
+    ]
+  }
+}

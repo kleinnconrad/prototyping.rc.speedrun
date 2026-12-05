@@ -1,0 +1,11 @@
+#!/bin/sh
+# Claude Code hook entry point (see .claude/settings.json). It never fails a tool call:
+# without a usable Python the hooks simply do nothing.
+here=$(cd "$(dirname "$0")" && pwd)
+for py in "${TKIT_PYTHON:-}" python3 python; do
+  [ -n "$py" ] || continue
+  command -v "$py" >/dev/null 2>&1 || continue
+  "$py" "$here/../tkit.py" hook "$@"
+  exit 0
+done
+exit 0

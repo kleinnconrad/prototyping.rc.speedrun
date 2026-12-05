@@ -1,0 +1,14 @@
+# Code-CAD in Python (CadQuery, build123d, FreeCAD, OpenSCAD, trimesh, ...): STEP/STL/DXF summaries, export guards
+# Defaults of the cad profile, merged over the core defaults and under the project's .claude/tkit.toml.
+
+[project]
+# Generated geometry: never read raw (a STEP or STL file is thousands of lines that say little to a language
+# model). `tkit info FILE` summarises them; `tkit publish` compares them ignoring export timestamps.
+artifact_globs = ["*.step", "*.stp", "*.stl", "*.3mf", "*.dxf", "*.dwg", "*.brep", "*.brp", "*.iges", "*.igs",
+                  "*.obj", "*.ply", "*.amf", "*.off", "*.glb", "*.gltf", "*.fcstd", "*.f3d", "*.sldprt", "*.sldasm",
+                  "*.x_t", "*.x_b", "*.wrl", "*.vrml", "*.3ds", "*.blend", "*.gcode", "*.nc"]
+
+[summary]
+# Lines of a run's output that always make it into the summary: errors (core) plus the usual CAD check words.
+patterns = ['(?i)\b(error|exception|traceback|fail(ed|ure|s)?|warn(ing)?|assert\w*)\b',
+            '(?i)\b(interference|overlap\w*|collision|clash\w*|self-intersect\w*|invalid|not valid|non-manifold)\b']

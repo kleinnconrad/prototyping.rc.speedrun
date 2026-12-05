@@ -1,3 +1,7 @@
 # Python environment created by uv sync, and Python caches
 .venv/
 __pycache__/
+.claude/cache/
+
+# tkit build outputs (published into cad/ with `tkit publish`)
+out/
