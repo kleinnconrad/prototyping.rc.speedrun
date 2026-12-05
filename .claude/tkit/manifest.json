@@ -1,17 +1,19 @@
 {
- "version": "1.5.0",
+ "version": "1.6.0",
  "profiles": [
   "cad"
  ],
+ "statusline": true,
  "files": {
   ".claude/tkit/bin/hook": "fd5848a6f1cfe3da2e9d2fd83da727195d7d9a47",
   ".claude/tkit/bin/tkit": "85e1f5c61ac44745bc6bcaba1ecf94cfc6cbbd7c",
-  ".claude/tkit/tkit.py": "7529d88f17ed3f860955c7735729612058032af3",
+  ".claude/tkit/tkit.py": "70c5ab5917c95d7c91befc9f0c9f91075139d045",
   ".claude/agents/Explore.md": "17cfa5bf4f01e5136d90a021e2411bccce5d9f0b",
   ".claude/agents/change-reviewer.md": "6b6e7faca876388e5d5e3ceef6c2e420f15fd048",
   ".claude/agents/deep-search.md": "f5a9dce8000f81a0cbd9f4a53f0aec767de3c928",
   ".claude/agents/doc-sync.md": "edc8ff300d01ba108c2d04395cdd359ebc44db32",
   ".claude/agents/task-runner.md": "2ea2427eb02a37a308fe55c171cbe9118398f719",
+  ".claude/skills/handover/SKILL.md": "2b983bedd077b8ca7f430114e43ac414f8cf73c9",
   ".claude/skills/slim-claude-md/SKILL.md": "8ff917634e85042dc0cc28be37d946fa044dfd25",
   ".claude/skills/tkit-tune/SKILL.md": "76e1ccb905a71fff8d051ac314f2db08bbed9c12",
   ".claude/tkit/profiles/cad.toml": "c002b704c4c8136c30191b3f5a204b5ab6f4ed05",
