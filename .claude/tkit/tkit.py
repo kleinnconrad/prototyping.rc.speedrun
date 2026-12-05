@@ -38,7 +38,7 @@ try:
 except ImportError:  # Python < 3.11: hooks stay silent, the CLI says what is missing
     tomllib = None
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 sys.dont_write_bytecode = True  # loading profile plugins must not leave __pycache__ folders in .claude/tkit
 
 
@@ -1418,6 +1418,14 @@ def _frontmatter(text: str) -> dict:
     return out
 
 
+def _agent_model(fm: dict, settings: dict) -> str:
+    """The model a subagent runs on: its `model` field (inherit = the main model), else the settings default."""
+    m = fm.get("model", "")
+    if m == "inherit":
+        return "main model"
+    return m or settings.get("env", {}).get("CLAUDE_CODE_SUBAGENT_MODEL") or "main model"
+
+
 def cmd_doctor(args):
     cfg = config()
     idx = Index()
@@ -1455,12 +1463,12 @@ def cmd_doctor(args):
         if tracked:
             size = sum((ROOT / f).stat().st_size for f in tracked if (ROOT / f).is_file())
             print(f"Artifacts in git: {len(tracked)} files, {size / 1e6:.0f} MB (never read raw; `tkit info FILE`)")
+    settings = read_json(ROOT / ".claude" / "settings.json", {}) or {}
     agents = sorted((ROOT / ".claude" / "agents").glob("*.md")) if (ROOT / ".claude" / "agents").is_dir() else []
     if agents:
         print("Subagents: " + ", ".join(
-            f"{fm.get('name', a.stem)} ({fm.get('model', 'inherit')}{', no CLAUDE.md' if fm.get('omitClaudeMd') == 'true' else ''})"
+            f"{fm.get('name', a.stem)} ({_agent_model(fm, settings)}{', no CLAUDE.md' if fm.get('omitClaudeMd') == 'true' else ''})"
             for a in agents for fm in [_frontmatter(a.read_text(encoding="utf-8", errors="replace"))]))
-    settings = read_json(ROOT / ".claude" / "settings.json", {}) or {}
     hooks = json.dumps(settings.get("hooks", {}))
     print(f"Hooks: {'installed' if '.claude/tkit/bin/hook' in hooks else 'MISSING - re-run the installer'}; "
           f"subagent default model: {settings.get('env', {}).get('CLAUDE_CODE_SUBAGENT_MODEL', 'parent model')}")
