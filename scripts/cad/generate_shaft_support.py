@@ -91,12 +91,6 @@ def support_solid(p):
     if p.get("housing_x_left", -hr) > -hr:                                    # optional flat face (upright wider than the gap to the battery)
         up = up.cut(box(-hr - 5, p["housing_x_left"], y0 - 1, y1 + 1, zl, g["za"] + hr + 1))   # flat face toward the battery
     s = s.fuse(up)
-    # fins from the upright to the ends of the bar (triangles in the side view), on the left of the shaft
-    fx0, fx1, fz, fe, fh = p.get("fin", (0.0, 0.0, 0.0, 0.0, 0.0))            # optional: no fins with a high bar
-    for ya, yb in ((g["hs"][0][1] - fe, y0 + 0.01), (g["hs"][1][1] + fe, y1 - 0.01)) if "fin" in p else ():
-        pts = [(ya, g["zb"]), (yb, g["zb"]), (yb, fz), (ya, g["zb"] + fh)]
-        fin = cq.Workplane("YZ").workplane(offset=fx0).polyline(pts).close().extrude(fx1 - fx0).val()
-        s = s.fuse(fin)
     s = s.clean()
     # relief at H20 for the ear of the battery tray
     cs, ct = p["tray_relief"]
