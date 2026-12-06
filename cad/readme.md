@@ -13,7 +13,7 @@ This directory contains the CAD model of the 1:10 RC car Carten T410R with the s
 
 ![Speedrun chassis: complete build with the drive line, the wishbones and the running gear](../photos/cad_speedrun_chassis_assembly_no_tyres.png)
 
-* **Speedrun parts:** chassis plate, top brace, bulkheads, shock towers, front splitter and battery tray, designed in this project for speeds over 130 km/h.
+* **Speedrun parts:** chassis plate, top brace, bulkheads, shock towers, front splitter, battery tray and centre shaft support, designed in this project for speeds over 130 km/h.
 * **Further own parts:** drive line, pivot blocks, wishbones and running gear, the owner's own design, partly based on the T410R.
 * **Purchased parts:** contained in the assembly as simplified models only, without part files.
 * **CAD tool:** [CadQuery](https://github.com/CadQuery/cadquery). The scripts in `scripts/cad` generate all own parts from parameter files and geometry data.
@@ -25,7 +25,7 @@ This directory contains the CAD model of the 1:10 RC car Carten T410R with the s
 
 | Directory | Content |
 |:---|:---|
-| `speedrun_parts` | Speedrun chassis plate, speedrun top brace, bulkheads, shock towers, front splitter, battery tray |
+| `speedrun_parts` | Speedrun chassis plate, speedrun top brace, bulkheads, shock towers, front splitter, battery tray, centre shaft support |
 | `generic_parts` | Further own parts: drive line, pivot blocks, wishbones, running gear |
 | `assembly` | Assembly of the speedrun chassis (STEP) and assembly drawing |
 | `studies` | Design studies that are not part of the build, one subdirectory with a readme per study |
@@ -47,6 +47,7 @@ The directory of each part contains its STEP, STL and DXF files, its parameter f
 | Speedrun shock towers | [Speedrun shock towers](docs/shock_towers.md) |
 | Speedrun front splitter | [Speedrun front splitter](docs/front_splitter.md) |
 | Speedrun battery tray | [Speedrun battery tray](docs/battery_tray.md) |
+| Centre shaft support | [Centre shaft support](docs/shaft_support.md) |
 | Pivot blocks | [Pivot blocks](docs/pivot_blocks.md) |
 | Drive line | [Centre driveshaft and drive line](docs/drive_line.md), [differentials](docs/differentials.md) |
 | Wishbones | [Wishbones](docs/wishbones.md) |

@@ -40,6 +40,23 @@ timeout = 1200
 "out/bulkhead/testprint_bulkhead_upper.stl" = "cad/speedrun_parts/bulkhead/"
 "out/bulkhead/bulkhead_assembly_T410R.step" = "cad/speedrun_parts/bulkhead/"
 
+# ---------------------------------------------------------------- centre shaft support
+# Writes the part files into cad/speedrun_parts/shaft_support/ and the drawing into photos/.
+[targets.shaft-support]
+cmd = "uv run python scripts/cad/generate_shaft_support.py"
+success = "checks: passed"
+summary = ["support:", "edge treatment", "blind hole", "relief", "fixed pin", "rpm", "overlap", "distance", "checks:"]
+inputs = [
+    "scripts/cad/generate_shaft_support.py", "scripts/cad/generate_battery_tray.py", "scripts/cad/generate_driveshaft.py",
+    "scripts/cad/generate_bulkhead_lower.py", "scripts/cad/edge_treatment.py", "scripts/cad/mesh_views.py", "scripts/cad/palette.py",
+    "cad/studies/dual_motor/generate_dual_motor_study.py",
+    "cad/speedrun_parts/shaft_support/shaft_support_parameters.json", "cad/speedrun_parts/battery_tray/battery_tray_parameters.json",
+    "cad/generic_parts/driveshaft/driveshaft_parameters.json", "cad/speedrun_parts/bulkhead/bulkhead_lower_parameters.json",
+    "cad/speedrun_parts/chassis/chassis_plate_speedrun_wide_motor10/chassis_plate_speedrun_wide_motor10_geometry.json",
+    "cad/assembly/speedrun_chassis_T410R.step",
+]
+timeout = 900
+
 # ---------------------------------------------------------------- documents (the GitHub workflows run them too)
 # They rewrite committed files in place, so they run only when asked: `tkit run adr_readme`.
 [targets.adr_readme]

@@ -64,7 +64,7 @@ HUB_TO_CENTRE = 6.35                       # wheel centre plane inside the outer
 # look of a group of parts (key of the assembly): material of the render
 LOOK = {"plate": "alu", "lower": "alu", "upper": "alu", "brace": "carbon", "tower_front": "carbon",
         "tower_rear": "carbon", "splitter": "carbon", "splitter_mount": "carbon", "splitter_screws": "hardware",
-        "battery_tray": "cap", "pivot": "alu", "shaft": "steel", "cup": "pin", "drive": "steel", "mount": "alu",
+        "battery_tray": "cap", "shaft_support": "cap", "pivot": "alu", "shaft": "steel", "cup": "pin", "drive": "steel", "mount": "alu",
         "arm": "alu", "diff": "pa12", "rodend": "rodend", "link": "pin", "upright": "alu", "axle": "steel",
         "cvd": "steel", "steer": "alu", "damper": "shock", "spring": "spring", "servo": "motor", "swaybar": "steel",
         "bodypost": "rodend", "tyre": "tyre", "rim": "rim", "nut": "pin"}

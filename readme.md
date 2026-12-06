@@ -57,7 +57,8 @@ The speedrun chassis is designed in this project for speeds over 130 km/h. It co
 | Speedrun front splitter plate (closed plate under the front of the body) | 1 | $\color{green}\checkmark$ Verified; ordered, not tested yet | Carbon plate (2D milling) | 43 g (carbon) |
 | Mounting plate of the speedrun front splitter | 1 | $\color{green}\checkmark$ Verified; ordered, not tested yet | Carbon plate (2D milling) | 10 g (carbon) |
 | Speedrun battery tray (LiPo Absima GreenHorn 3S 5000 hardcase) | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | 24 g (PA12) |
-| **Total** | | | | **382 g** |
+| Centre shaft support with its split sleeve (ball bearing 6700ZZ at mid-span of the centre driveshaft) | 1 | $\color{gold}\blacktriangle$ New design (2026-12-06); hole positions and shaft axis from verified parts; ordered as MJF 3D print in nylon PA12 (owner, 2026-12-06), not tested yet | MJF 3D print (nylon PA12) | 7.8 g (PA12) |
+| **Total** | | | | **390 g** |
 
 **Generic parts** (own design, partly based on the T410R; manufactured or potentially manufactured; not in the mass total):
 
@@ -253,6 +254,7 @@ To avoid thermal or mechanical overload of the electronic components, custom-dev
     * **`/shock_tower`**: Front and rear shock tower for the speedrun upper bulkhead (STEP, STL, DXF, PDF templates, geometry data, parameter file, technical drawings)
     * **`/front_splitter`**: Front splitter at End A, 2 flat carbon plates: splitter plate and mounting plate (STEP, STL, DXF, geometry data, parameter file, technical drawings)
     * **`/battery_tray`**: Battery tray for the 3S hardcase LiPo (STEP, STL, parameter file, technical drawing)
+    * **`/shaft_support`**: Centre shaft support (STEP and STL of the support and of the sleeve half, parameter file, technical drawing and readme)
   * **`/generic_parts`**: Own parts for manufacturing (own design, partly based on the T410R); parameter files of the running gear and of the camber links, measurement sheet of the wishbones and the motor mount
     * **`/pivot_block`**: Pivot blocks of the wishbones (STEP, STL, parameter file, technical drawings)
     * **`/driveshaft`**: Centre driveshaft with the fixed metal pins (STEP, STL, parameter file of the drive line)

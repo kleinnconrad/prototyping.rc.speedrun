@@ -21,6 +21,7 @@ PARTS = {
     "battery_tray": (0.78, 0.81, 0.86),
     "battery": (0.11, 0.2, 0.4),
     "strap": (0.08, 0.08, 0.1),
+    "shaft_support": (0.12, 0.42, 0.82),  # centre shaft support
     # further own parts and stock parts
     "pivot": (0.1, 0.1, 0.11),            # pivot blocks
     "shaft": (0.18, 0.38, 0.72),          # centre driveshaft

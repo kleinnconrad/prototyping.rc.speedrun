@@ -93,6 +93,16 @@ def battery_tray_layout():
     return p, g, (lambda xc: -(xc - o[0])), (lambda yc: yc - o[1])
 
 
+def shaft_support_layout():
+    """Values of the centre shaft support in its drawing frame (x along the car, y = -x of the car, z up from the plate):
+    parameters, layout, origin (middle between H16 and H20 on the top face of the chassis plate), frame maps."""
+    import generate_shaft_support as SS
+    p = SS.load_params(SS.PARAMS)
+    g = SS.layout(p)
+    o = np.array([(g["hs"][0][0] + g["hs"][1][0]) / 2, g["yc"], SS.PLATE_T])
+    return p, g, o, (lambda xc: -(xc - o[0])), (lambda yc: yc - o[1])
+
+
 def csv_names(path, z=0.0):
     with open(path, encoding="utf-8") as f:
         return [(r["id"], (float(r["x_mm"]), float(r["y_mm"]), z)) for r in csv.DictReader(f)]
@@ -148,6 +158,16 @@ def parts():
     bt_h12 = bty(btg["hs"][1][0])                                            # line of H12 and H22 (frame y)
     bt_si0, bt_si1 = bty(btg["x_in"] - 0.5), bty(btg["x_in"] - 0.5 + btg["sx"])   # inner slot (frame y)
     bri, gsl, brj = sf["p"]["bridge"], sf["p"]["guide_sleeve"], sf["p"]["bridge_joint"]
+    ssp, ssg, sso, ssy, ssx = shaft_support_layout()                         # centre shaft support: params, layout, frame
+    ss_a, ss_z = ssy(0.0), ssg["za"] - sso[2]                                # bearing axis (frame y, height above the plate)
+    ss_h = (ssx(ssg["hs"][0][1]), ssx(ssg["hs"][1][1]))                      # holes H16, H20 (frame x)
+    ss_b = (ssy(ssg["bx"][0]), ssy(ssg["bx"][1]))                            # bar: left and right face of the car (frame y)
+    ss_bh = ssp["bar"][2]                                                    # height of the bar
+    ss_hl, ss_hr = ssp["housing"]                                            # upright: length, half width
+    ss_rb = ssp["bearing"][1] / 2 + ssp["bore_clearance"]                    # bore radius
+    ss_gd, ss_gw = ssp["groove"]
+    ss_rel = ssy(ssg["ear_x"] + ssp["tray_relief"][0])                       # face of the relief (frame y)
+    ss_rh = ssg["ear_z"] + ssp["tray_relief"][1] - sso[2]                    # height of the relief
     pst = sf["p"]["post"]
     z_shoulder = pst[3] - (5.0 + bs[3])                                      # shoulder of the post above the chassis plate
     t_top = 6.0 - 0.5 - pst[5]                                               # full thread on top (stop of the screw M3x6)
@@ -650,6 +670,50 @@ def parts():
                     "Straps: 2 velcro straps 20 mm over the battery, through the slots beside it and through the channels under the floor. "
                     "Lay the straps into the channels before the tray is screwed on.",
                     "Windows in the floor: mass. Print flat on the bottom face."]),
+        dict(key="shaft_support", folder="cad/speedrun_parts/shaft_support", step="shaft_support_speedrun.step",
+             stem="shaft_support_speedrun", title="Centre shaft support", number="SS",
+             frame=(np.column_stack([(0, 1, 0), (-1, 0, 0), (0, 0, 1)]), sso),
+             material="Nylon PA12 (MJF 3D print)", density=1.01, density_txt="PA12", quantity="1",
+             tol=MJF_TOL, edges="chamfer 0.3 (modelled)", status="new design; ordered as MJF print (PA12)", section_gap=10,
+             frame_note=f"Drawing frame: origin O in the middle between the holes H16 and H20 of the chassis plate on its top face; "
+                        f"x along the car (+x toward End A), y toward the left side of the car, z up. The STEP file is in the "
+                        f"assembly position: O = ({sso[0]:.2f}, {sso[1]:.2f}, {sso[2]:.2f}).",
+             dims=[("F", (ss_h[0], 0, 0), (ss_h[1], 0, 0), "h", "below", f"{ss_h[1] - ss_h[0]:.2f} (H16 to H20)"),
+                   ("F", (-ss_hl / 2, 0, ss_z + ss_hr), (ss_hl / 2, 0, ss_z + ss_hr), "h", "above", f"{ss_hl:.2f} (upright)"),
+                   ("F", (ss_h[0], 0, 0), (ss_h[0], 0, ss_z), "v", "left", f"{ss_z:.2f} (bearing axis)"),
+                   ("F", (ss_h[0], 0, 0), (ss_h[0], 0, ss_bh), "v", "left", f"{ss_bh:.2f} (bar)"),
+                   ("T", (ss_h[1], ss_b[0], 0), (ss_h[1], ss_b[1], 0), "v", "right", f"{ss_b[0] - ss_b[1]:.2f} (bar)"),
+                   ("S", (0, 0, 0), (0, ss_a, 0), "h", "below", f"{-ss_a:.2f} (holes to axis)")],
+             hole_note=lambda h: "countersunk screw M3x12 from below through the chassis plate (tapped M3, 10.0 of the screw in the hole)",
+             sections=[dict(label="B", point=(0, ss_a, 0), d=(0, -1, 0), x=(1, 0, 0), title="Section B-B (bearing axis, along the shaft)",
+                            clip=(-11.0, 11.0, -1.5, ss_z + ss_hr + 4.5), scale=3.2,
+                            axes=[((-9.0, ss_a, ss_z), (9.0, ss_a, ss_z))],
+                            callouts=[((ss_hl / 2 - 0.25, ss_a, ss_z + ss_rb + 0.25), f"chamfers {ssp['bore_chamfer']:g} x 45 deg",
+                                       (36, 6))],
+                            dims=[((-ss_hl / 2, ss_a, ss_z - ss_rb), (-ss_hl / 2, ss_a, ss_z + ss_rb), "v", -8, f"Ø{2 * ss_rb:.2f} (bore)"),
+                                  ((0, ss_a, ss_z - ss_gd / 2), (0, ss_a, ss_z + ss_gd / 2), "v", 30, f"Ø{ss_gd:.2f} (groove)"),
+                                  ((-ss_gw / 2, ss_a, ss_z + ss_gd / 2), (ss_gw / 2, ss_a, ss_z + ss_gd / 2), "h", 10, f"{ss_gw:.2f}"),
+                                  ((-ss_hl / 2, ss_a, 0), (ss_hl / 2, ss_a, 0), "h", -6, f"{ss_hl:.2f}"),
+                                  ((ss_hl / 2, ss_a, 0), (ss_hl / 2, ss_a, ss_z), "v", 44, f"{ss_z:.2f}")]),
+                       dict(label="C", point=(ss_h[1], 0, 0), d=(-1, 0, 0), x=(0, -1, 0), title="Section C-C (blind hole H20, relief)",
+                            clip=(-ss_b[0] - 4.0, -ss_b[1] + 7.0, -1.5, 16.0), scale=5.0,
+                            callouts=[((ss_h[1], ssy(ssg["hs"][1][0]) - 1.25, 6.5),
+                                       f"blind hole Ø{ssp['screw_hole'][0]:g} x {ssp['screw_hole'][1]:g} (M3x12 from below)", (50, 16))],
+                            dims=[((ss_h[1], ss_b[0], 0), (ss_h[1], ss_rel, 0), "h", -6, f"{ss_b[0] - ss_rel:.2f} (relief)"),
+                                  ((ss_h[1], ss_rel, 0), (ss_h[1], ss_rel, ss_rh), "v", -14, f"{ss_rh:.2f}"),
+                                  ((ss_h[1], ss_b[1], 0), (ss_h[1], ss_b[1], ssp["screw_hole"][1]), "v", 8,
+                                   f"{ssp['screw_hole'][1]:.2f} (depth)")])],
+             notes=["Support of the centre driveshaft at mid-span. Fixing: 2 countersunk screws M3x12 from below through H16 and H20 "
+                    f"of the chassis plate into the blind holes Ø{ssp['screw_hole'][0]:g} x {ssp['screw_hole'][1]:g} (tapped M3, 10.0 of the screw in the hole).",
+                    f"Bearing seat: ball bearing {ssp['bearing_name']} ({ssp['bearing'][0]:g} x {ssp['bearing'][1]:g} x {ssp['bearing'][2]:g}) in an O-ring {ssp['o_ring'][0]:g} x {ssp['o_ring'][1]:g}. Bore "
+                    f"Ø{2 * ss_rb:g}, groove Ø{ss_gd:g} x {ss_gw:g} in the middle of the upright. The bearing axis lies {ss_z:.2f} above "
+                    f"the bottom face and {-ss_a:.2f} beside the line of the holes (toward the right side of the car).",
+                    f"Relief at H20: clearance for the ear of the battery tray at the front strap. Over the height of the relief ({ss_rh:g}) "
+                    f"the hole A2 is a slot Ø{ssp['screw_clearance']:g}, open toward the relief. The thread M3 of A2 starts above the relief.",
+                    f"Trough in the top face of the bar (radius {ss_rb + ssp['insertion_clearance'][0]:g} around the bearing axis): free path of the "
+                    "bearing, which is pushed into the upright along the bore axis.",
+                    "Print flat on the bottom face. Check after the print: the O-ring holds the bearing without play and the bearing "
+                    "slides along the bore axis by hand."]),
     ]
 
 
@@ -1053,6 +1117,7 @@ FOLDERS = {
                                   "../../docs/running_gear.md"),
     "cad/generic_parts/servo_mount": ("Servo mount: technical drawings", "../../docs/running_gear.md"),
     "cad/speedrun_parts/battery_tray": ("Speedrun battery tray: technical drawing", "../../docs/battery_tray.md"),
+    "cad/speedrun_parts/shaft_support": ("Centre shaft support: technical drawing", "../../docs/shaft_support.md"),
 }
 SHEET_TEXT = {1: "views, main dimensions, labels of the holes",
               2: "sections and detail views, hole table and notes",

@@ -13,6 +13,8 @@ T410R; they are not in the mass total):
   battery Absima GreenHorn 3S 5000 (hardcase) and the 2 velcro straps (battery and straps: not in the
   mass total and not in the assembly picture, owner: only the battery tray is part of the chassis; they stay
   in the STEP file for the checks)
+* centre shaft support on H16 and H20 (scripts/cad/generate_shaft_support.py) with its ball bearing 10x15x4 and
+  the split sleeve on the centre driveshaft (bearing: purchased part, sleeve: 2 printed halves; not in the mass total)
 * speedrun front splitter at End A (scripts/cad/generate_front_splitter.py): splitter plate in the plane
   of the chassis plate and mounting plate on H34 to H36 (flat carbon plates); the screws, the nuts and
   the body posts (stock parts) are not in the mass total
@@ -65,6 +67,7 @@ from palette import PARTS  # noqa: E402
 from generate_running_gear import build as running_gear  # noqa: E402
 from generate_front_splitter import car_parts_in_plate as front_splitter_in_plate  # noqa: E402
 from generate_battery_tray import car_parts_in_plate as battery_tray_in_plate  # noqa: E402
+from generate_shaft_support import car_parts_in_plate as shaft_support_in_plate  # noqa: E402
 from generate_top_brace_speedrun import BULKHEAD_Y, GEOM as BRACE_GEOM, brace_offset, brace_solid  # noqa: E402
 
 PLATE_STEP = "cad/speedrun_parts/chassis/chassis_plate_speedrun_wide_motor10/chassis_plate_T410R_speedrun_wide_motor10.step"
@@ -94,9 +97,10 @@ MATERIALS = {"plate": ("Speedrun chassis plate (wide, longer motor window)", {"6
              "battery_tray": ("Speedrun battery tray", {"PA12": 1.01}),
              "battery": ("Battery Absima GreenHorn 3S 5000 (hardcase, 370 g)", {}),
              "strap": ("Velcro straps 20 mm", {}),
+             "shaft_support": ("Centre shaft support", {"PA12": 1.01}),
              "pivot": ("Pivot blocks (4 pieces)", {}),     # no mass
              "shaft": ("Centre driveshaft with fixed pins", {}),
-             "cup": ("Cup joints, outdrives, inner hinge pins", {}),
+             "cup": ("Cup joints, outdrives, inner hinge pins, sleeve of the shaft support", {}),
              "drive": ("Pinion shafts, pinions, spur gear, bearings", {}),
              "mount": ("Motor mount with cap", {}),
              "arm": ("Wishbones (4 pieces)", {}),
@@ -158,6 +162,8 @@ def build():
     parts += front_splitter_in_plate()
     # speedrun battery tray with the battery and the velcro straps
     parts += battery_tray_in_plate()
+    # centre shaft support on H16 and H20 with its bearing and the split sleeve on the centre driveshaft
+    parts += shaft_support_in_plate()
     return parts
 
 

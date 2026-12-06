@@ -2,7 +2,7 @@
 and the parts of the drive line around it.
 
 The centre driveshaft connects the cup joints of the two pinion shafts. Each ball end carries a
-metal pin (2.0x7.6), which is fixed on the shaft and runs in the slots of the cup joint, so
+metal pin (2.0x9.8), which is fixed on the shaft and runs in the slots of the cup joint, so
 the shaft turns with the cup joints. In the centred position, each pin has half of the axial play
 to the closed end of its slot, so the shaft can move a little back and forth.
 
