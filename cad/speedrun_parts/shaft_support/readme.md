@@ -21,19 +21,15 @@ Material: Nylon PA12 (MJF 3D print). Quantity: 1. Status: new design; no test pr
 
 ![Centre shaft support, technical drawing, sheet 1](shaft_support_speedrun_technical_drawing_sheet_1.png)
 
-**Sheet 2:** sections
+**Sheet 2:** sections, hole table and notes
 
 ![Centre shaft support, technical drawing, sheet 2](shaft_support_speedrun_technical_drawing_sheet_2.png)
-
-**Sheet 3:** hole table and notes
-
-![Centre shaft support, technical drawing, sheet 3](shaft_support_speedrun_technical_drawing_sheet_3.png)
 
 ## Files
 | File | Content |
 |:---|:---|
-| `shaft_support_speedrun_technical_drawing.pdf` | Centre shaft support: technical drawing, 3 sheets A3 |
-| `shaft_support_speedrun_technical_drawing_sheet_1.png`, `shaft_support_speedrun_technical_drawing_sheet_2.png`, `shaft_support_speedrun_technical_drawing_sheet_3.png` | The sheets as images (150 dpi) |
+| `shaft_support_speedrun_technical_drawing.pdf` | Centre shaft support: technical drawing, 2 sheets A3 |
+| `shaft_support_speedrun_technical_drawing_sheet_1.png`, `shaft_support_speedrun_technical_drawing_sheet_2.png` | The sheets as images (150 dpi) |
 | `shaft_support_speedrun.step` | Master geometry of the part |
 
 ## Generating the drawings

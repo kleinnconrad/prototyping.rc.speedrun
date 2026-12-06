@@ -4,11 +4,11 @@ Speedrun part, designed in this project. MJF 3D print in nylon PA12.
 
 * The unsupported centre driveshaft (rod 6.0, 168 between the pins) has its first bending critical speed in the
   range of its operating speed. A bearing at mid-span raises the critical speed.
-* Bridge on the top face of the chassis plate, fixed with 2 countersunk screws M3x10 from below through H16 and
+* Bridge on the top face of the chassis plate, fixed with 2 countersunk screws M3x8 from below through H16 and
   H20 (owner) into blind holes of a bar beside the shaft. An upright in the middle of the bar carries the ball
-  bearing 8 x 12 x 3.5 in an O-ring 12 x 1.5. Two fins connect the upright with the ends of the bar.
-* The pins of the shaft are fixed (owner): the bearing (bore 8.0) is pushed over a pin, a split sleeve 8 x 6 fills
-  the gap to the shaft.
+  bearing 6701ZZ (12 x 18 x 4) in an O-ring 18 x 1. Two fins connect the upright with the ends of the bar.
+* The pins of the shaft are fixed and 10 mm long (owner): the bearing (bore 12.0) is pushed over a pin, a split
+  sleeve 12 x 6 fills the gap to the shaft.
 
 All values with their source: cad/speedrun_parts/shaft_support/shaft_support_parameters.json.
 
@@ -84,7 +84,9 @@ def support_solid(p):
     # upright: body on the chassis plate with a round top around the bearing axis
     prof = (cq.Workplane("XZ").moveTo(xl, g["z0"]).lineTo(hr, g["z0"]).lineTo(hr, g["za"])
             .threePointArc((0.0, g["za"] + hr), (-hr, g["za"])).lineTo(-hr, zl).lineTo(xl, zl).close())
-    s = s.fuse(prof.extrude(hl).val().translate(cq.Vector(0.0, y1, 0.0)))     # the XZ plane extrudes toward -y
+    up = prof.extrude(hl).val().translate(cq.Vector(0.0, y1, 0.0))            # the XZ plane extrudes toward -y
+    up = up.cut(box(-hr - 5, p["housing_x_left"], y0 - 1, y1 + 1, zl, g["za"] + hr + 1))   # flat face toward the battery
+    s = s.fuse(up)
     # fins from the upright to the ends of the bar (triangles in the side view), on the left of the shaft
     fx0, fx1, fz, fe, fh = p["fin"]
     for ya, yb in ((g["hs"][0][1] - fe, y0 + 0.01), (g["hs"][1][1] + fe, y1 - 0.01)):
@@ -110,7 +112,7 @@ def support_solid(p):
     for ye, sgn in ((y0, 1.0), (y1, -1.0)):
         s = s.cut(cq.Solid.makeCone(rb + c + 0.01, rb - 0.01, c + 0.02, cq.Vector(0.0, ye - sgn * 0.01, g["za"]),
                                     cq.Vector(0.0, sgn, 0.0)))
-    # blind holes from below for the countersunk screws M3x10
+    # blind holes from below for the countersunk screws M3x8
     d, depth = p["screw_hole"]
     for hx, hy in g["hs"]:
         s = s.cut(cyl_z(d / 2, g["z0"] - 1, g["z0"] + depth, hx, hy))
@@ -127,7 +129,9 @@ def bearing_solid(p):
 def sleeve_half(p, shaft_d):
     """One half of the split sleeve: axis along y through the origin, from y = 0 to its length, half with z > 0."""
     od, ln, cut = p["sleeve"]
-    s = cyl_y(od / 2, 0.0, ln, 0.0, 0.0).cut(cyl_y(shaft_d / 2, -1.0, ln + 1.0, 0.0, 0.0))
+    ed, el = p["sleeve_ends"]                                                 # reduced ends for the heat-shrink tube
+    s = cyl_y(ed / 2, 0.0, ln, 0.0, 0.0).fuse(cyl_y(od / 2, el, ln - el, 0.0, 0.0))
+    s = s.cut(cyl_y(shaft_d / 2, -1.0, ln + 1.0, 0.0, 0.0)).clean()
     return s.intersect(box(-od, od, -1.0, ln + 1.0, cut / 2, od))
 
 
@@ -145,8 +149,8 @@ def car_parts_in_plate(p=None):
     """Support, bearing and sleeve in chassis plate coordinates: list of (name, kind, solid)."""
     p = p or load_params(PARAMS)
     return [("centre shaft support", "shaft_support", support_solid(p)),
-            ("bearing 8x12x3.5 of the centre shaft support", "drive", bearing_solid(p)),
-            ("split sleeve 8x6 of the centre shaft support", "cup", sleeve_solid(p))]
+            ("bearing of the centre shaft support", "drive", bearing_solid(p)),
+            ("split sleeve of the centre shaft support", "cup", sleeve_solid(p))]
 
 
 # ------------------------------------------------------------------ critical speed
@@ -235,8 +239,7 @@ def check(p, own, full=True):
         return ok
     sys.path.insert(0, "cad/studies/dual_motor")
     from generate_dual_motor_study import read_assembly
-    own_names = ("centre_shaft_support", "bearing_8x12x3.5_of_the_centre_shaft_support", "split_sleeve_8x6")
-    asm = [(nm, s) for nm, s, _ in read_assembly(ASSEMBLY) if not nm.startswith(own_names)]
+    asm = [(nm, s) for nm, s, _ in read_assembly(ASSEMBLY) if not nm.endswith("centre_shaft_support")]   # without the own parts
     names = dict(asm)
     # bearing axis on the axis of the centre driveshaft
     sb = names["centre_driveshaft"].BoundingBox()
@@ -304,9 +307,10 @@ def drawing(p, own, path=DRAWING):
             cols.append(np.tile(c, (len(t), 1)))
         return np.concatenate(tris), np.concatenate(cols)
 
+    b = p["bearing"]
     fig = plt.figure(figsize=(16, 10.5))
     fig.suptitle("Centre shaft support of the speedrun chassis (MJF PA12): bridge on H16 and H20 with a ball bearing "
-                 "8 x 12 x 3.5 at mid-span", fontsize=13, y=0.995)
+                 f"{b[0]:g} x {b[1]:g} x {b[2]:g} at mid-span", fontsize=13, y=0.995)
     ax = fig.add_axes([0.01, 0.5, 0.42, 0.4])
     t, c = mesh([(own[0][2], col["shaft_support"])], None)
     draw_mesh(ax, t, iso_basis(-55, 25), tri_colors=c, depth_cue=0.2)
@@ -340,12 +344,14 @@ def drawing(p, own, path=DRAWING):
     hl, hr = p["housing"]
     notes = [f"Bearing axis x = 0, {g['za']:.1f} above the bottom face of the chassis plate, at y = {g['yc']:.1f} "
              f"(middle between H16 and H20, {abs(g['yc'] - (g['pins'][0] + g['pins'][1]) / 2):.1f} from mid-span of the shaft).",
-             f"Bar {p['bar'][1] - p['bar'][0]:g} wide, {p['bar'][2]:g} high; upright {hl:g} long, {2 * hr:g} wide; countersunk screws M3x10 from below "
-             f"into blind holes Ø{p['screw_hole'][0]:g} x {p['screw_hole'][1]:g} (8.0 of thread, tapped M3).",
-             f"Bearing MR128ZZ (8 x 12 x 3.5) in an O-ring 12 x 1.5: bore Ø{p['bearing'][1] + 2 * p['bore_clearance']:g}, groove "
+             f"Bar {p['bar'][1] - p['bar'][0]:g} wide, {p['bar'][2]:g} high; upright {hl:g} long, {2 * hr:g} wide; countersunk screws M3x8 from below "
+             f"into blind holes Ø{p['screw_hole'][0]:g} x {p['screw_hole'][1]:g} (tapped M3, 6.0 of the screw in the hole).",
+             f"Bearing {p['bearing_name']} ({b[0]:g} x {b[1]:g} x {b[2]:g}) in an O-ring {p['o_ring'][0]:g} x {p['o_ring'][1]:g}: bore "
+             f"Ø{p['bearing'][1] + 2 * p['bore_clearance']:g}, groove "
              f"Ø{p['groove'][0]:g} x {p['groove'][1]:g}. The bearing can slide along the shaft axis in the O-ring.",
-             f"Fixed pins of the shaft: the bearing (bore 8.0) is pushed over a pin. Split sleeve 8 x 6 x {p['sleeve'][1]:g} "
-             "(2 halves, tube 8 x 1) between the shaft and the bearing, heat-shrink tube over both ends.",
+             f"Fixed pins of the shaft ({g['pin'][0]:g} x {g['pin'][1]:g}): the bearing (bore {b[0]:g}) is pushed over a pin. Split sleeve "
+             f"{p['sleeve'][0]:g} x {g['shaft_d']:g} x {p['sleeve'][1]:g} (2 printed halves, ends Ø{p['sleeve_ends'][0]:g}) between the shaft and "
+             "the bearing, heat-shrink tube over both ends.",
              f"Critical speed of the shaft (solid rod, estimate): {n0:.0f} rpm without support; "
              + ", ".join(f"{critical_speed(p, g, k):.0f} rpm at {k:.0f} N/mm" for k in ks)
              + f"; shaft speed at 130 km/h: {p['shaft_speed']:.0f} rpm.",

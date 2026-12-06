@@ -13,8 +13,8 @@ T410R; they are not in the mass total):
   battery Absima GreenHorn 3S 5000 (hardcase) and the 2 velcro straps (battery and straps: not in the
   mass total and not in the assembly picture, owner: only the battery tray is part of the chassis; they stay
   in the STEP file for the checks)
-* centre shaft support on H16 and H20 (scripts/cad/generate_shaft_support.py) with its ball bearing 8x12x3.5 and
-  the split sleeve on the centre driveshaft (bearing and sleeve: purchased parts, not in the mass total)
+* centre shaft support on H16 and H20 (scripts/cad/generate_shaft_support.py) with its ball bearing 12x18x4 and
+  the split sleeve on the centre driveshaft (bearing: purchased part, sleeve: 2 printed halves; not in the mass total)
 * speedrun front splitter at End A (scripts/cad/generate_front_splitter.py): splitter plate in the plane
   of the chassis plate and mounting plate on H34 to H36 (flat carbon plates); the screws, the nuts and
   the body posts (stock parts) are not in the mass total

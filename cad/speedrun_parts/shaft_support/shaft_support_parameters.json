@@ -2,7 +2,7 @@
   "part": "Centre shaft support of the speedrun chassis: bridge with one ball bearing at mid-span of the centre driveshaft, speedrun part designed in this project. MJF 3D print in nylon PA12.",
   "units": "mm",
   "coordinate_system": "Chassis plate coordinates (assembly): x across the car (+x right side seen toward End A), y along the car (End B at y = 0, End A front), z = 0 bottom face of the chassis plate.",
-  "design": "The unsupported centre driveshaft has its first bending critical speed in the range of its operating speed. The support holds a ball bearing at mid-span, which raises the critical speed. Bridge on the top face of the chassis plate, fixed with 2 countersunk screws M3x10 from below through H16 and H20 (owner: both holes are free) into blind holes of a bar beside the shaft. An upright in the middle of the bar carries the bearing 8 x 12 x 3.5 in an O-ring 12 x 1.5; the bore of the upright limits the radial movement of the bearing. Two fins connect the upright with the ends of the bar. The pins of the shaft are fixed (owner), so the bearing has a bore of 8 and is pushed over a pin; a split sleeve 8 x 6 fills the gap to the shaft.",
+  "design": "The unsupported centre driveshaft has its first bending critical speed in the range of its operating speed. The support holds a ball bearing at mid-span, which raises the critical speed. Bridge on the top face of the chassis plate, fixed with 2 countersunk screws M3x8 from below through H16 and H20 (owner: both holes are free) into blind holes of a bar beside the shaft. An upright in the middle of the bar carries the bearing 12 x 18 x 4 in an O-ring 18 x 1; the bore of the upright limits the radial movement of the bearing. Two fins connect the upright with the ends of the bar. The pins of the shaft are fixed and 10 mm long (owner), so the bearing has a bore of 12 and is pushed over a pin; a split sleeve 12 x 6 fills the gap to the shaft.",
   "source_codes": {
     "owner": "Answer of the owner",
     "plate": "Hole pattern of the speedrun chassis plate (chassis_plate_speedrun_wide_motor10_geometry.json)",
@@ -12,9 +12,11 @@
     "estimate": "Estimate, not measured"
   },
   "open_points": [
-    "Length of the fixed pins of the shaft: the model uses 7.6 (size of the retaining pin of the cup joints, not measured on the shaft). The bearing with the bore 8.0 passes a centred pin of up to 7.75 straight; a longer pin requires tilting the bearing over one pin end after the other.",
+    "Bearing: the listed limiting speeds of the size 6701 differ strongly (12,350 to 13,000 rpm for shielded bearings with grease, 38,000 rpm for an open bearing with light oil). The shaft speed is 26,600 rpm: the bearing is run with light oil instead of grease. Not tested.",
+    "Length of the fixed pins: 10 mm (owner, 2026-12-06). The bearing with the bore 12.0 passes a centred pin of up to 11.83 straight.",
     "Shaft: solid or hollow (the specification names both). The critical speeds are calculated for a solid aluminium rod 6.0.",
-    "Fit of the split sleeve between the shaft and the bearing: depends on the tolerances of the tube or of the print; fix the bearing on the sleeve with a retaining compound.",
+    "Fit of the split sleeve between the shaft and the bearing: depends on the tolerances of the print; adjust the halves and fix the bearing on the sleeve with a retaining compound.",
+    "O-ring seat: the squeeze of the O-ring 18 x 1 (0.15) is smaller than the tolerance of the print; check after the print that the O-ring holds the bearing.",
     "Stiffness of the support and of the O-ring seat: not calculated. The generator lists the critical speed for assumed stiffness values.",
     "No test print, not tested in the car."
   ],
@@ -27,35 +29,40 @@
       "source": "owner",
       "note": "Holes of the chassis plate under the ends of the bar: H16 (-4.459, 142.827), H20 (-4.500, 183.049), free in the car (owner, 2026-12-06). Countersunk on the bottom face."
     },
+    "bearing_name": {
+      "value": "6701ZZ",
+      "source": "standard",
+      "note": "Designation of the ball bearing 12 x 18 x 4 with metal shields."
+    },
     "bearing": {
       "value": [
-        8.0,
         12.0,
-        3.5
+        18.0,
+        4.0
       ],
       "source": "standard",
-      "note": "Ball bearing MR128ZZ: bore, outer diameter, width. The bore of 8.0 passes over the fixed pin of the shaft (2.0 x 7.6: 7.86 over the corners)."
+      "note": "Ball bearing 6701ZZ: bore, outer diameter, width. The bore of 12.0 passes over the fixed pin of the shaft (2.0 x 10: 10.20 over the corners); a bore of 8 or 10 does not."
     },
     "o_ring": {
       "value": [
-        12.0,
-        1.5
+        18.0,
+        1.0
       ],
       "source": "standard",
       "note": "O-ring around the outer ring of the bearing: inner diameter and cross-section (NBR 70)."
     },
     "groove": {
       "value": [
-        14.5,
-        2.0
+        19.7,
+        1.4
       ],
       "source": "design",
-      "note": "Groove of the O-ring in the bore of the upright: diameter of the bottom and width. Squeeze of the O-ring 0.25 (17 %)."
+      "note": "Groove of the O-ring in the bore of the upright: diameter of the bottom and width. Squeeze of the O-ring 0.15 (15 %)."
     },
     "bore_clearance": {
       "value": 0.1,
       "source": "design",
-      "note": "Radial clearance between the outer ring of the bearing and the bore of the upright (bore 12.2). The O-ring centres the bearing; the bore limits its radial movement and lets it slide along the shaft axis (axial play of the shaft)."
+      "note": "Radial clearance between the outer ring of the bearing and the bore of the upright (bore 18.2). The O-ring centres the bearing; the bore limits its radial movement and lets it slide along the shaft axis (axial play of the shaft)."
     },
     "bore_chamfer": {
       "value": 0.5,
@@ -65,10 +72,15 @@
     "housing": {
       "value": [
         6.0,
-        9.0
+        11.5
       ],
       "source": "design",
-      "note": "Upright: length along the shaft and half width (equal to the radius of the round top). Wall of 1.75 outside the groove."
+      "note": "Upright: length along the shaft and half width (equal to the radius of the round top). Wall of 1.65 outside the groove."
+    },
+    "housing_x_left": {
+      "value": -11.0,
+      "source": "derived",
+      "note": "Flat left face of the upright: 1.0 clearance to the battery (x = -12.0). Wall of 1.15 outside the groove at this face."
     },
     "housing_x_low": {
       "value": [
@@ -82,19 +94,19 @@
       "value": [
         -8.5,
         -1.0,
-        11.0,
+        9.5,
         4.0
       ],
       "source": "design",
-      "note": "Bar on the chassis plate between the two holes: left face (1.0 clearance to the side wall of the battery tray at x = -9.5), right face (wall of 2.0 beside the thread M3), height above the chassis plate (below the shaft and the sleeve) and length beyond the hole centres."
+      "note": "Bar on the chassis plate between the two holes: left face (1.0 clearance to the side wall of the battery tray at x = -9.5), right face (wall of 2.0 beside the thread M3), height above the chassis plate (1.7 below the sleeve, which turns with the shaft) and length beyond the hole centres."
     },
     "screw_hole": {
       "value": [
         2.5,
-        9.0
+        8.5
       ],
       "source": "design",
-      "note": "Blind holes from below for the countersunk screws M3x10: tap drill diameter and depth (8.0 of thread, tapped M3)."
+      "note": "Blind holes from below for the countersunk screws M3x8: tap drill diameter and depth (tapped M3; 6.0 of the screw in the hole, 2.5 between the end of the screw and the end of the hole). 1.0 of material above the holes."
     },
     "tray_relief": {
       "value": [
@@ -108,24 +120,32 @@
       "value": [
         -8.5,
         -6.5,
-        18.5,
+        16.0,
         2.0,
         1.5
       ],
       "source": "design",
-      "note": "Fins from the upright to the ends of the bar, on the left of the shaft, flush with the left face of the bar: x from, x to, height at the upright above the bottom face of the chassis plate, length beyond the hole centres, height of the outer end above the bar. The bearing (radius 6.0) passes 0.5 beside the fins."
+      "note": "Fins from the upright to the ends of the bar, on the left of the shaft, flush with the left face of the bar: x from, x to, height at the upright above the bottom face of the chassis plate, length beyond the hole centres, height of the outer end above the bar. They stay 1.2 clear of the seat of the sleeve (radius 6.0), which turns with the shaft."
     },
     "sleeve": {
       "value": [
-        8.0,
+        12.0,
         12.0,
         0.4
       ],
       "source": "design",
-      "note": "Split sleeve between the shaft and the bearing: outer diameter, length, width of the cut between the two halves. Recommended: aluminium or brass tube 8 x 1, cut lengthwise; heat-shrink tube over both ends holds the halves and the bearing."
+      "note": "Split sleeve between the shaft and the bearing: outer diameter in the bearing, length, width of the cut between the two halves. Print of 2 halves (wall 3.0 in the bearing)."
+    },
+    "sleeve_ends": {
+      "value": [
+        9.0,
+        3.5
+      ],
+      "source": "design",
+      "note": "Reduced ends of the sleeve: diameter and length of each end. The seat of the bearing between them is 5.0 long (bearing 4.0). A heat-shrink tube with a supplied diameter of 12 passes over the pin and the ends; shrunk over an end and the shaft beside it, it holds the halves and keeps the bearing on its seat."
     },
     "rotating_mass": {
-      "value": 1.0,
+      "value": 2.5,
       "source": "estimate",
       "note": "Mass in g that turns with the shaft at the bearing (sleeve, inner ring, heat-shrink tube), for the critical speed."
     },
