@@ -268,7 +268,7 @@ def check(p, own, full=True):
           f"ends, {'passes' if good else 'DOES NOT PASS'} with chamfered ends ({p['bearing'][0] - chamfered:.3f} of clearance)")
     if corner >= p["bearing"][0]:
         print("  open point: the bearing passes the pin only if the ends of the pin are chamfered; to be tested with a bearing "
-              f"of this bore before the order")
+              f"of this bore (print and bearing are ordered, owner 2026-12-06)")
     span = g["pins"][1] - g["pins"][0]
     print(f"  bearing at y = {g['yc']:.2f}: {g['yc'] - g['pins'][0]:.2f} and {g['pins'][1] - g['yc']:.2f} from the pins "
           f"({span:.2f} apart), {g['yc'] - (g['pins'][0] + g['pins'][1]) / 2:+.2f} from mid-span")

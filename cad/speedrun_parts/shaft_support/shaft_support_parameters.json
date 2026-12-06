@@ -12,13 +12,13 @@
     "estimate": "Estimate, not measured"
   },
   "open_points": [
-    "Bearing over the pin: a pin 2.0 x 9.8 with sharp ends has 10.002 over the corners, the bore of the bearing is 10.000 (tolerance 0 to -0.008). The bearing passes only if the ends of the pin are chamfered or rounded (assumed: 0.1) and the pin is not longer than measured. To be tested by the owner with a bearing 10 x 15 x 4 (size of the diff bearings) before the order. If it does not pass: the part is changed to the bearing 6701ZZ (12 x 18 x 4).",
+    "Bearing over the pin: a pin 2.0 x 9.8 with sharp ends has 10.002 over the corners, the bore of the bearing is 10.000 (tolerance 0 to -0.008). The bearing passes only if the ends of the pin are chamfered or rounded (assumed: 0.1) and the pin is not longer than measured. The print and the bearing 10 x 15 x 4 are ordered (owner, 2026-12-06): to be tested when the bearing arrives. If it does not pass: chamfer the ends of the pin by approx. 0.1, or change the part to the bearing 6701ZZ (12 x 18 x 4).",
     "Bearing: the listed limiting speeds of the size 6700 differ (15,000 to 17,000 rpm for shielded bearings, 42,000 rpm for an open bearing). The shaft speed is 26,600 rpm: the bearing is run with light oil instead of grease. Not tested.",
     "Shaft: solid or hollow (the specification names both). The critical speeds are calculated for a solid aluminium rod 6.0.",
     "Fit of the split sleeve between the shaft and the bearing: depends on the tolerances of the print.",
     "O-ring seat: the squeeze of the O-ring 15 x 1 (0.15) is smaller than the tolerance of the print; check after the print that the O-ring holds the bearing.",
     "Stiffness of the support and of the O-ring seat: estimated by hand, not measured. The generator lists the critical speed for assumed stiffness values.",
-    "No test print, not tested in the car."
+    "Ordered as MJF 3D print in nylon PA12 (support and 2 sleeve halves; owner, 2026-12-06). Not tested in the car."
   ],
   "parameters": {
     "mount_holes": {
@@ -46,7 +46,7 @@
     "pin_end_chamfer": {
       "value": 0.1,
       "source": "estimate",
-      "note": "Assumed chamfer or rounding at the ends of the fixed pins. With sharp ends the pin 2.0 x 9.8 has 10.002 over the corners and does not pass the bore of 10.0; with 0.1 it has 9.96. Not measured: test with a bearing 10 x 15 x 4 before the order."
+      "note": "Assumed chamfer or rounding at the ends of the fixed pins. With sharp ends the pin 2.0 x 9.8 has 10.002 over the corners and does not pass the bore of 10.0; with 0.1 it has 9.96. Not measured: to be tested with the ordered bearing 10 x 15 x 4."
     },
     "o_ring": {
       "value": [

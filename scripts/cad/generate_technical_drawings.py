@@ -674,7 +674,7 @@ def parts():
              stem="shaft_support_speedrun", title="Centre shaft support", number="SS",
              frame=(np.column_stack([(0, 1, 0), (-1, 0, 0), (0, 0, 1)]), sso),
              material="Nylon PA12 (MJF 3D print)", density=1.01, density_txt="PA12", quantity="1",
-             tol=MJF_TOL, edges="chamfer 0.3 (modelled)", status="new design; no test print", section_gap=10,
+             tol=MJF_TOL, edges="chamfer 0.3 (modelled)", status="new design; ordered as MJF print (PA12)", section_gap=10,
              frame_note=f"Drawing frame: origin O in the middle between the holes H16 and H20 of the chassis plate on its top face; "
                         f"x along the car (+x toward End A), y toward the left side of the car, z up. The STEP file is in the "
                         f"assembly position: O = ({sso[0]:.2f}, {sso[1]:.2f}, {sso[2]:.2f}).",

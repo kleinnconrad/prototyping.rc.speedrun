@@ -11,7 +11,7 @@ Part of the [CAD documentation](../readme.md).
 
 * **Author:** [@kleinnconrad](https://github.com/kleinnconrad)
 * **Description:** Support of the [centre driveshaft](drive_line.md) with one ball bearing at mid-span. Bridge on the top face of the speedrun chassis plate, fixed with 2 countersunk screws M3x12 from below through H16 and H20 (owner: both holes are free). MJF 3D print in nylon PA12.
-* **Status:** $\color{gold}\blacktriangle$ New design (2026-12-06). The hole positions and the shaft axis are taken from verified parts (chassis plate, lower bulkhead). The bearing over the fixed pin of the shaft is to be tested before the order (see [open points](#files-and-open-points-of-the-centre-shaft-support)). No test print, not tested in the car.
+* **Status:** $\color{gold}\blacktriangle$ New design (2026-12-06). The hole positions and the shaft axis are taken from verified parts (chassis plate, lower bulkhead). The support and the 2 halves of the split sleeve are ordered as MJF 3D print in nylon PA12, the ball bearing 10 x 15 x 4 mm is ordered (owner, 2026-12-06). Not tested in the car. The bearing over the fixed pin of the shaft is to be tested when the bearing arrives (see [open points](#files-and-open-points-of-the-centre-shaft-support)).
 
 ## Purpose of the centre shaft support
 * The owner reports vibration and oscillation of the centre driveshaft under strong acceleration and at high speed.
@@ -58,10 +58,10 @@ Part of the [CAD documentation](../readme.md).
 ## Purchased parts and assembly
 | Part | Quantity | Note |
 |:---|---:|:---|
-| Ball bearing 6700ZZ (also sold as 6700-2Z, 61700-2Z or by its size 10 x 15 x 4 mm), metal shields on both sides | 1 | Size of the diff bearings of the car. Limiting speed: see the open points |
+| Ball bearing 6700ZZ (also sold as 6700-2Z, 61700-2Z or by its size 10 x 15 x 4 mm), metal shields on both sides | 1 | Ordered (owner, 2026-12-06). Size of the diff bearings of the car. Limiting speed: see the open points |
 | O-ring 15 x 1 mm (NBR 70) | 1 | In the groove of the upright |
 | O-ring 7 x 1.5 mm (NBR 70) | 2 | In the grooves of the sleeve |
-| Split sleeve, print of `shaft_support_sleeve_half` | 2 halves | Ordered with the support |
+| Split sleeve, print of `shaft_support_sleeve_half` | 2 halves | Ordered with the support as MJF 3D print in nylon PA12 (owner, 2026-12-06) |
 | Countersunk screw M3x12 | 2 | From below through H16 and H20 |
 
 * The pins of the shaft are fixed and 9.8 mm long (owner). The bearing is pushed over a pin. The gap to the shaft (6.0 mm, 2.0 mm per side) is filled by the split sleeve.
@@ -104,7 +104,7 @@ All files are stored in the directory `/speedrun_parts/shaft_support` and are ge
 | `shaft_support_speedrun_technical_drawing.pdf` and the PNG files | Technical drawing (A3, 3 sheets) |
 
 Open points:
-* Bearing over the pin: a pin of 2.0 x 9.8 mm (owner, measured several times with a caliper) with sharp ends has 10.002 mm over its corners. The bore of the bearing is 10.000 mm with a tolerance of 0 to -0.008 mm. The bearing passes only if the ends of the pin are chamfered or rounded and the pin is not longer than measured. Test before the order of the print: push a bearing 10 x 15 x 4 mm (for example a diff bearing) over the pin. If it does not pass, the part is changed to the bearing 6701ZZ (12 x 18 x 4 mm).
+* Bearing over the pin: a pin of 2.0 x 9.8 mm (owner, measured several times with a caliper) with sharp ends has 10.002 mm over its corners. The bore of the bearing is 10.000 mm with a tolerance of 0 to -0.008 mm. The bearing passes only if the ends of the pin are chamfered or rounded and the pin is not longer than measured. The print and the bearing are ordered: push the bearing over the pin when it arrives. If it does not pass, the ends of the pin are chamfered by approx. 0.1 mm, or the part is changed to the bearing 6701ZZ (12 x 18 x 4 mm) and printed again.
 * Limiting speed of the bearing: the listed values of the size 6700 differ between suppliers and versions (15,000 to 17,000 rpm for shielded bearings, 42,000 rpm for an open bearing). The shaft speed at 130 km/h is 26,600 rpm. The bearing is therefore run with light oil instead of grease (wash out the grease, 1 to 2 drops of bearing oil, repeat regularly). The load on the bearing is small. Not tested: check the temperature of the bearing after the first runs.
 * Length of the fixed pins: 9.8 mm (owner). The cup joints of the model have an outer diameter of 9.7 mm, so the pin ends reach 0.05 mm beyond them in the model.
 * Shaft: the specification names a solid or a hollow rod, depending on the batch. The critical speeds are calculated for a solid rod. A hollow rod has a higher critical speed without support. The mass shows it: a solid aluminium rod of this size has approx. 13 g.
@@ -112,4 +112,4 @@ Open points:
 * O-ring seat: the squeeze of the O-ring 15 x 1 mm is 0.15 mm, which is less than the tolerance of the print. Check after the print that the O-ring holds the bearing without play; if not, the diameter of the groove is adjusted.
 * Stiffness of the support with the O-ring seat: hand calculation, not measured.
 * The assembly (`speedrun_chassis_T410R.step`) contains the support, the bearing and the sleeve. The 3 O-rings and the 2 screws are not modelled.
-* No test print, not tested in the car.
+* Ordered as MJF 3D print in nylon PA12 (owner, 2026-12-06). Not tested in the car.
