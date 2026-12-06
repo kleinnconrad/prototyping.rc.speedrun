@@ -684,7 +684,7 @@ def parts():
                    ("F", (ss_h[0], 0, 0), (ss_h[0], 0, ss_bh), "v", "left", f"{ss_bh:.2f} (bar)"),
                    ("T", (ss_h[1], ss_b[0], 0), (ss_h[1], ss_b[1], 0), "v", "right", f"{ss_b[0] - ss_b[1]:.2f} (bar)"),
                    ("S", (0, 0, 0), (0, ss_a, 0), "h", "below", f"{-ss_a:.2f} (holes to axis)")],
-             hole_note=lambda h: "countersunk screw M3x8 from below through the chassis plate (tapped M3, 6.0 of the screw in the hole)",
+             hole_note=lambda h: "countersunk screw M3x12 from below through the chassis plate (tapped M3, 10.0 of the screw in the hole)",
              sections=[dict(label="B", point=(0, ss_a, 0), d=(0, -1, 0), x=(1, 0, 0), title="Section B-B (bearing axis, along the shaft)",
                             clip=(-11.0, 11.0, -1.5, ss_z + ss_hr + 4.5), scale=3.2,
                             axes=[((-9.0, ss_a, ss_z), (9.0, ss_a, ss_z))],
@@ -694,22 +694,24 @@ def parts():
                                   ((0, ss_a, ss_z - ss_gd / 2), (0, ss_a, ss_z + ss_gd / 2), "v", 30, f"Ø{ss_gd:.2f} (groove)"),
                                   ((-ss_gw / 2, ss_a, ss_z + ss_gd / 2), (ss_gw / 2, ss_a, ss_z + ss_gd / 2), "h", 10, f"{ss_gw:.2f}"),
                                   ((-ss_hl / 2, ss_a, 0), (ss_hl / 2, ss_a, 0), "h", -6, f"{ss_hl:.2f}"),
-                                  ((ss_hl / 2, ss_a, 0), (ss_hl / 2, ss_a, ss_z), "v", 12, f"{ss_z:.2f}")]),
+                                  ((ss_hl / 2, ss_a, 0), (ss_hl / 2, ss_a, ss_z), "v", 44, f"{ss_z:.2f}")]),
                        dict(label="C", point=(ss_h[1], 0, 0), d=(-1, 0, 0), x=(0, -1, 0), title="Section C-C (blind hole H20, relief)",
                             clip=(-ss_b[0] - 4.0, -ss_b[1] + 7.0, -1.5, 16.0), scale=5.0,
                             callouts=[((ss_h[1], ssy(ssg["hs"][1][0]) - 1.25, 6.5),
-                                       f"blind hole Ø{ssp['screw_hole'][0]:g} x {ssp['screw_hole'][1]:g} (M3x8 from below)", (26, 16))],
+                                       f"blind hole Ø{ssp['screw_hole'][0]:g} x {ssp['screw_hole'][1]:g} (M3x12 from below)", (50, 16))],
                             dims=[((ss_h[1], ss_b[0], 0), (ss_h[1], ss_rel, 0), "h", -6, f"{ss_b[0] - ss_rel:.2f} (relief)"),
                                   ((ss_h[1], ss_rel, 0), (ss_h[1], ss_rel, ss_rh), "v", -14, f"{ss_rh:.2f}"),
                                   ((ss_h[1], ss_b[1], 0), (ss_h[1], ss_b[1], ssp["screw_hole"][1]), "v", 8,
                                    f"{ssp['screw_hole'][1]:.2f} (depth)")])],
-             notes=["Support of the centre driveshaft at mid-span. Fixing: 2 countersunk screws M3x8 from below through H16 and H20 "
-                    f"of the chassis plate into the blind holes Ø{ssp['screw_hole'][0]:g} x {ssp['screw_hole'][1]:g} (tapped M3, 6.0 of the screw in the hole).",
+             notes=["Support of the centre driveshaft at mid-span. Fixing: 2 countersunk screws M3x12 from below through H16 and H20 "
+                    f"of the chassis plate into the blind holes Ø{ssp['screw_hole'][0]:g} x {ssp['screw_hole'][1]:g} (tapped M3, 10.0 of the screw in the hole).",
                     f"Bearing seat: ball bearing {ssp['bearing_name']} ({ssp['bearing'][0]:g} x {ssp['bearing'][1]:g} x {ssp['bearing'][2]:g}) in an O-ring {ssp['o_ring'][0]:g} x {ssp['o_ring'][1]:g}. Bore "
                     f"Ø{2 * ss_rb:g}, groove Ø{ss_gd:g} x {ss_gw:g} in the middle of the upright. The bearing axis lies {ss_z:.2f} above "
                     f"the bottom face and {-ss_a:.2f} beside the line of the holes (toward the right side of the car).",
-                    "Relief at H20: clearance for the ear of the battery tray at the front strap. The wall beside the tap drill hole "
-                    "is 0.45 at its thinnest point over the height of the relief.",
+                    f"Relief at H20: clearance for the ear of the battery tray at the front strap. Over the height of the relief ({ss_rh:g}) "
+                    f"the hole A2 is a slot Ø{ssp['screw_clearance']:g}, open toward the relief. The thread M3 of A2 starts above the relief.",
+                    f"Trough in the top face of the bar (radius {ss_rb + ssp['insertion_clearance'][0]:g} around the bearing axis): free path of the "
+                    "bearing, which is pushed into the upright along the bore axis.",
                     "Print flat on the bottom face. Check after the print: the O-ring holds the bearing without play and the bearing "
                     "slides along the bore axis by hand."]),
     ]

@@ -4,11 +4,12 @@ Speedrun part, designed in this project. MJF 3D print in nylon PA12.
 
 * The unsupported centre driveshaft (rod 6.0, 168 between the pins) has its first bending critical speed in the
   range of its operating speed. A bearing at mid-span raises the critical speed.
-* Bridge on the top face of the chassis plate, fixed with 2 countersunk screws M3x8 from below through H16 and
-  H20 (owner) into blind holes of a bar beside the shaft. An upright in the middle of the bar carries the ball
-  bearing 6701ZZ (12 x 18 x 4) in an O-ring 18 x 1. Two fins connect the upright with the ends of the bar.
-* The pins of the shaft are fixed and 10 mm long (owner): the bearing (bore 12.0) is pushed over a pin, a split
-  sleeve 12 x 6 fills the gap to the shaft.
+* Bridge on the top face of the chassis plate, fixed with 2 countersunk screws M3x12 from below through H16 and
+  H20 (owner) into blind holes of a bar below the shaft. An upright in the middle of the bar carries the ball
+  bearing 6700ZZ (10 x 15 x 4) in an O-ring 15 x 1. A trough in the top face of the bar keeps the path of the bearing into the upright free.
+* The pins of the shaft are fixed and 9.8 mm long (owner): the bearing (bore 10.0) is pushed over a pin, a split
+  sleeve 10 x 6 fills the gap to the shaft. An O-ring in a groove of the sleeve on each side of the bearing holds
+  the two halves and keeps the bearing on its seat.
 
 All values with their source: cad/speedrun_parts/shaft_support/shaft_support_parameters.json.
 
@@ -24,7 +25,7 @@ Outputs:
 
 Checks: one valid solid; blind holes at the holes of the chassis plate; bearing axis on the axis of the centre
 driveshaft; bearing over the fixed pin; overlap of the support, the bearing and the sleeve with all parts of the
-assembly (cad/assembly/speedrun_chassis_T410R.step); smallest distances to the neighbours (limit 0.25), thinnest wall at the relief (limit 0.4); critical speed of the
+assembly (cad/assembly/speedrun_chassis_T410R.step); smallest distances to the neighbours (limit 0.25), thread used by each screw (limit 4.5) with a wall of 1.0 around it; critical speed of the
 shaft without and with the support. The last line is "checks: passed" or "checks: failed".
 
 Requires the packages cadquery and numpy.
@@ -52,7 +53,9 @@ SLEEVE = "cad/speedrun_parts/shaft_support/shaft_support_sleeve_half"
 DRAWING = "photos/cad_shaft_support_drawing.png"
 PLATE_T = 2.0
 PA12 = 1.01                                                                   # g/cm3 (MJF)
-MIN_WALL = 0.4                                                                # thinnest wall beside the tap drill hole at the relief
+MIN_WALL = 1.0                                                                # thinnest wall around the thread M3 that the screw uses
+MIN_RING = 3.0                                                                # thinnest wall of the upright outside the bore of the bearing
+MIN_THREAD = 4.5                                                              # shortest thread M3 used by a screw (1.5 x diameter)
 MIN_GAP = 0.25                                                                # smallest distance to the neighbouring parts
 
 
@@ -85,11 +88,12 @@ def support_solid(p):
     prof = (cq.Workplane("XZ").moveTo(xl, g["z0"]).lineTo(hr, g["z0"]).lineTo(hr, g["za"])
             .threePointArc((0.0, g["za"] + hr), (-hr, g["za"])).lineTo(-hr, zl).lineTo(xl, zl).close())
     up = prof.extrude(hl).val().translate(cq.Vector(0.0, y1, 0.0))            # the XZ plane extrudes toward -y
-    up = up.cut(box(-hr - 5, p["housing_x_left"], y0 - 1, y1 + 1, zl, g["za"] + hr + 1))   # flat face toward the battery
+    if p.get("housing_x_left", -hr) > -hr:                                    # optional flat face (upright wider than the gap to the battery)
+        up = up.cut(box(-hr - 5, p["housing_x_left"], y0 - 1, y1 + 1, zl, g["za"] + hr + 1))   # flat face toward the battery
     s = s.fuse(up)
     # fins from the upright to the ends of the bar (triangles in the side view), on the left of the shaft
-    fx0, fx1, fz, fe, fh = p["fin"]
-    for ya, yb in ((g["hs"][0][1] - fe, y0 + 0.01), (g["hs"][1][1] + fe, y1 - 0.01)):
+    fx0, fx1, fz, fe, fh = p.get("fin", (0.0, 0.0, 0.0, 0.0, 0.0))            # optional: no fins with a high bar
+    for ya, yb in ((g["hs"][0][1] - fe, y0 + 0.01), (g["hs"][1][1] + fe, y1 - 0.01)) if "fin" in p else ():
         pts = [(ya, g["zb"]), (yb, g["zb"]), (yb, fz), (ya, g["zb"] + fh)]
         fin = cq.Workplane("YZ").workplane(offset=fx0).polyline(pts).close().extrude(fx1 - fx0).val()
         s = s.fuse(fin)
@@ -112,11 +116,31 @@ def support_solid(p):
     for ye, sgn in ((y0, 1.0), (y1, -1.0)):
         s = s.cut(cq.Solid.makeCone(rb + c + 0.01, rb - 0.01, c + 0.02, cq.Vector(0.0, ye - sgn * 0.01, g["za"]),
                                     cq.Vector(0.0, sgn, 0.0)))
-    # blind holes from below for the countersunk screws M3x8
+    # path of the bearing along the bore axis: trough in the top face of the bar on both sides of the upright
+    ic, il = p["insertion_clearance"]
+    for ya, yb in ((y0 - il, y0), (y1, y1 + il)):
+        s = s.cut(cyl_y(rb + ic, ya, yb, 0.0, g["za"]))
+    # blind holes from below for the countersunk screws M3x12
     d, depth = p["screw_hole"]
     for hx, hy in g["hs"]:
         s = s.cut(cyl_z(d / 2, g["z0"] - 1, g["z0"] + depth, hx, hy))
+        if relief_at(p, g, hy):                                               # slot instead of a thin wall beside the thread
+            dc, xr, zr = p["screw_clearance"], g["ear_x"] + cs, g["ear_z"] + ct
+            s = s.cut(cyl_z(dc / 2, g["z0"] - 1, zr, hx, hy))
+            s = s.cut(box(xr - 0.5, hx, hy - dc / 2, hy + dc / 2, g["z0"] - 1, zr))
     return s.clean()
+
+
+def relief_at(p, g, hy):
+    """True if the hole at hy lies in the relief for the ear of the battery tray."""
+    cs = p["tray_relief"][0]
+    return g["bx"][0] < g["ear_x"] + cs and g["ear_y"][0] - cs <= hy <= g["ear_y"][1] + cs
+
+
+def thread_length(p, g, hy):
+    """Length of the thread M3 that the screw uses in the hole at hy (above the relief, if the hole lies in it)."""
+    reach = p["screw"][1] - PLATE_T
+    return reach - (g["ear_z"] + p["tray_relief"][1] - g["z0"] if relief_at(p, g, hy) else 0.0)
 
 
 def bearing_solid(p):
@@ -129,9 +153,11 @@ def bearing_solid(p):
 def sleeve_half(p, shaft_d):
     """One half of the split sleeve: axis along y through the origin, from y = 0 to its length, half with z > 0."""
     od, ln, cut = p["sleeve"]
-    ed, el = p["sleeve_ends"]                                                 # reduced ends for the heat-shrink tube
-    s = cyl_y(ed / 2, 0.0, ln, 0.0, 0.0).fuse(cyl_y(od / 2, el, ln - el, 0.0, 0.0))
-    s = s.cut(cyl_y(shaft_d / 2, -1.0, ln + 1.0, 0.0, 0.0)).clean()
+    gd, gw, seat = p["sleeve_grooves"]                                        # grooves of the 2 O-rings beside the bearing
+    s = cyl_y(od / 2, 0.0, ln, 0.0, 0.0).cut(cyl_y(shaft_d / 2, -1.0, ln + 1.0, 0.0, 0.0))
+    for ya in (ln / 2 - seat / 2 - gw, ln / 2 + seat / 2):
+        s = s.cut(cyl_y(od / 2 + 1.0, ya, ya + gw, 0.0, 0.0).cut(cyl_y(gd / 2, ya - 1.0, ya + gw + 1.0, 0.0, 0.0)))
+    s = s.clean()
     return s.intersect(box(-od, od, -1.0, ln + 1.0, cut / 2, od))
 
 
@@ -199,29 +225,56 @@ def check(p, own, full=True):
     print(f"support: one valid solid {one}, volume {sup.Volume() / 1000:.2f} cm3 ({sup.Volume() / 1000 * PA12:.1f} g in PA12), "
           f"bounding box {[round(v, 2) for v in (bb.xmin, bb.xmax, bb.ymin, bb.ymax, bb.zmin, bb.zmax)]}")
     print("edge treatment:", getattr(support_solid, "edges", None))
+    # path of the bearing along the bore axis (the bearing is pushed into the upright from one side)
+    hl = p["housing"][0]
+    rp = p["bearing"][1] / 2 + 0.2
+    il = p["insertion_clearance"][1] - 0.5
+    path = [cyl_y(rp, ya, yb, 0.0, g["za"]) for ya, yb in ((g["yc"] - hl / 2 - il, g["yc"] - hl / 2), (g["yc"] + hl / 2, g["yc"] + hl / 2 + il))]
+    blocked = max(sup.intersect(c).Volume() for c in path)
+    good = blocked < 1e-6
+    ok &= good
+    print(f"  path of the bearing along the bore axis, {il:g} on both sides of the upright (radius {rp:g}): "
+          f"{'free' if good else f'BLOCKED ({blocked:.2f} mm3)'}")
+    # wall of the ring of the upright around the bearing seat
+    w_bore = p["housing"][1] - p["bearing"][1] / 2 - p["bore_clearance"]
+    w_groove = p["housing"][1] - p["groove"][0] / 2
+    good = w_bore >= MIN_RING - 1e-9
+    ok &= good
+    print(f"  ring of the upright: wall {w_bore:.2f} outside the bore (limit {MIN_RING:g}), {w_groove:.2f} outside the groove: "
+          f"{'ok' if good else 'FAILED'}")
     # blind holes at the holes of the chassis plate: open over the full depth, closed above
     d, depth = p["screw_hole"]
     for (hx, hy), name in zip(g["hs"], p["mount_holes"]):
         v = sup.intersect(cyl_z(d / 2 - 0.01, g["z0"], g["z0"] + depth - 0.01, hx, hy)).Volume()
         roof = sup.intersect(cyl_z(d / 2, g["z0"] + depth + 0.01, g["zb"], hx, hy)).Volume()
-        good = v < 1e-4 and roof > 0.9 * math.pi * d ** 2 / 4 * (g["zb"] - g["z0"] - depth - 0.35)
+        tl = thread_length(p, g, hy)
+        z_thread = g["z0"] + p["screw"][1] - PLATE_T - tl                    # start of the thread that the screw uses
+        ring = cyl_z(d / 2 + MIN_WALL, z_thread + 0.05, g["z0"] + depth - 0.05, hx, hy).cut(
+            cyl_z(d / 2 + 0.25, z_thread, g["z0"] + depth, hx, hy))           # wall of MIN_WALL outside the thread M3
+        closed = sup.intersect(ring).Volume() > 0.999 * ring.Volume()
+        good = (v < 1e-4 and roof > 0.9 * math.pi * d ** 2 / 4 * (g["zb"] - g["z0"] - depth - 0.35)
+                and tl >= MIN_THREAD - 1e-9 and closed)
         ok &= good
         print(f"  blind hole {name} at ({hx:.3f}, {hy:.3f}): diameter {d:g}, depth {depth:g}, material above it "
-              f"{g['zb'] - g['z0'] - depth:.1f}: {'ok' if good else 'FAILED'}")
-    wall = (g["hs"][1][0] - d / 2) - max(g["bx"][0], g["ear_x"] + p["tray_relief"][0])
-    good = wall >= MIN_WALL - 1e-9
-    ok &= good
+              f"{g['zb'] - g['z0'] - depth:.1f}; thread M3 used by the screw: {tl:.1f} (limit {MIN_THREAD:g}), wall of at least "
+              f"{MIN_WALL:g} around it: {closed}: {'ok' if good else 'FAILED'}")
+    good = True
     print(f"  relief at {p['mount_holes'][1]} for the ear of the battery tray (x = {g['ear_x']:.2f}, top {g['ear_z']:.1f}): "
-          f"face at x = {g['ear_x'] + p['tray_relief'][0]:.2f}, thinnest wall beside the tap drill hole {wall:.2f} "
-          f"(limit {MIN_WALL:g}): {'ok' if good else 'FAILED'}")
+          f"face at x = {g['ear_x'] + p['tray_relief'][0]:.2f}; the hole is a slot Ø{p['screw_clearance']:g} over the height of the relief "
+          f"({g['ear_z'] + p['tray_relief'][1] - g['z0']:.1f}), the thread starts above it")
     # bearing over the fixed pin of the shaft
     pd, pl = g["pin"]
-    corner = math.hypot(pd, pl)
-    good = corner < p["bearing"][0]
+    corner = math.hypot(pd, pl)                                              # sharp ends of the pin
+    pc = p["pin_end_chamfer"]                                                # assumed chamfer at the ends of the pin (estimate)
+    chamfered = max(math.hypot(pd - 2 * pc, pl), math.hypot(pd, pl - 2 * pc))
+    good = chamfered < p["bearing"][0]
     ok &= good
-    print(f"  fixed pin {pd:g} x {pl:g}: {corner:.2f} over the corners, bore of the bearing {p['bearing'][0]:g}: "
-          f"{'passes' if good else 'DOES NOT PASS'} (longest centred pin that passes straight: "
-          f"{math.sqrt(p['bearing'][0] ** 2 - pd ** 2):.2f})")
+    print(f"  fixed pin {pd:g} x {pl:g}: {corner:.3f} over the corners with sharp ends, {chamfered:.3f} with ends chamfered by {pc:g} "
+          f"(estimate); bore of the bearing {p['bearing'][0]:g}: {'passes' if corner < p['bearing'][0] else 'DOES NOT PASS'} with sharp "
+          f"ends, {'passes' if good else 'DOES NOT PASS'} with chamfered ends ({p['bearing'][0] - chamfered:.3f} of clearance)")
+    if corner >= p["bearing"][0]:
+        print("  open point: the bearing passes the pin only if the ends of the pin are chamfered; to be tested with a bearing "
+              f"of this bore before the order")
     span = g["pins"][1] - g["pins"][0]
     print(f"  bearing at y = {g['yc']:.2f}: {g['yc'] - g['pins'][0]:.2f} and {g['pins'][1] - g['yc']:.2f} from the pins "
           f"({span:.2f} apart), {g['yc'] - (g['pins'][0] + g['pins'][1]) / 2:+.2f} from mid-span")
@@ -315,7 +368,7 @@ def drawing(p, own, path=DRAWING):
     t, c = mesh([(own[0][2], col["shaft_support"])], None)
     draw_mesh(ax, t, iso_basis(-55, 25), tri_colors=c, depth_cue=0.2)
     ax.set_title("Support alone (from the rear right): bar with 2 blind holes M3 from below, upright with the bore\n"
-                 "and the groove of the O-ring, 2 fins, relief at H20 for the ear of the battery tray", fontsize=10, loc="left")
+                 "and the groove of the O-ring, trough for the bearing, relief at H20 for the ear of the battery tray", fontsize=10, loc="left")
     ax.set_aspect("equal")
     ax.axis("off")
     ax = fig.add_axes([0.45, 0.44, 0.54, 0.46])
@@ -344,14 +397,14 @@ def drawing(p, own, path=DRAWING):
     hl, hr = p["housing"]
     notes = [f"Bearing axis x = 0, {g['za']:.1f} above the bottom face of the chassis plate, at y = {g['yc']:.1f} "
              f"(middle between H16 and H20, {abs(g['yc'] - (g['pins'][0] + g['pins'][1]) / 2):.1f} from mid-span of the shaft).",
-             f"Bar {p['bar'][1] - p['bar'][0]:g} wide, {p['bar'][2]:g} high; upright {hl:g} long, {2 * hr:g} wide; countersunk screws M3x8 from below "
-             f"into blind holes Ø{p['screw_hole'][0]:g} x {p['screw_hole'][1]:g} (tapped M3, 6.0 of the screw in the hole).",
+             f"Bar {p['bar'][1] - p['bar'][0]:g} wide, {p['bar'][2]:g} high; upright {hl:g} long, {2 * hr:g} wide; countersunk screws M3x12 from below "
+             f"into blind holes Ø{p['screw_hole'][0]:g} x {p['screw_hole'][1]:g} (tapped M3, {p['screw'][1] - PLATE_T:g} of the screw in the hole).",
              f"Bearing {p['bearing_name']} ({b[0]:g} x {b[1]:g} x {b[2]:g}) in an O-ring {p['o_ring'][0]:g} x {p['o_ring'][1]:g}: bore "
              f"Ø{p['bearing'][1] + 2 * p['bore_clearance']:g}, groove "
              f"Ø{p['groove'][0]:g} x {p['groove'][1]:g}. The bearing can slide along the shaft axis in the O-ring.",
              f"Fixed pins of the shaft ({g['pin'][0]:g} x {g['pin'][1]:g}): the bearing (bore {b[0]:g}) is pushed over a pin. Split sleeve "
-             f"{p['sleeve'][0]:g} x {g['shaft_d']:g} x {p['sleeve'][1]:g} (2 printed halves, ends Ø{p['sleeve_ends'][0]:g}) between the shaft and "
-             "the bearing, heat-shrink tube over both ends.",
+             f"{p['sleeve'][0]:g} x {g['shaft_d']:g} x {p['sleeve'][1]:g} (2 printed halves) between the shaft and the bearing, an O-ring "
+             f"{p['sleeve_o_ring'][0]:g} x {p['sleeve_o_ring'][1]:g} in a groove on each side of the bearing.",
              f"Critical speed of the shaft (solid rod, estimate): {n0:.0f} rpm without support; "
              + ", ".join(f"{critical_speed(p, g, k):.0f} rpm at {k:.0f} N/mm" for k in ks)
              + f"; shaft speed at 130 km/h: {p['shaft_speed']:.0f} rpm.",
