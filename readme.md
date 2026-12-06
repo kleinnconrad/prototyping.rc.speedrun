@@ -58,7 +58,7 @@ The speedrun chassis is designed in this project for speeds over 130 km/h. It co
 | Mounting plate of the speedrun front splitter | 1 | $\color{green}\checkmark$ Verified; ordered, not tested yet | Carbon plate (2D milling) | 10 g (carbon) |
 | Speedrun battery tray (LiPo Absima GreenHorn 3S 5000 hardcase) | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | 24 g (PA12) |
 | Centre shaft support (ball bearing 6700ZZ at mid-span of the centre driveshaft) | 1 | $\color{gold}\blacktriangle$ New design (2026-12-06); hole positions and shaft axis from verified parts; no test print, not tested in the car. Not ordered | MJF 3D print (nylon PA12) | 7.8 g (PA12) |
-| **Total** | | | | **387 g** |
+| **Total** | | | | **390 g** |
 
 **Generic parts** (own design, partly based on the T410R; manufactured or potentially manufactured; not in the mass total):
 

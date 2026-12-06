@@ -25,7 +25,7 @@ Parts designed for the speedrun chassis.
 | [Mounting plate of the speedrun front splitter](front_splitter.md) | 1 | `/speedrun_parts/front_splitter` | $\color{green}\checkmark$ Verified (owner, 2026-12-04: the hole positions are taken from the verified former design); ordered as carbon plate 2.0 mm (owner, 2026-12-04), not tested yet | Carbon plate (2D milling) | Carbon | 10 g |
 | [Speedrun battery tray (LiPo Absima GreenHorn 3S 5000 hardcase)](battery_tray.md) | 1 | `/speedrun_parts/battery_tray` | $\color{green}\checkmark$ Verified (owner); manufactured, works well in the car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | Nylon PA12 (MJF 3D print) | 24 g |
 | [Centre shaft support](shaft_support.md) (2 countersunk screws M3x12 on H16 and H20; ball bearing 6700ZZ 10 x 15 x 4 in an O-ring 15 x 1 at mid-span of the centre driveshaft) | 1 | `/speedrun_parts/shaft_support` | $\color{gold}\blacktriangle$ New design (2026-12-06); hole positions and shaft axis from verified parts; no test print, not tested in the car. Not ordered | MJF 3D print (nylon PA12) | Nylon PA12 (MJF 3D print) | 7.8 g (7.77 cm³) |
-| **Total** | | | | | Chassis plate 6082, bulkheads, battery tray and centre shaft support PA12, top brace, shock towers and front splitter carbon | **387 g** |
+| **Total** | | | | | Chassis plate 6082, bulkheads, battery tray and centre shaft support PA12, top brace, shock towers and front splitter carbon | **390 g** |
 
 ## Generic parts
 Own design of the owner, partly based on the T410R; parts that are manufactured or may be manufactured (3D print, CNC). Not in the mass total.
