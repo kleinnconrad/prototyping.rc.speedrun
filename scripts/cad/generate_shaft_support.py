@@ -145,7 +145,7 @@ def car_parts_in_plate(p=None):
     """Support, bearing and sleeve in chassis plate coordinates: list of (name, kind, solid)."""
     p = p or load_params(PARAMS)
     return [("centre shaft support", "shaft_support", support_solid(p)),
-            ("bearing 8x12x3.5 of the centre shaft support", "bearing", bearing_solid(p)),
+            ("bearing 8x12x3.5 of the centre shaft support", "drive", bearing_solid(p)),
             ("split sleeve 8x6 of the centre shaft support", "cup", sleeve_solid(p))]
 
 
@@ -284,7 +284,7 @@ def drawing(p, own, path=DRAWING):
             "rear_pinion_shaft", "running_gear_servo", "speedrun_battery_tray", "battery_Absima", "velcro_straps")
     srgb = lambda c: tuple(float(v) ** (1 / 2.2) for v in c[:3]) if c is not None else (0.6, 0.6, 0.62)  # noqa: E731
     asm = [(nm, s, srgb(c)) for nm, s, c in read_assembly(ASSEMBLY) if nm.startswith(keep)]
-    col = {k: P.rgb(k) for k in ("shaft_support", "bearing", "cup")}
+    col = {"shaft_support": P.rgb("shaft_support"), "drive": P.rgb("bearing"), "cup": P.rgb("cup")}
 
     def tess(s, me=1.5):
         v, idx = s.tessellate(0.02, 0.15)

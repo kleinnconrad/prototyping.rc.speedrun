@@ -49,7 +49,7 @@ Part of the [CAD documentation](../readme.md).
 * **Bearing in an O-ring:** the O-ring centres the bearing, damps and compensates the tolerance of the print. The bore limits the radial movement of the bearing to 0.1 mm. The bearing can slide along the shaft axis in the O-ring, so the axial play of the shaft (1.78 mm in the model) is kept.
 * **Height error:** the ball ends of the shaft have a radial clearance in the cup joints (0.665 mm in the model). A height error of the support of a few tenths of a millimetre does not bend the shaft.
 * **Material:** nylon PA12 (MJF) is sufficient for the load. The forces at the bearing are small (order of magnitude: the shaft stiffness of 44 N/mm times the deflection). The limit is the stiffness, not the strength; the bar, the fins and the foot of the upright are designed for it. Temperature: the heat deflection temperature of HP PA12 is approx. 95 °C at 1.82 MPa and approx. 175 °C at 0.45 MPa (data sheet of the manufacturer). Heat sources near the support: the friction of the bearing and the motor. The motor is not modelled; its distance to the support (approx. 10 mm to the bar) is not checked.
-* **Manufacturing:** MJF 3D print, bottom face down. No technical drawing yet.
+* **Manufacturing:** MJF 3D print, bottom face down. [Technical drawing](../speedrun_parts/shaft_support/readme.md).
 
 ## Purchased parts and assembly
 | Part | Quantity | Note |
@@ -60,6 +60,8 @@ Part of the [CAD documentation](../readme.md).
 | Heat-shrink tube for a diameter of 8 mm, pieces of approx. 8 mm | 2 | Over the ends of the sleeve and the shaft |
 | Countersunk screw M3x10 | 2 | From below through H16 and H20 |
 
+* Alternative to the split sleeve: heat-shrink tubing without adhesive lining, shrunk onto the shaft at mid-span in layers until the outer diameter is 8.0 to 8.1 mm (caliper); the bearing is then pressed onto it. The tubing must pass over the pin before shrinking (supplied inner diameter of 8 mm or more). One layer adds approx. 0.4 to 0.7 mm per side, depending on the product.
+* Not suitable as a filler between the shaft and the bearing: O-rings (no squeeze with a cross-section of 1.0 mm in the gap of 1.0 mm, a second elastic layer in series with the O-ring of the upright, no axial hold in the bore of 3.5 mm) and adhesive tapes (wound tape has a step at its start and its end and is therefore eccentric; foam and fabric tapes are soft and their adhesive creeps when warm).
 * The pins of the shaft are fixed (owner). The bearing therefore has a bore of 8.0 mm and is pushed over a pin (2.0 x 7.6 mm: 7.86 mm over the corners). The gap to the shaft (6.0 mm) is filled by the split sleeve.
 * Order of the assembly:
   1. Tap the 2 blind holes M3. Put the O-ring into the groove of the upright.
@@ -78,7 +80,7 @@ Results of `generate_shaft_support.py`:
 | Blind holes | At H16 and H20 of the chassis plate, 2.0 mm of material above them |
 | Bearing axis to the axis of the centre driveshaft (assembly) | 0.00 mm across and in height |
 | Bearing over the fixed pin | 7.86 mm over the corners in the bore of 8.0 mm; the longest centred pin that passes straight is 7.75 mm |
-| Overlap of the support, the bearing and the sleeve with the 196 parts of the assembly | None |
+| Overlap of the support, the bearing and the sleeve with the other 196 parts of the assembly | None |
 | Distance to the centre driveshaft | 3.10 mm |
 | Distance to the battery tray | 0.30 mm (ear at H20; limit of the check: 0.25 mm) |
 | Thinnest wall beside the tap drill hole at the relief | 0.45 mm (limit of the check: 0.4 mm) |
@@ -96,11 +98,12 @@ All files are stored in the directory `/speedrun_parts/shaft_support` and are ge
 | `shaft_support_speedrun.step`, `.stl` | Support in the coordinates of the chassis plate (position in the car) |
 | `shaft_support_sleeve_half.step`, `.stl` | One half of the split sleeve 8 x 6 x 12 mm (axis along y through the origin) |
 | `shaft_support_parameters.json` | All dimensions, each with its source and a note |
+| `shaft_support_speedrun_technical_drawing.pdf` and the PNG files | Technical drawing (A3, 3 sheets) |
 
 Open points:
 * Length of the fixed pins: the model uses 7.6 mm (size of the retaining pin of the cup joints); it is not measured on the shaft. A pin of more than 7.75 mm does not pass the bearing straight; the bearing is then tilted over one pin end after the other.
 * Shaft: the specification names a solid or a hollow rod, depending on the batch. The critical speeds are calculated for a solid rod. A hollow rod has a higher critical speed without support. The mass shows it: a solid aluminium rod of this size has approx. 13 g.
 * Diameter of the shaft: 6.0 mm (owner). The fit of the sleeve between the shaft and the bearing depends on the tolerances of the tube or of the print.
 * Stiffness of the support with the O-ring seat: not calculated, not measured.
-* The support is not part of the assembly (`speedrun_chassis_T410R.step`), of the mass total and of the technical drawings.
+* The assembly (`speedrun_chassis_T410R.step`) contains the support, the bearing and the sleeve. The O-ring, the heat-shrink tube and the 2 screws are not modelled.
 * No test print, not tested in the car.
