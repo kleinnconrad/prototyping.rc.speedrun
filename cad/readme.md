@@ -73,6 +73,7 @@ All files are stored in the directory `/3d_print_fdm`.
 | File | Part | Author | Status |
 |:---|:---|:---|:---|
 | `fan_mount.stl` | Mount for the 40 mm motor fan from Hobbywing (60 x 50 x 18 mm, 40 mm air opening) | [@kleinnconrad](https://github.com/kleinnconrad) (own design) | Not in use: the motor cooling was removed, since the motor does not heat up significantly during speedruns (ADR-007) |
+| `fan_mount_30mm.stl` | Mount for a 30 mm motor fan (15 x 30 x 13.6 mm, approx. 2.3 g in PETG). The base is taped to the middle bar of the speedrun top brace, with the front flush with the edge of the bar on the motor side. A side face of the fan is taped to the front at 90 degrees, top faces flush, so the fan lies flat over the motor (3 mm gap) and blows down onto it. Print with the front on the bed, no supports | [@kleinnconrad](https://github.com/kleinnconrad) (own design) | New, not printed yet |
 | `lipo_mock.stl` | Placeholder in the size of a 3S hardcase LiPo battery, for planning installations, electronics and cable management | [@kleinnconrad](https://github.com/kleinnconrad) (own design) | Planning aid |
 | `stojan_3dprint_25.stl` | Maintenance stand for RC cars (scale 1:10) for repairs and setup work | [@Upgrade25](https://www.printables.com/@Upgrade25) | In use |
 | `T410R_DIFFUSOR_V2_2.stl` | Rear diffuser for the Carten T410R (120 x 70 x 18 mm) | [3DMaxi](https://cults3d.com/en/users/3DMaxi/3d-models) | Printed and mounted on the car; private use only (see [sources](#sources)) |
