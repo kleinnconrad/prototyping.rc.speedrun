@@ -57,8 +57,8 @@ The speedrun chassis is designed in this project for speeds over 130 km/h. It co
 | Speedrun top brace | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | Carbon plate (2D milling) | 14 g (carbon) |
 | Speedrun front shock tower | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | Carbon plate (2D milling) | 4.4 g (carbon) |
 | Speedrun rear shock tower | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | Carbon plate (2D milling) | 7.6 g (carbon) |
-| Speedrun front splitter plate (closed plate under the front of the body) | 1 | $\color{green}\checkmark$ Verified; ordered, not tested yet | Carbon plate (2D milling) | 43 g (carbon) |
-| Mounting plate of the speedrun front splitter | 1 | $\color{green}\checkmark$ Verified; ordered, not tested yet | Carbon plate (2D milling) | 10 g (carbon) |
+| Speedrun front splitter plate (closed plate under the front of the body) | 1 | $\color{green}\checkmark$ Verified; manufactured; works well in the car | Carbon plate (2D milling) | 43 g (carbon) |
+| Mounting plate of the speedrun front splitter | 1 | $\color{green}\checkmark$ Verified; manufactured; works well in the car | Carbon plate (2D milling) | 10 g (carbon) |
 | Speedrun battery tray (LiPo Absima GreenHorn 3S 5000 hardcase) | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | 24 g (PA12) |
 | Centre shaft support with its split sleeve (ball bearing 6700ZZ at mid-span of the centre driveshaft) | 1 | $\color{gold}\blacktriangle$ New design (2026-12-06); hole positions and shaft axis from verified parts; ordered as MJF 3D print in nylon PA12 (owner, 2026-12-06), not tested yet | MJF 3D print (nylon PA12) | 7.8 g (PA12) |
 | **Total** | | | | **390 g** |
