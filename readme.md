@@ -1,8 +1,8 @@
 # 1:10 onroad RC car for speeds over 130 km/h (with potential for 200 km/h on 4S setup)
 
-This hobby project covers the system architecture and configuration of a 1:10 scale on-road touring car with the goal of a consistently repeatable top speed of over 130 km/h (for the beginning on 3S) without risking the car to be damaged or destroyed due to bad engineering. The technical challenge primarily results from the chosen small scale of the car. While vehicles from 1:8+ scale have strong physical advantages for speedrunning the 1:10 scale requires much higher effort to achieve high speeds.
+The speedrun chassis is designed in this project for speeds over at least 130 km/h for the beginning on 3S with the gear reatio mentioned in the repo. As soon as the central drive shaft support is installed and working the car should be ready. My assumption is that the car should be able to hit 200 km/h (with a 4S setup - which needs to be proven ofc). The remaining obstacles are the central driveshaft support (with the stock center drive shaft setup reliable speedrunning is not possible) and a suitable track. The central drive shaft support is already designed (see /cad) and the part is ordered but the suitable track is an issue when living in a crowded area.
 
-The repository contains a CAD model of the complete 1:10 on-road car: speedrun-specific parts (chassis plate, bulkheads, top brace, shock towers, front splitter) and further parts like drive line, wishbones, running gear etc. Some parts are based on the Carten T410R, others are quite generic. The status of each CAD component (verified, measures qualified or completely unqualified; purchased parts without status) is listed in the tables in the section [speedrun chassis design](#speedrun-chassis-design) and in the [CAD readme](cad/docs/parts.md).
+If you want to upgrade to 4S you should purchase a 36mm 4S motor and enlarge the motor cut out in the chassis plate accordingly. Also bores for mounting two battery trays on the outer ends of the chassis plate should be added to the design. If you really want to go mad there is a dual motor mount design in /studies (fully untested and unpredictable outcome).
 
 **Warning:** Always make a test print yourself and check it on your car (fit, tolerances, clearance to the wheels and rims) before you order an expensive manufacturing. The repo owner cannot be blamed if a part does not fit as expected. Details: [test car and manufacturing](cad/docs/manufacturing.md).
 
@@ -31,11 +31,6 @@ The car on the pictures has the custom chassis plate, the custom top brace, the 
 * [Copyright](#copyright)
 
 ## Speedrun chassis design
-The speedrun chassis is designed in this project for speeds over at least 130 km/h for the beginning on 3S with the gear reatio mentioned in the repo. As soon as the central drive shaft support is installed and working the car should be ready. My assumption is that the car should be able to hit 200 km/h (with a 4S setup - which needs to be proven ofc). The remaining obstacles are the central driveshaft support (with the stock center drive shaft setup reliable speedrunning is not possible) and a suitable track. The central drive shaft support is already designed (see /cad) and the part is ordered but the suitable track is an issue when living in a crowded area.
-
-If you want to upgrade to 4S you should purchase a 36mm 4S motor and enlarge the motor cut out in the chassis plate accordingly. Also bores for mounting two battery trays on the outer ends of the chassis plate should be added to the design. If you really want to go mad there is a dual motor mount design in /studies (fully untested and unpredictable outcome).
-
-Check out the parts overviews below.
 
 ![Speedrun chassis: complete build with the drive line, the wishbones and the running gear](photos/cad_speedrun_chassis_assembly.png)
 
