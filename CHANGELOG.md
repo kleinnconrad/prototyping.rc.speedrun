@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.3.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.2.1...v2.3.0) (2026-12-08)
+
+
+### Features
+
+* add the centre shaft support (bridge with a ball bearing at mid-span) ([e7bb5b1](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/e7bb5b1850ba3ecbc4b763d13166483c8fa589fc))
+* add the centre shaft support to the assembly, technical drawing ([65003ca](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/65003ca32139a5b04042514ed80a808e0dd4474d))
+* **cad:** add rendered picture of the speedrun chassis assembly ([3ebd876](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/3ebd876876f6ae69c8f6783e66415e829017c709))
+* **cad:** add rendered side view, top view and close-ups of the assembly ([a0f3318](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/a0f331829d86de28b80c0c6768a87464a295dd8e))
+* **cad:** replace the assembly picture with the rendered picture ([0b348eb](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/0b348eb818f14f6f6b496f309c98a87ec350472c))
+* mount of the 30 mm motor fan on the top brace (FDM print) ([3bce3e8](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/3bce3e8242838ce1e808a712c9544fa26d8f2a04))
+* mount of the 30 mm motor fan on the top brace (FDM print) ([1549b27](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/1549b279f945938b5871c176b3641b9a66ecb953))
+* setup drawing shows the speedrun chassis, links to the part folders ([babad46](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/babad469e1ef250b7b6f44c870337665fc654779))
+
+
+### Bug Fixes
+
+* **ci:** deploy the dashboard in a separate job after the upload ([51cf4c3](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/51cf4c3b3468c938e0b15682711f63075a467d12))
+* **ci:** deploy the dashboard in a separate job after the upload ([b685e70](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/b685e7006429652e7a35f0f771cad7db11118efe))
+* fan mount 30 mm with the front 5 mm higher (18.6 mm) ([75934f4](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/75934f426b406f1ad6402310b00845adf9544223))
+* fan mount 30 mm with the front 5 mm higher (18.6 mm) ([4e25ea8](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/4e25ea86353d357d1f99c9dbf6c7a4e2c773c3a2))
+
 ## [2.2.1](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.2.0...v2.2.1) (2026-12-04)
 
 
