@@ -9,12 +9,12 @@
 * [Sources](#sources)
 
 ## Overview
-This directory contains the CAD model of the 1:10 RC car Carten T410R with the speedrun chassis of this project.
+This directory contains the CAD model of the 1:10 onroad speedrun car (based on the Carten T410R).
 
 ![Speedrun chassis: complete build with the drive line, the wishbones and the running gear](../photos/cad_speedrun_chassis_assembly_no_tyres.png)
 
-* **Speedrun parts:** chassis plate, top brace, bulkheads, shock towers, front splitter, battery tray and centre shaft support, designed in this project for speeds over 130 km/h.
-* **Further own parts:** drive line, pivot blocks, wishbones and running gear, the owner's own design, partly based on the T410R.
+* **Speedrun parts:** chassis plate, top brace, bulkheads, shock towers, front splitter, battery tray and centre shaft support.
+* **Further own parts:** drive line, pivot blocks, wishbones and running gear.
 * **Purchased parts:** contained in the assembly as simplified models only, without part files.
 * **CAD tool:** [CadQuery](https://github.com/CadQuery/cadquery). The scripts in `scripts/cad` generate all own parts from parameter files and geometry data.
 * **Ends of the car:** End A is the front (steering, front splitter), End B the rear (motor mount, spur gear).
