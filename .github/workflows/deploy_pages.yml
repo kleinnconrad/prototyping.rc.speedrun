@@ -12,6 +12,7 @@ on:
       - 'scripts/generate_setup_drawing.py'
       - 'cad/assembly/speedrun_chassis_T410R_setup_views.json'
       - 'specs/mechanics/wheels/spec_tires.yaml'
+      - '.github/workflows/deploy_pages.yml'
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
@@ -28,11 +29,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Upload and deployment run in separate jobs. With upload-pages-artifact@v5 and deploy-pages@v5
+  # in one job, deploy-pages can look up the artifact before it is listed for the run and stops
+  # with "No artifacts named github-pages were found". A re-run of the failed deploy job then
+  # deploys the artifact of the build job and does not upload a second one.
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -56,6 +57,14 @@ jobs:
         with:
           # Upload only the docs folder
           path: './docs'
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
