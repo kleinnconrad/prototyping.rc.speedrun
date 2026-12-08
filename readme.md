@@ -49,7 +49,7 @@ The car on the pictures has the custom chassis plate, the custom top brace, the 
 | [Speedrun front splitter plate (closed plate under the front of the body)](cad/speedrun_parts/front_splitter) | 1 | $\color{green}\checkmark$ Verified; manufactured; works well in the car | Carbon plate (2D milling) | 43 g (carbon) |
 | [Mounting plate of the speedrun front splitter](cad/speedrun_parts/front_splitter) | 1 | $\color{green}\checkmark$ Verified; manufactured; works well in the car | Carbon plate (2D milling) | 10 g (carbon) |
 | [Speedrun battery tray (LiPo Absima GreenHorn 3S 5000 hardcase)](cad/speedrun_parts/battery_tray) | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | 24 g (PA12) |
-| Centre shaft support with its split sleeve (ball bearing 6700ZZ at mid-span of the centre driveshaft) | 1 | $\color{gold}\blacktriangle$ New design (2026-12-06); hole positions and shaft axis from verified parts; ordered as MJF 3D print in nylon PA12 (owner, 2026-12-06), not tested yet | MJF 3D print (nylon PA12) | 7.8 g (PA12) |
+| [Centre shaft support with its split sleeve (ball bearing 6700ZZ at mid-span of the centre driveshaft)](cad/speedrun_parts/shaft_support) | 1 | $\color{gold}\blacktriangle$ New design (2026-12-06); hole positions and shaft axis from verified parts; ordered as MJF 3D print in nylon PA12 (owner, 2026-12-06), not tested yet | MJF 3D print (nylon PA12) | 7.8 g (PA12) |
 | **Total** | | | | **390 g** |
 
 **Generic parts** (own design, partly based on the T410R; manufactured or potentially manufactured; not in the mass total):
