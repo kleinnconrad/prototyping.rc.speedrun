@@ -14,9 +14,12 @@ The artefacts of this repository are:
 * Architecture decision records (ADRs) in the `/architecture` directory
 * System specification in the `specs/full_spec.yaml` file
 
-<img src="photos/rc_car_speedrun_parts_oblique_view.jpg" alt="Car without the body, seen obliquely from the front, with the custom chassis plate, the custom top brace, the custom front splitter and the custom battery tray" width="640">
+<p>
+<img src="photos/rc_car_speedrun_with_body_oblique_view.jpg" alt="Car with the body, seen obliquely from the front" width="49%">
+<img src="photos/rc_car_speedrun_without_body_oblique_view.jpg" alt="Car without the body, seen obliquely from the front, with the custom chassis plate, the custom top brace, the custom front splitter and the custom battery tray" width="49%">
+</p>
 
-The photo shows the car without the body in the version with the custom chassis plate, the custom top brace, the custom front splitter and the custom battery tray (speedrun chassis plate, speedrun top brace, speedrun front splitter and speedrun battery tray, see [speedrun chassis design](#speedrun-chassis-design)). The front splitter in the photo is the old design (one 3D printed part); the current design consists of 2 flat carbon plates and is wider (see [speedrun chassis design](#speedrun-chassis-design)). Apart from these four parts, the car has the parts of the manufacturers (Carten T410R kit and purchased components).
+The photos show the car seen obliquely from the front, left with the body and right without the body. The car has the custom chassis plate, the custom top brace, the custom front splitter (2 flat carbon plates) and the custom battery tray (speedrun chassis plate, speedrun top brace, speedrun front splitter and speedrun battery tray, see [speedrun chassis design](#speedrun-chassis-design)). Apart from these four parts, the car has the parts of the manufacturers (Carten T410R kit, body and purchased components).
 
 ## Table of contents
 * [Speedrun chassis design](#speedrun-chassis-design)
