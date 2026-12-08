@@ -10,7 +10,7 @@ on:
       - 'setup_sheets/*_setup_sheet.yml'
       - 'scripts/update_latest_setup.py'
       - 'scripts/generate_setup_drawing.py'
-      - 'specs/mechanics/carten_t410r/spec_cartent410r.yaml'
+      - 'cad/assembly/speedrun_chassis_T410R_setup_views.json'
       - 'specs/mechanics/wheels/spec_tires.yaml'
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:

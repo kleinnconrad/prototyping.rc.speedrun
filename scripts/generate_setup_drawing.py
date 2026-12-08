@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Generate a technical drawing of the latest setup sheet as an SVG file.
 
-The drawing combines the fixed geometry of the Carten T410R (wheelbase, width
-and tire diameter from the specs in `specs/`) with the values of the latest
-setup sheet in `setup_sheets/`. It contains a side view, a plan view, a front
-and a rear view, the parameter list, a revision table and a title block.
+The drawing shows the speedrun chassis of this project with the values of the
+latest setup sheet in `setup_sheets/`. It contains a side view, a plan view, a
+front and a rear view, the parameter list, a revision table and a title block.
+
+The views of the chassis are projected from the CAD model of the speedrun
+chassis (hidden line removal) by `scripts/cad/generate_setup_views.py` and read
+from `cad/assembly/speedrun_chassis_T410R_setup_views.json`, so this script
+needs only PyYAML. The chassis is placed at the ride heights of the setup sheet.
+The wheels (toe, camber, tire widths), the caster axis, the spur gear and the
+pinion are drawn from the setup sheet, the tire diameter from the tire spec.
 
 The GitHub workflow `build_setup_drawing.yml` runs this script whenever a setup
 sheet changes and commits the result to `photos/latest_setup_drawing.svg` (light
@@ -15,6 +21,7 @@ Usage:
 """
 
 import argparse
+import json
 import math
 import re
 from pathlib import Path
@@ -24,7 +31,7 @@ import yaml
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SETUP_DIR = ROOT_DIR / "setup_sheets"
-CHASSIS_SPEC = ROOT_DIR / "specs" / "mechanics" / "carten_t410r" / "spec_cartent410r.yaml"
+VIEWS_FILE = ROOT_DIR / "cad" / "assembly" / "speedrun_chassis_T410R_setup_views.json"
 TIRE_SPEC = ROOT_DIR / "specs" / "mechanics" / "wheels" / "spec_tires.yaml"
 DEFAULT_OUTPUT = ROOT_DIR / "photos" / "latest_setup_drawing.svg"
 SHEET_PATTERN = re.compile(r"^(\d+)_setup_sheet\.ya?ml$")
@@ -42,7 +49,6 @@ INK_FAINT = "#9aa5b1"
 ACCENT = "#c2410c"
 PART = "#eef1f4"
 TIRE = "#cfd5dc"
-CARBON = "#c3cad2"
 FONT = "Arial, Helvetica, 'Liberation Sans', sans-serif"
 
 # The dark theme matches the setup dashboard. It replaces each color of the
@@ -55,26 +61,13 @@ DARK_THEME = {
     ACCENT: "#ff8c42",
     PART: "#161616",
     TIRE: "#2e2e2e",
-    CARBON: "#2b2b2b",
 }
 
-# Schematic component layout in millimeters, estimated from photos of the car.
-# x: distance behind the front axle, y: lateral offset (positive = right side
-# of the car), z: height above ground.
-PLATE_X = (-48.0, 302.0)
-PLATE_HALF_WIDTH = 52.0
-PLATE_THICKNESS = 2.03  # bottom plate, measured, see spec_cartent410r.yaml
-BATTERY = {"x": (70.0, 208.0), "y": (-54.0, -8.0), "height": 35.0}  # 138 x 46 x 35 mm
-ESC = {"x": (100.0, 147.0), "y": (10.0, 46.0)}
-SERVO = {"x": (34.0, 54.2), "y": (6.0, 46.8)}  # low profile servo 40.8 x 20.2 mm
-GYRO = {"x": (36.0, 57.0), "y": (-40.0, -19.0)}  # 21 x 21 mm
-MOTOR_REAR_X = 225.0
-GEAR_PLANE_X = (230.0, 235.0)
-CENTER_SHAFT_Y = -2.0
-CENTER_SHAFT_Z = 35.0
+# Gears of the setup sheet: 48 dp, the motor axis lies at the center distance
+# of the spur gear and the pinion beside the axis of the spur gear.
 GEAR_PITCH_DP = 48
-TOWER_TOP = 70.0
-SHOCK_TOP = 65.5
+# Ground beside the wheels in the front and rear view, mm
+GROUND_MARGIN = 8.0
 
 # Keys whose value null means that the part is not installed.
 COMPONENT_KEYS = {"droop_screws", "sway_bars", "servo_saver"}
@@ -200,12 +193,12 @@ def load_setup_sheets():
 
 
 def load_vehicle():
-    chassis = read_yaml(CHASSIS_SPEC)
+    """Views and reference values of the CAD model, tire diameter from the tire spec."""
     tires = read_yaml(TIRE_SPEC)
-    dimensions = nested(chassis, "spec", "properties", "carten_t410r", "dimensions", default={})
+    data = json.loads(VIEWS_FILE.read_text(encoding="utf-8"))
     return {
-        "wheelbase": as_number(dimensions.get("wheelbase_mm"), 258.0),
-        "width": as_number(dimensions.get("track_width_mm"), 190.0),
+        "views": data["views"],
+        "model": data["model"],
         "tire_diameter": as_number(nested(tires, "spec", "properties", "dimensions", "diameter_mm"), 64.0),
     }
 
@@ -525,14 +518,12 @@ class Sheet:
     .outline {{ fill: none; stroke: {INK}; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }}
     .part {{ fill: {PART}; stroke: {INK}; stroke-width: 1.4; stroke-linejoin: round; }}
     .part-light {{ fill: {PAPER}; stroke: {INK}; stroke-width: 1.2; stroke-linejoin: round; }}
-    .plate {{ fill: url(#carbon); stroke: {INK}; stroke-width: 1.5; stroke-linejoin: round; }}
     .tire {{ fill: {TIRE}; stroke: {INK}; stroke-width: 1.7; stroke-linejoin: round; }}
     .thin {{ fill: none; stroke: {INK}; stroke-width: 0.9; stroke-linecap: round; }}
+    .cad {{ fill: none; stroke: {INK}; stroke-width: 0.85; stroke-linejoin: round; stroke-linecap: round; }}
     .rod {{ fill: none; stroke: {INK}; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }}
-    .hidden {{ fill: none; stroke: {INK_SOFT}; stroke-width: 1.1; stroke-dasharray: 6 3.5; }}
     .center {{ fill: none; stroke: {INK_SOFT}; stroke-width: 0.8; stroke-dasharray: 18 3 3 3; }}
     .center-accent {{ fill: none; stroke: {ACCENT}; stroke-width: 1.2; stroke-dasharray: 18 3 3 3; }}
-    .phantom {{ fill: none; stroke: {INK_FAINT}; stroke-width: 1.2; stroke-dasharray: 20 3 3 3 3 3; }}
     .hatch {{ fill: none; stroke: {INK_SOFT}; stroke-width: 0.8; }}
     .dim {{ fill: none; stroke: {INK}; stroke-width: 0.8; }}
     .dim-accent {{ fill: none; stroke: {ACCENT}; stroke-width: 0.9; }}
@@ -543,18 +534,12 @@ class Sheet:
     .grid-faint {{ fill: none; stroke: {INK_FAINT}; stroke-width: 0.6; }}
     .revision {{ fill: {PAPER}; stroke: {ACCENT}; stroke-width: 1.2; stroke-linejoin: round; }}
 """
-        defs = (
-            '<pattern id="carbon" width="7" height="7" patternUnits="userSpaceOnUse" '
-            'patternTransform="rotate(45)">'
-            f'<rect width="7" height="7" fill="{PART}"/>'
-            f'<line x1="0" y1="0" x2="0" y2="7" stroke="{CARBON}" stroke-width="1"/></pattern>'
-        )
         header = (
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{SHEET_WIDTH}" height="{num(height)}" '
             f'viewBox="0 0 {SHEET_WIDTH} {num(height)}" role="img" '
-            'aria-label="Technical drawing of the latest Carten T410R speedrun setup">'
+            'aria-label="Technical drawing of the latest setup of the speedrun chassis">'
         )
-        return "\n".join([header, f"<style>{style}</style>", f"<defs>{defs}</defs>", *self.items, "</svg>", ""])
+        return "\n".join([header, f"<style>{style}</style>", *self.items, "</svg>", ""])
 
 
 # ---------------------------------------------------------------------------
@@ -562,14 +547,24 @@ class Sheet:
 # ---------------------------------------------------------------------------
 
 class Car:
-    """Geometry of the car, combined from the specs and the setup sheet."""
+    """Geometry of the speedrun chassis (CAD model) combined with the setup sheet.
+
+    Coordinates of the drawing: u is the distance behind the front axle, y the
+    lateral offset (positive = right side of the car), z the height above
+    ground. The CAD model uses the frame of the chassis plate: x to the right
+    side, y toward the front (End A), z up from the bottom face of the plate.
+    """
 
     def __init__(self, vehicle, setup):
         geo, drive, elec = "suspension_and_geometry", "drivetrain", "electronics_and_control"
+        model = vehicle["model"]
         self.setup = setup
-        self.wheelbase = vehicle["wheelbase"]
-        self.width = vehicle["width"]
+        self.views = vehicle["views"]
+        self.model = model
+        self.front_y = model["wheels"]["front"]["y"]
+        self.wheelbase = round(model["wheelbase"], 1)
         self.radius = vehicle["tire_diameter"] / 2
+        self.wheel_x = {"front": model["wheels"]["front"]["x"], "rear": model["wheels"]["rear"]["x"]}
         self.tire_width_front = setup.number_value(geo, "tire_width_front_mm", 30.0)
         self.tire_width_rear = setup.number_value(geo, "tire_width_rear_mm", 30.0)
         self.toe_front = setup.number_value(geo, "front_toe_deg", 0.0)
@@ -577,27 +572,55 @@ class Car:
         self.camber_front = setup.number_value(geo, "front_camber_deg", 0.0)
         self.camber_rear = setup.number_value(geo, "rear_camber_deg", 0.0)
         self.caster = setup.number_value(geo, "front_caster_deg", 0.0)
-        self.ride_height_front = setup.number_value(geo, "ride_height_front_mm", 10.0)
+        self.ride_height_front = setup.number_value(geo, "ride_height_front_mm", model["ride_height"]["front"])
         self.ride_height_rear = setup.number_value(geo, "ride_height_rear_mm", self.ride_height_front)
         self.sway_bars = setup.value(geo, "sway_bars")
         self.pinion = setup.number_value(drive, "pinion_gear_t", 43.0)
         self.spur = setup.number_value(drive, "spur_gear_t", 68.0)
-        motor = str(setup.value(elec, "motor_type") or "3660")
-        match = re.fullmatch(r"(\d{2})(\d{2})", motor.strip())
-        self.motor_diameter = float(match.group(1)) if match else 36.0
-        self.motor_length = float(match.group(2)) if match else 60.0
+        self.motor_type = str(setup.value(elec, "motor_type") or "").strip()
         # Pitch diameters of the 48 dp gears; the motor axis sits at their center distance
         self.pinion_diameter = self.pinion / GEAR_PITCH_DP * 25.4
         self.spur_diameter = self.spur / GEAR_PITCH_DP * 25.4
-        self.motor_axis_y = CENTER_SHAFT_Y + (self.spur_diameter + self.pinion_diameter) / 2
+        self.motor_axis_y = (self.spur_diameter + self.pinion_diameter) / 2
+        self.gear_axis_z = model["gear"]["axis_z"]
+        self.gear_u = sorted(self.u(y) for y in model["gear"]["y"])
+        self.rake = math.atan2(self.ride_height_rear - self.ride_height_front, self.wheelbase)
+        if model["motor"]["type"] != self.motor_type:
+            print(f"Warning: the views show the motor {model['motor']['type']}, the setup sheet has "
+                  f"{self.motor_type or 'none'}: run scripts/cad/generate_setup_views.py")
+        side = [p for line in self.views["side"] for p in line]
+        self.u_min = min(self.u(y) for y, _ in side)
+        self.u_max = max(self.u(y) for y, _ in side)
+        plan = [p for line in self.views["plan"] for p in line]
+        self.y_max = max(abs(x) for _, x in plan)
+
+    def u(self, y):
+        """Distance behind the front axle of a point of the CAD model."""
+        return self.front_y - y
+
+    def box(self, name):
+        """Bounding box of a component of the CAD model: (u0, u1), (y0, y1), (z0, z1) in the model."""
+        b = self.model["boxes"][name] if name in self.model["boxes"] else self.model[name]
+        return tuple(sorted((self.u(b[1]), self.u(b[4])))), (b[0], b[3]), (b[2], b[5])
+
+    def side_point(self, y, z):
+        """Point (y, z) of the CAD model in the side view: chassis at the ride heights of the setup sheet."""
+        u = self.u(y)
+        c, s = math.cos(self.rake), math.sin(self.rake)
+        return u * c - z * s, self.ride_height_front + u * s + z * c
+
+    def ride_height(self, axle):
+        return self.ride_height_front if axle == "front" else self.ride_height_rear
+
+    def tire_width(self, axle):
+        return self.tire_width_front if axle == "front" else self.tire_width_rear
 
     def wheel_y(self, axle):
-        tire = self.tire_width_front if axle == "front" else self.tire_width_rear
-        return self.width / 2 - tire / 2
+        return self.wheel_x[axle]
 
-    def plate_bottom(self, x):
-        slope = (self.ride_height_rear - self.ride_height_front) / self.wheelbase
-        return self.ride_height_front + slope * x
+    def width(self, axle):
+        """Overall width over the tires of an axle."""
+        return 2 * self.wheel_x[axle] + self.tire_width(axle)
 
     def value(self, section, key):
         return format_value(key, self.setup.value(section, key))
@@ -606,6 +629,15 @@ class Car:
 # ---------------------------------------------------------------------------
 # Views
 # ---------------------------------------------------------------------------
+
+def draw_cad(sheet, lines, to_sheet):
+    """Visible lines of a view of the CAD model as one path. to_sheet maps a stored point to pixels."""
+    commands = []
+    for line in lines:
+        pts = [to_sheet(a, b) for a, b in line]
+        commands.append("M" + " ".join(f"{x:.1f},{y:.1f}" for x, y in pts))
+    sheet.path(" ".join(commands), "cad")
+
 
 def draw_ground(sheet, proj, u0, u1):
     left, right = proj(u0, 0), proj(u1, 0)
@@ -618,77 +650,27 @@ def draw_ground(sheet, proj, u0, u1):
         x += 9
 
 
-def draw_shock(sheet, top, bottom):
-    """Coilover shock between two eye centers (pixels)."""
-    ux, uy = unit_vector(top, bottom)
-    normal = (-uy, ux)
-    length = math.hypot(bottom[0] - top[0], bottom[1] - top[1])
-    body_end = add(top, (ux, uy), length * 0.58)
-    half = 5.5 * S
-    body = [add(add(top, (ux, uy), 3.5 * S), normal, half), add(body_end, normal, half),
-            add(body_end, normal, -half), add(add(top, (ux, uy), 3.5 * S), normal, -half)]
-    sheet.line(body_end, add(bottom, (ux, uy), -2.5 * S), "rod")
-    sheet.polygon(body, "part")
-    coils = 9
-    start = add(top, (ux, uy), length * 0.22)
-    spring = [start]
-    for index in range(1, coils * 2):
-        t = length * (0.22 + 0.66 * index / (coils * 2))
-        spring.append(add(add(top, (ux, uy), t), normal, (1 if index % 2 else -1) * 7.5 * S))
-    spring.append(add(top, (ux, uy), length * 0.88))
-    sheet.polyline(spring, "thin")
-    sheet.circle(top, 2.6 * S, "part-light")
-    sheet.circle(bottom, 2.6 * S, "part-light")
-
-
 def draw_side_view(sheet, car, origin_x, ground_y):
     proj = Projection(origin_x, ground_y)
     wb, r = car.wheelbase, car.radius
     sheet.text(MARGIN + 28, 64, "Side view (left side)", 16, weight=700)
 
-    draw_ground(sheet, proj, -95, wb + 105)
+    draw_ground(sheet, proj, car.u_min - 12, car.u_max + 12)
 
-    # Shock towers and shocks, mostly hidden behind the wheels
-    for axle_x, tower_x in ((0.0, 12.0), (wb, wb - 15.5)):
-        tower_base = car.plate_bottom(tower_x) + PLATE_THICKNESS
-        sheet.polygon(proj.poly([(tower_x, tower_base + 28), (tower_x + 3.5, tower_base + 28),
-                                 (tower_x + 3.5, TOWER_TOP), (tower_x, TOWER_TOP)]), "part")
-        draw_shock(sheet, proj(tower_x - 1.5, SHOCK_TOP), proj(axle_x + (6 if axle_x == 0 else -6), 21))
+    # Chassis from the CAD model, at the ride heights of the setup sheet
+    draw_cad(sheet, car.views["side"], lambda y, z: proj(*car.side_point(y, z)))
 
-    # Bottom plate with the rake defined by the ride heights, front bumper
-    x0, x1 = PLATE_X
-    sheet.polygon(proj.poly([(x0, car.plate_bottom(x0)), (x1, car.plate_bottom(x1)),
-                             (x1, car.plate_bottom(x1) + PLATE_THICKNESS),
-                             (x0, car.plate_bottom(x0) + PLATE_THICKNESS)]), "part")
-    bumper_bottom = car.plate_bottom(x0) - 1
-    corner = proj(-65, bumper_bottom + 18)
-    sheet.rect(corner[0], corner[1], 17 * S, 18 * S, "part", rx=4)
-
-    def on_plate(x, height):
-        return x, car.plate_bottom(x) + PLATE_THICKNESS + height
-
-    # Battery (left side, visible) and motor (right side, partly hidden)
-    bx0, bx1 = BATTERY["x"]
-    sheet.polygon(proj.poly([on_plate(bx0, 0), on_plate(bx1, 0), on_plate(bx1, BATTERY["height"]),
-                             on_plate(bx0, BATTERY["height"])]), "part")
-    mx1 = MOTOR_REAR_X
-    mx0 = mx1 - car.motor_length
-    d = car.motor_diameter
-    visible_from = max(mx0, bx1)
-    if visible_from > mx0:
-        sheet.polyline(proj.poly([on_plate(visible_from, d), on_plate(mx0, d), on_plate(mx0, 0),
-                                  on_plate(visible_from, 0)]), "hidden")
-    sheet.polygon(proj.poly([on_plate(visible_from, 0), on_plate(mx1, 0), on_plate(mx1, d),
-                             on_plate(visible_from, d)]), "part")
-    sheet.polygon(proj.poly([on_plate(mx1, 0), on_plate(mx1 + 4, 0), on_plate(mx1 + 4, d + 12),
-                             on_plate(mx1, d + 12)]), "part")
-    g0, g1 = GEAR_PLANE_X
+    # Spur gear of the setup sheet, seen on edge (the pinion is behind it)
+    model_y = [car.front_y - u for u in car.gear_u]
     half = car.spur_diameter / 2
-    sheet.polygon(proj.poly([(g0, CENTER_SHAFT_Z - half), (g1, CENTER_SHAFT_Z - half),
-                             (g1, CENTER_SHAFT_Z + half), (g0, CENTER_SHAFT_Z + half)]), "part")
-    sheet.line(proj(17, CENTER_SHAFT_Z), proj(wb - 17, CENTER_SHAFT_Z), "center")
+    sheet.polygon(proj.poly([car.side_point(model_y[0], car.gear_axis_z - half),
+                             car.side_point(model_y[1], car.gear_axis_z - half),
+                             car.side_point(model_y[1], car.gear_axis_z + half),
+                             car.side_point(model_y[0], car.gear_axis_z + half)]), "part")
+    sheet.line(proj(*car.side_point(car.front_y - car.gear_u[1] + 4, car.gear_axis_z)),
+               proj(*car.side_point(car.front_y - car.gear_u[0] - 4, car.gear_axis_z)), "center")
 
-    # Wheels
+    # Wheels, on the ground
     for axle_x in (0.0, wb):
         center = proj(axle_x, r)
         sheet.circle(center, r * S, "tire")
@@ -701,9 +683,6 @@ def draw_side_view(sheet, car, origin_x, ground_y):
         sheet.circle(center, r * S * 0.2, "part")
         sheet.line(add(center, (-1, 0), r * S + 9), add(center, (1, 0), r * S + 9), "center")
         sheet.line(add(center, (0, 1), r * S + 9), add(center, (0, -1), r * S + 9), "center")
-
-    # Body as phantom line, reference only
-    sheet.path(body_path(proj), "phantom")
 
     # Caster: steering axis through the front wheel center, top leaning rearward
     caster = math.radians(car.caster)
@@ -720,7 +699,9 @@ def draw_side_view(sheet, car, origin_x, ground_y):
                   [("Caster front", car.value("suspension_and_geometry", "front_caster_deg"))], side=-1)
 
     # Reference arrows for the views A and B
-    for start, end, letter in ((-112.0, -94.0, "A"), (wb + 122.0, wb + 104.0, "B")):
+    tire_dimension = wb + r + 14
+    for start, end, letter in ((car.u_min - 36, car.u_min - 18, "A"),
+                               (max(car.u_max, tire_dimension) + 32, max(car.u_max, tire_dimension) + 14, "B")):
         p, q = proj(start, 45), proj(end, 45)
         sheet.line(p, q, "rod")
         sheet.arrow(q, p, INK, 14, 5)
@@ -731,112 +712,32 @@ def draw_side_view(sheet, car, origin_x, ground_y):
     sheet.dimension(proj(wb, 2 * r), proj(wb, 0), (r + 14) * S, f"Ø{format_length(2 * r)}")
 
 
-def body_path(proj):
-    """Schematic outline of a 190 mm touring car body (x, z in millimeters)."""
-    def p(x, z):
-        px, py = proj(x, z)
-        return f"{num(px)},{num(py)}"
-
-    arch = 38 * S
-    return " ".join([
-        f"M{p(-80, 12)}",
-        f"C{p(-86, 13)} {p(-89, 20)} {p(-89, 28)}",
-        f"C{p(-89, 36)} {p(-87, 44)} {p(-82, 49)}",
-        f"C{p(-72, 56)} {p(-45, 62)} {p(-10, 66)}",
-        f"C{p(10, 68)} {p(30, 70)} {p(45, 73)}",
-        f"L{p(98, 109)}",
-        f"C{p(104, 112)} {p(112, 113)} {p(120, 113)}",
-        f"L{p(170, 113)}",
-        f"C{p(182, 113)} {p(190, 110)} {p(198, 106)}",
-        f"C{p(225, 95)} {p(250, 88)} {p(275, 85)}",
-        f"L{p(330, 82)}",
-        f"C{p(338, 82)} {p(344, 80)} {p(347, 76)}",
-        f"L{p(350, 42)}",
-        f"C{p(351, 30)} {p(349, 22)} {p(342, 17)}",
-        f"L{p(293.3, 18)}",
-        f"A{num(arch)},{num(arch)} 0 1 0 {p(222.7, 18)}",
-        f"L{p(35.3, 18)}",
-        f"A{num(arch)},{num(arch)} 0 1 0 {p(-35.3, 18)}",
-        "Z",
-        f"M{p(62, 80)} L{p(98, 103)}",
-        f"C{p(104, 107)} {p(112, 108)} {p(120, 108)}",
-        f"L{p(168, 108)} C{p(178, 108)} {p(186, 106)} {p(194, 102)}",
-        f"L{p(226, 89)} C{p(231, 87)} {p(229, 84)} {p(222, 84)} Z",
-        f"M{p(322, 82)} L{p(326, 108)}",
-        f"M{p(298, 112)} L{p(302, 108)} L{p(348, 106)} L{p(353, 111)} L{p(353, 124)} L{p(300, 126)} Z",
-    ])
+def box_center(car, name):
+    (u0, u1), (y0, y1), _ = car.box(name)
+    return (u0 + u1) / 2, (y0 + y1) / 2
 
 
 def draw_plan_view(sheet, car, origin_x, center_y, title_y):
     proj = Projection(origin_x, center_y)
     wb, r = car.wheelbase, car.radius
+    geo, drive, elec = "suspension_and_geometry", "drivetrain", "electronics_and_control"
     sheet.text(MARGIN + 28, title_y, "Plan view (from above)", 16, weight=700)
 
-    # Front bumper and bottom plate
-    sheet.path("M" + " L".join(f"{num(x)},{num(y)}" for x, y in proj.poly(
-        [(-48, -44), (-56, -46), (-63, -38), (-66, 0), (-63, 38), (-56, 46), (-48, 44)])) + " Z", "part")
-    x0, x1 = PLATE_X
-    w = PLATE_HALF_WIDTH
-    sheet.polygon(proj.poly([(x0, -28), (x0, 28), (x0 + 18, 46), (x0 + 36, w), (x1 - 32, w), (x1 - 12, 44),
-                             (x1, 30), (x1, -30), (x1 - 12, -44), (x1 - 32, -w), (x0 + 36, -w),
-                             (x0 + 18, -46)]), "plate")
+    # Chassis from the CAD model with the simplified motor and ESC
+    draw_cad(sheet, car.views["plan"], lambda y, x: proj(car.u(y), x))
 
-    # Lower arms, bulkheads and drive shafts
-    for axle_x in (0.0, wb):
-        for side in (1, -1):
-            sheet.polygon(proj.poly([(axle_x - 15, side * 29), (axle_x + 15, side * 29),
-                                     (axle_x + 8, side * 64), (axle_x - 8, side * 64)]), "part")
-        sheet.polygon(proj.poly([(axle_x - 17, -30), (axle_x + 17, -30), (axle_x + 17, 30),
-                                 (axle_x - 17, 30)]), "part")
-        sheet.add(tag("rect", x=proj(axle_x - 11, 0)[0], y=proj(0, 17)[1], width=22 * S, height=34 * S,
-                      rx=5, cls="part-light"))
-        for side in (1, -1):
-            sheet.polygon(proj.poly([(axle_x - 2.2, side * 17), (axle_x + 2.2, side * 17),
-                                     (axle_x + 2.2, side * 67), (axle_x - 2.2, side * 67)]), "part")
-
-    # Steering: bellcranks, drag link and tie rods
-    for side in (1, -1):
-        sheet.line(proj(24, side * 12), proj(15, side * 60), "rod")
-        sheet.circle(proj(24, side * 12), 3.2 * S, "part-light")
-        sheet.circle(proj(15, side * 60), 2.2 * S, "part-light")
-    sheet.line(proj(24, -12), proj(24, 12), "rod")
-
-    # Sway bars
-    if car.sway_bars is not None:
-        for bar_x, leg_x in ((-26.0, -6.0), (wb + 26.0, wb + 6.0)):
-            sheet.polyline(proj.poly([(leg_x, 44), (bar_x, 44), (bar_x, -44), (leg_x, -44)]), "rod")
-            sheet.circle(proj(leg_x, 44), 2.2 * S, "part-light")
-            sheet.circle(proj(leg_x, -44), 2.2 * S, "part-light")
-
-    # Center shaft, gears, motor and electronics
-    sheet.polygon(proj.poly([(17, CENTER_SHAFT_Y - 2.5), (wb - 17, CENTER_SHAFT_Y - 2.5),
-                             (wb - 17, CENTER_SHAFT_Y + 2.5), (17, CENTER_SHAFT_Y + 2.5)]), "part")
-    g0, g1 = GEAR_PLANE_X
+    # Spur gear and pinion of the setup sheet, seen on edge
+    g0, g1 = car.gear_u
     half_spur, half_pinion = car.spur_diameter / 2, car.pinion_diameter / 2
-    sheet.polygon(proj.poly([(g0, CENTER_SHAFT_Y - half_spur), (g1, CENTER_SHAFT_Y - half_spur),
-                             (g1, CENTER_SHAFT_Y + half_spur), (g0, CENTER_SHAFT_Y + half_spur)]), "part")
     my = car.motor_axis_y
-    sheet.polygon(proj.poly([(g0 - 1, my - half_pinion), (g1, my - half_pinion), (g1, my + half_pinion),
-                             (g0 - 1, my + half_pinion)]), "part")
-    mx1 = MOTOR_REAR_X
-    mx0 = mx1 - car.motor_length
-    half_motor = car.motor_diameter / 2
-    sheet.polygon(proj.poly([(mx1, my - half_motor - 6), (mx1 + 4, my - half_motor - 6),
-                             (mx1 + 4, my + half_motor + 6), (mx1, my + half_motor + 6)]), "part")
-    sheet.polygon(proj.poly([(mx0, my - half_motor), (mx1, my - half_motor), (mx1, my + half_motor),
-                             (mx0, my + half_motor)]), "part")
-    sheet.line(proj(mx0 + 6, my - half_motor), proj(mx0 + 6, my + half_motor), "thin")
-    sheet.line(proj(mx1 - 6, my - half_motor), proj(mx1 - 6, my + half_motor), "thin")
-    for box in (ESC, SERVO, GYRO):
-        (bx0, bx1), (by0, by1) = box["x"], box["y"]
-        sheet.polygon(proj.poly([(bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1)]), "part")
-    (bx0, bx1), (by0, by1) = BATTERY["x"], BATTERY["y"]
-    sheet.polygon(proj.poly([(bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1)]), "part")
+    sheet.polygon(proj.poly([(g0, -half_spur), (g1, -half_spur), (g1, half_spur), (g0, half_spur)]), "part")
+    sheet.polygon(proj.poly([(g0, my - half_pinion), (g1, my - half_pinion), (g1, my + half_pinion),
+                             (g0, my + half_pinion)]), "part")
 
     # Wheels with toe angle, toe-in positive
     for axle, axle_x in (("front", 0.0), ("rear", wb)):
         toe = car.toe_front if axle == "front" else car.toe_rear
-        tire = car.tire_width_front if axle == "front" else car.tire_width_rear
+        tire = car.tire_width(axle)
         for side in (1, -1):
             center = proj(axle_x, side * car.wheel_y(axle))
             width, height = 2 * r * S, tire * S
@@ -851,72 +752,63 @@ def draw_plan_view(sheet, car, origin_x, center_y, title_y):
             ], -side * toe, center)
 
     # Center lines
-    sheet.line(proj(-74, 0), proj(x1 + 10, 0), "center")
-    for axle_x in (0.0, wb):
-        sheet.line(proj(axle_x, -car.width / 2 - 5), proj(axle_x, car.width / 2 + 5), "center")
+    sheet.line(proj(car.u_min - 8, 0), proj(car.u_max + 8, 0), "center")
+    for axle in ("front", "rear"):
+        axle_x = 0.0 if axle == "front" else wb
+        reach = car.wheel_y(axle) + car.tire_width(axle) / 2 + 5
+        sheet.line(proj(axle_x, -reach), proj(axle_x, reach), "center")
 
     # Labels inside the components
-    geo, drive, elec = "suspension_and_geometry", "drivetrain", "electronics_and_control"
-    battery_center = proj(sum(BATTERY["x"]) / 2, sum(BATTERY["y"]) / 2)
-    sheet.text(battery_center[0], battery_center[1] - 3, [
+    battery = proj(*box_center(car, "battery"))
+    sheet.text(battery[0], battery[1] - 3, [
         "LiPo ", (f"{car.value(elec, 'lipo_cells')} {car.value(elec, 'lipo_capacity_mah')}",
                   {"fill": ACCENT, "font_weight": 700})], 13, "middle")
-    sheet.text(battery_center[0], battery_center[1] + 14, [
+    sheet.text(battery[0], battery[1] + 14, [
         (f"{car.value(elec, 'max_discharge_c')}, max. {car.value(elec, 'max_current_a')}",
          {"fill": ACCENT, "font_weight": 700})], 12, "middle")
-    motor_center = proj((mx0 + mx1) / 2, my)
+    motor = car.model["motor"]
+    motor_center = proj(sum(car.u(y) for y in motor["y"]) / 2, motor["axis_x"])
     sheet.text(motor_center[0], motor_center[1] - 3, ["Motor ", (car.value(elec, "motor_type"),
                                                                  {"fill": ACCENT, "font_weight": 700})], 12,
                "middle")
     sheet.text(motor_center[0], motor_center[1] + 13, [(car.value(elec, "motor_kv"),
                                                         {"fill": ACCENT, "font_weight": 700})], 12, "middle")
-    esc_center = proj(sum(ESC["x"]) / 2, sum(ESC["y"]) / 2)
+    esc = car.model["esc"]
+    esc_center = proj((car.u(esc[1]) + car.u(esc[4])) / 2, (esc[0] + esc[3]) / 2)
     sheet.text(esc_center[0], esc_center[1] - 3, "ESC", 12, "middle")
     sheet.text(esc_center[0], esc_center[1] + 13, [(car.value(elec, "esc_a"),
                                                     {"fill": ACCENT, "font_weight": 700})], 12, "middle")
-    servo_center = proj(sum(SERVO["x"]) / 2, sum(SERVO["y"]) / 2)
-    sheet.text(servo_center[0] + 4, servo_center[1], "Servo", 11, "middle", rotate=-90)
-    gyro_center = proj(sum(GYRO["x"]) / 2, sum(GYRO["y"]) / 2)
-    sheet.text(gyro_center[0], gyro_center[1] + 4, "Gyro", 10.5, "middle")
 
-    # Callouts
-    top = proj(0, car.width / 2)[1]
-    bottom = proj(0, -car.width / 2)[1]
-    rear_edge = proj(wb + r, 0)[0]
-    front_wheel = proj(-r, car.wheel_y("front"))
-    sheet.callout(front_wheel, (front_wheel[0] - 30, front_wheel[1]),
+    # Callouts above (right side of the car) and below (left side of the car)
+    top = proj(0, car.y_max)[1]
+    bottom = proj(0, -car.y_max)[1]
+    row = 17.0
+    front_wheel = proj(-r + 3, car.wheel_y("front"))
+    sheet.callout(front_wheel, (front_wheel[0] - 18, top - 24),
                   [("Toe front", car.value(geo, "front_toe_deg"))], side=-1)
-    rear_wheel = proj(wb + r, car.wheel_y("rear"))
-    sheet.callout(rear_wheel, (rear_edge + 36, rear_wheel[1]),
-                  [("Toe rear", car.value(geo, "rear_toe_deg"))])
-    servo = proj(SERVO["x"][0] + 4, sum(SERVO["y"]) / 2 + 8)
-    sheet.callout(servo, (servo[0] + 14, top - 34),
+    (su0, su1), (sy0, sy1), _ = car.box("servo")
+    servo = proj((su0 + su1) / 2, (sy0 + sy1) / 2)
+    sheet.callout(servo, (servo[0] + 22, top - 24 - 2 * row),
                   [("Servo", f"{car.value(elec, 'steering_type')}, {car.value(elec, 'steering_torque_nm')}"),
-                   ("Servo saver", car.value(geo, "servo_saver"))])
-    pinion = proj(g1 - 1, my)
-    sheet.callout(pinion, (rear_edge + 36, proj(0, car.wheel_y("rear") - 25)[1]),
+                   ("Servo saver", car.value(geo, "servo_saver")),
+                   ("Gyro gain", car.value(elec, "gyro_gain"))])
+    pinion = proj((g0 + g1) / 2, my)
+    sheet.callout(pinion, (pinion[0] - 44, top - 24 - row),
                   [("Pinion", f"{car.value(drive, 'pinion_gear_t')}, spur {car.value(drive, 'spur_gear_t')}"),
                    ("Final drive", car.value(drive, "final_drive_ratio"))])
+
+    # The differentials are named in the front and rear view
     sway_label = car.value(geo, "sway_bars")
-    front_bar = proj(-26, -30)
-    if car.sway_bars is None:
-        front_bar = proj(-17, -24)
-    sheet.callout(front_bar, (front_bar[0] - 46, bottom - 46),
-                  [("Sway bar front" if car.sway_bars is not None else "Sway bars", ""), ("", sway_label)],
+    (fu0, _), _, _ = car.box("sway_bar_front")
+    front_bar = proj(fu0 + 2, -24)
+    sheet.callout(front_bar, (front_bar[0] - 14, bottom + 24), [("Sway bar front", sway_label)], side=-1)
+    rear_wheel = proj(wb + r - 3, -car.wheel_y("rear"))
+    sheet.callout(rear_wheel, (rear_wheel[0] - 14, bottom + 24), [("Toe rear", car.value(geo, "rear_toe_deg"))],
                   side=-1)
-    if car.sway_bars is not None:
-        rear_bar = proj(wb + 26, 22)
-        sheet.callout(rear_bar, (rear_edge + 36, rear_bar[1] - 4),
-                      [("Sway bar rear", ""), ("", sway_label)])
-    front_diff = proj(-11, 8)
-    sheet.callout(front_diff, (front_diff[0] - 84, front_diff[1] - 4),
-                  [("Diff front", car.value(drive, "front_diff"))], side=-1)
-    rear_diff = proj(wb + 11, -8)
-    sheet.callout(rear_diff, (rear_edge + 36, rear_diff[1] + 38),
-                  [("Diff rear", car.value(drive, "rear_diff"))])
-    gyro = proj(GYRO["x"][1] - 3, GYRO["y"][0] + 3)
-    sheet.callout(gyro, (gyro[0] + 24, bottom + 30), [("Gyro gain", car.value(elec, "gyro_gain"))])
-    return bottom
+    (_, ru1), _, _ = car.box("sway_bar_rear")
+    rear_bar = proj(ru1 - 2, -24)
+    sheet.callout(rear_bar, (rear_bar[0] - 8, bottom + 24 + row + 6), [("Sway bar rear", sway_label)], side=-1)
+    return bottom + 24 + row + 6
 
 
 def draw_axle_view(sheet, car, axle, origin_x, ground_y, title_y):
@@ -925,56 +817,19 @@ def draw_axle_view(sheet, car, axle, origin_x, ground_y, title_y):
     proj = Projection(origin_x, ground_y, mirror=front)
     geo, drive = "suspension_and_geometry", "drivetrain"
     r = car.radius
-    ride_height = car.ride_height_front if front else car.ride_height_rear
+    ride_height = car.ride_height(axle)
     camber = car.camber_front if front else car.camber_rear
-    tire = car.tire_width_front if front else car.tire_width_rear
+    tire = car.tire_width(axle)
     wheel_y = car.wheel_y(axle)
     inner_face = wheel_y - tire / 2
+    outer = wheel_y + tire / 2
     title = "View A (front axle)" if front else "View B (rear axle)"
-    sheet.text(origin_x - car.width / 2 * S, title_y, title, 16, weight=700)
+    sheet.text(origin_x - (outer + GROUND_MARGIN) * S, title_y, title, 16, weight=700)
 
-    draw_ground(sheet, proj, -car.width / 2 - 12, car.width / 2 + 12)
+    draw_ground(sheet, proj, -outer - GROUND_MARGIN, outer + GROUND_MARGIN)
 
-    # Bottom plate and shock tower
-    sheet.polygon(proj.poly([(-PLATE_HALF_WIDTH, ride_height), (PLATE_HALF_WIDTH, ride_height),
-                             (PLATE_HALF_WIDTH, ride_height + PLATE_THICKNESS),
-                             (-PLATE_HALF_WIDTH, ride_height + PLATE_THICKNESS)]), "part")
-    base = ride_height + PLATE_THICKNESS
-    sheet.polygon(proj.poly([(-26, 46), (26, 46), (50, TOWER_TOP - 7), (50, TOWER_TOP), (-50, TOWER_TOP),
-                             (-50, TOWER_TOP - 7)]), "part")
-    for side in (1, -1):
-        for hole_y in (32, 44):
-            sheet.circle(proj(side * hole_y, SHOCK_TOP), 1.6 * S, "part-light")
-
-    # Lower arms, hub carriers, camber links and drive shafts
-    for side in (1, -1):
-        sheet.polygon(proj.poly([(side * 28, base + 2), (side * 66, base + 4), (side * 66, base + 10),
-                                 (side * 28, base + 9)]), "part")
-        sheet.polygon(proj.poly([(side * (inner_face - 6), 16), (side * (inner_face + 2), 16),
-                                 (side * (inner_face + 2), 50), (side * (inner_face - 6), 50)]), "part")
-        sheet.line(proj(side * 14, 56), proj(side * (inner_face - 3), 48), "rod")
-        sheet.circle(proj(side * 14, 56), 2.2 * S, "part-light")
-        sheet.circle(proj(side * (inner_face - 3), 48), 2.2 * S, "part-light")
-    sheet.polygon(proj.poly([(-30, base), (30, base), (30, 46), (-30, 46)]), "part")
-    for side in (1, -1):
-        sheet.polygon(proj.poly([(side * 19, r - 2.3), (side * inner_face, r - 2.3),
-                                 (side * inner_face, r + 2.3), (side * 19, r + 2.3)]), "part")
-    corner = proj(-20, r + 10) if not front else proj(20, r + 10)
-    sheet.rect(corner[0], corner[1], 40 * S, 20 * S, "part-light", rx=5)
-    diff_label = car.value(drive, "front_diff" if front else "rear_diff")
-    center = proj(0, r)
-    sheet.text(center[0], center[1] + 4.5, [(diff_label, {"fill": ACCENT, "font_weight": 700})], 12, "middle")
-
-    # Shocks
-    for side in (1, -1):
-        draw_shock(sheet, proj(side * 44, SHOCK_TOP), proj(side * 58, base + 7))
-
-    # Sway bar with drop links to the lower arms
-    if car.sway_bars is not None:
-        sheet.line(proj(-46, 25), proj(46, 25), "rod")
-        for side in (1, -1):
-            sheet.line(proj(side * 46, 25), proj(side * 46, base + 9), "thin")
-            sheet.circle(proj(side * 46, 25), 1.8 * S, "part-light")
+    # Chassis from the CAD model, half of the car at this axle, at the ride height of the setup sheet
+    draw_cad(sheet, car.views[axle], lambda x, z: proj(x, z + ride_height))
 
     # Wheels with camber, negative camber leans the top of the wheel inward
     angle = math.radians(camber)
@@ -994,8 +849,15 @@ def draw_axle_view(sheet, car, axle, origin_x, ground_y, title_y):
         ], rotation, center)
 
     # Center lines
-    sheet.line(proj(0, -4), proj(0, TOWER_TOP + 8), "center")
-    sheet.line(proj(-car.width / 2 - 8, r), proj(car.width / 2 + 8, r), "center")
+    box = car.model["boxes"]["shock_tower_front" if front else "shock_tower_rear"]
+    sheet.line(proj(0, -4), proj(0, box[5] + ride_height + 8), "center")
+    sheet.line(proj(-outer - GROUND_MARGIN + 2, r), proj(outer + GROUND_MARGIN - 2, r), "center")
+
+    # Differential above the shock tower
+    diff = proj(0, car.model["wheels"][axle]["z"] + ride_height)
+    label_y = proj(0, box[5] + ride_height + 6)[1]
+    diff_label = car.value(drive, "front_diff" if front else "rear_diff")
+    sheet.callout(diff, (diff[0] - 26, label_y), [("Diff", diff_label)], side=-1)
 
     # Camber on the wheel on the right of the view
     side = -1 if front else 1
@@ -1014,8 +876,8 @@ def draw_axle_view(sheet, car, axle, origin_x, ground_y, title_y):
 
     # Tire width on the wheel on the left of the view
     other = -side
-    inner, outer = proj(other * inner_face, 2 * r), proj(other * (wheel_y + tire / 2), 2 * r)
-    left, right = (inner, outer) if inner[0] < outer[0] else (outer, inner)
+    inner, outer_px = proj(other * inner_face, 2 * r), proj(other * outer, 2 * r)
+    left, right = (inner, outer_px) if inner[0] < outer_px[0] else (outer_px, inner)
     sheet.dimension(left, right, 16, format_length(tire), accent=True)
 
     # Ride height between ground and bottom plate, left of the center line
@@ -1033,10 +895,10 @@ def draw_axle_view(sheet, car, axle, origin_x, ground_y, title_y):
                12.5)
 
     # Overall width over the tires
-    left_outer = proj(-car.width / 2, 0)
-    right_outer = proj(car.width / 2, 0)
+    left_outer = proj(-outer, 0)
+    right_outer = proj(outer, 0)
     a, b = (left_outer, right_outer) if left_outer[0] < right_outer[0] else (right_outer, left_outer)
-    sheet.dimension(a, b, -36, format_length(car.width), gap=10)
+    sheet.dimension(a, b, -36, format_length(car.width(axle)), gap=10)
     return ground_y + 52
 
 
@@ -1077,10 +939,10 @@ def draw_legend(sheet, x, y, revision):
     rows = [
         ("value", "Setup sheet value"),
         ("revision", f"Changed in rev. {revision}"),
-        ("outline", "Visible outline"),
-        ("hidden", "Hidden outline"),
+        ("cad", "Speedrun chassis (CAD)"),
+        ("part", "From the setup sheet"),
         ("center", "Center line, axis"),
-        ("phantom", "Body (reference)"),
+        ("center-accent", "Setup sheet angle"),
     ]
     for index, (kind, text) in enumerate(rows):
         column, row = index % 2, index // 2
@@ -1090,24 +952,28 @@ def draw_legend(sheet, x, y, revision):
             sheet.text(cx + 18, cy + 4.5, [("10°", {"fill": ACCENT, "font_weight": 700})], 13, "middle")
         elif kind == "revision":
             sheet.revision_marker((cx + 18, cy), revision)
+        elif kind == "part":
+            sheet.rect(cx + 4, cy - 6, 28, 12, "part")
         else:
             sheet.line((cx, cy), (cx + 36, cy), kind)
         sheet.text(cx + 46, cy + 4.5, text, 12.5)
     return y + 24 + 3 * 23
 
 
-def draw_notes(sheet, x, y, width, vehicle):
+def draw_notes(sheet, x, y, width, car):
     sheet.text(x, y, "Notes", 14, weight=700)
     notes = [
         "Dimensions in mm, angles in degrees. Toe and camber are drawn per wheel.",
-        f"Wheelbase {format_length(vehicle['wheelbase'])} mm and width {format_length(vehicle['width'])} mm "
-        f"from the chassis spec, tire diameter {format_length(vehicle['tire_diameter'])} mm from the tire spec.",
-        "Component positions and outlines are schematic.",
+        "Chassis: views of the CAD model of the speedrun chassis (cad/assembly), placed at the ride heights of the "
+        f"setup sheet. Wheelbase {format_length(car.wheelbase)} mm and track from the CAD model, tire diameter "
+        f"{format_length(2 * car.radius)} mm from the tire spec.",
+        "Motor and ESC are simplified bodies (not in the CAD model). Spur gear, pinion, wheels and angles are "
+        "drawn from the setup sheet.",
         "Generated by scripts/generate_setup_drawing.py. Do not edit manually.",
     ]
     line_y = y + 22
     for note in notes:
-        for line in wrap_items(note.split(" "), width, 12, max_lines=3, separator=" "):
+        for line in wrap_items(note.split(" "), width, 12, max_lines=4, separator=" "):
             sheet.text(x, line_y, line, 12, fill=INK_SOFT)
             line_y += 17
         line_y += 3
@@ -1315,22 +1181,25 @@ def build_drawing(sheets, vehicle):
     car = Car(vehicle, setup)
     sheet = Sheet()
 
-    side_origin_x, side_ground_y = 265.0, 330.0
+    # The side view and the plan view share the horizontal position; the view
+    # arrow A sits 36 mm in front of the chassis, 24 px inside the frame.
+    side_origin_x, side_ground_y = MARGIN + 24 + (36 - car.u_min) * S, 330.0
     draw_side_view(sheet, car, side_origin_x, side_ground_y)
     axle_view_x = 1205.0
-    right_column_x = axle_view_x - car.width / 2 * S
+    half_width = max(car.width(axle) for axle in ("front", "rear")) / 2
+    right_column_x = axle_view_x - half_width * S
     draw_legend(sheet, right_column_x, 64, setup.version)
     draw_axle_view(sheet, car, "front", axle_view_x, side_ground_y, 168)
 
     plan_title_y = 425.0
-    plan_center_y = plan_title_y + 65 + car.width / 2 * S
+    plan_center_y = plan_title_y + 92 + car.y_max * S
     plan_bottom = draw_plan_view(sheet, car, side_origin_x, plan_center_y, plan_title_y)
     rear_ground_y = plan_title_y + 200
     rear_bottom = draw_axle_view(sheet, car, "rear", axle_view_x, rear_ground_y, plan_title_y)
     notes_bottom = draw_notes(sheet, right_column_x, rear_bottom + 36, SHEET_WIDTH - MARGIN - 14 - right_column_x,
-                              vehicle)
+                              car)
 
-    table_top = max(plan_bottom + 60, notes_bottom + 24)
+    table_top = max(plan_bottom + 30, notes_bottom + 24)
     table_bottom = draw_parameter_table(sheet, car, previous, table_top)
 
     band_top = table_bottom + 22

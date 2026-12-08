@@ -7,7 +7,7 @@ on:
     paths:
       - 'setup_sheets/*_setup_sheet.yaml'
       - 'setup_sheets/*_setup_sheet.yml'
-      - 'specs/mechanics/carten_t410r/spec_cartent410r.yaml'
+      - 'cad/assembly/speedrun_chassis_T410R_setup_views.json'
       - 'specs/mechanics/wheels/spec_tires.yaml'
       - 'scripts/generate_setup_drawing.py'
   workflow_dispatch:
