@@ -68,3 +68,14 @@ timeout = 600
 cmd = "uv run python scripts/generate_setup_drawing.py"
 manual = true
 timeout = 600
+
+# Views of the speedrun chassis for the setup drawing (cad/assembly/speedrun_chassis_T410R_setup_views.json).
+# Run after a change of the assembly or of the motor size, then setup_drawing.
+[targets.setup_views]
+cmd = "uv run python scripts/cad/generate_setup_views.py"
+manual = true
+summary = ["side:", "plan:", "front:", "rear:", "wrote"]
+inputs = ["cad/assembly/speedrun_chassis_T410R.step", "scripts/cad/generate_setup_views.py",
+          "scripts/cad/generate_assembly_drawing.py", "scripts/generate_setup_drawing.py",
+          "cad/generic_parts/running_gear_parameters.json"]
+timeout = 1800
