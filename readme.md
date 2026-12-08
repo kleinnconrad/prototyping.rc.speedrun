@@ -1,12 +1,10 @@
-# 1:10 onroad RC car for speeds over 130 km/h
+# 1:10 onroad RC car for speeds over 130 km/h (with potential for 200 km/h on 4S setup)
 
-This hobby project covers the system architecture and configuration of a 1:10 scale on-road touring car with the design goal of a consistently repeatable top speed of over 130 km/h without risking the car to be damaged or destroyed. The focus is on maximizing drive power while ensuring reliability and cost efficiency.
+This hobby project covers the system architecture and configuration of a 1:10 scale on-road touring car with the goal of a consistently repeatable top speed of over 130 km/h (for the beginning on 3S) without risking the car to be damaged or destroyed due to bad engineering. The technical challenge primarily results from the chosen small scale of the car. While vehicles from 1:8+ scale have strong physical advantages for speedrunning the 1:10 scale requires much higher effort to achieve high speeds.
 
-The technical challenge primarily results from the chosen scale and the limited tire diameter of 64 millimeters. While vehicles from 1:8+ scale have strong physical advantages due to higher mass inertia, larger rolling circumferences, and a longer wheelbase, the 1:10 scale requires significantly higher rotor speeds. This leads to high mechanical stresses in the drivetrain. The low vehicle weight also requires precise aerodynamic and suspension tuning to ensure driving stability at high speeds.
+The repository contains a CAD model of the complete 1:10 on-road car: speedrun-specific parts (chassis plate, bulkheads, top brace, shock towers, front splitter) and further parts like drive line, wishbones, running gear etc. Some parts are based on the Carten T410R, others are quite generic. The status of each CAD component (verified, measures qualified or completely unqualified; purchased parts without status) is listed in the tables in the section [speedrun chassis design](#speedrun-chassis-design) and in the [CAD readme](cad/docs/parts.md).
 
-The repository also contains a CAD model of the complete 1:10 on-road car: speedrun-specific parts (chassis plate, bulkheads, top brace, shock towers, front splitter) and further parts of the owner's own design (drive line, wishbones, running gear). Some parts are based on the Carten T410R, others deviate from it (for example the C-hubs and the steering knuckles). The status of each CAD component (verified, measures qualified or completely unqualified; purchased parts without status) is listed in the status tables in the section [speedrun chassis design](#speedrun-chassis-design) and in the [CAD readme](cad/docs/parts.md).
-
-**Warning:** Always make a test print yourself and check it on your car (fit, tolerances, clearance to the wheels and rims) before you order an expensive manufacturing such as CNC milling. Details: [test car and manufacturing](cad/docs/manufacturing.md).
+**Warning:** Always make a test print yourself and check it on your car (fit, tolerances, clearance to the wheels and rims) before you order an expensive manufacturing. The repo owner cannot be blamed if a part does not fit as expected. Details: [test car and manufacturing](cad/docs/manufacturing.md).
 
 The artefacts of this repository are:
 * CAD model of the 1:10 speedrun car in the `/cad` directory: STEP, STL and DXF files, parameter files and drawings, described in the [CAD readme](cad/readme.md)
@@ -19,7 +17,7 @@ The artefacts of this repository are:
 <img src="photos/rc_car_speedrun_without_body_oblique_view.jpg" alt="Car without the body, seen obliquely from the front, with the custom chassis plate, the custom top brace, the custom front splitter and the custom battery tray" width="49%">
 </p>
 
-The photos show the car seen obliquely from the front, left with the body and right without the body. The car has the custom chassis plate, the custom top brace, the custom front splitter (2 flat carbon plates) and the custom battery tray (speedrun chassis plate, speedrun top brace, speedrun front splitter and speedrun battery tray, see [speedrun chassis design](#speedrun-chassis-design)). Apart from these four parts, the car has the parts of the manufacturers (Carten T410R kit, body and purchased components).
+The car on the pictures has the custom chassis plate, the custom top brace, the custom front splitter (2 flat carbon plates) and the custom battery tray (speedrun chassis plate, speedrun top brace, speedrun front splitter and speedrun battery tray, see [speedrun chassis design](#speedrun-chassis-design)). The other manufactured custom parts are in a comparable test car.
 
 ## Table of contents
 * [Speedrun chassis design](#speedrun-chassis-design)
@@ -33,15 +31,11 @@ The photos show the car seen obliquely from the front, left with the body and ri
 * [Copyright](#copyright)
 
 ## Speedrun chassis design
-The speedrun chassis is designed in this project for speeds over 130 km/h. It consists of a wide aluminium chassis plate that matches the body, new bulkheads (gear boxes), designed for CNC manufacturing from 7075 and made as MJF 3D prints from nylon PA12, a new top brace, new front and rear shock towers, a front splitter (2 flat carbon plates: a splitter plate under the whole front of the body and a mounting plate) in place of the front foam bumper and a battery tray for the 3S hardcase LiPo. The drive line, the wishbones with the pivot blocks, the camber links and the running gear are the owner's own design. Some of them are based on parts of the Carten T410R, others deviate from them.
+The speedrun chassis is designed in this project for speeds over at least 130 km/h for the beginning on 3S with the gear reatio mentioned in the repo. As soon as the central drive shaft support is installed and working the car should be ready. My assumption is that the car should be able to hit 200 km/h (with a 4S setup - which needs to be proven ofc). The remaining obstacles are the central driveshaft support (with the stock center drive shaft setup reliable speedrunning is not possible) and a suitable track. The central drive shaft support is already designed (see /cad) and the part is ordered but the suitable track is an issue when living in a crowded area.
 
-**Motivation for the speedrun parts:**
-* Aluminium: the parts are designed so that they can be made from aluminium. The aluminium parts increase the stability of the car.
-* CNC machining: the chassis plate (6082) is CNC machined because of the precision required for its countersunk holes (6.2 mm, on the underside). The bulkheads are three-dimensional parts with bearing seats, gear cavities, tapped holes and several levels. They cannot be laser cut. In 7075 they are CNC milled (3 setups on a 3-axis machine). The ordered bulkheads are MJF 3D prints from nylon PA12.
-* Laser cutting: the top brace (2 mm) and the shock towers (3 mm) are flat plates with plain holes, so that they can be laser cut from aluminium or another material of choice (for example carbon). The outline and the holes are taken from the DXF files. The edge and hole chamfers and the relief on the back face of the shock towers (clearance to the root radius of the wall of the upper bulkhead) are a second machining step.
-* Simple design: a further goal is a simplified design of the bulkheads, the shock towers and the top brace with flat faces, straight edges and radii.
-* Chassis plate: apart from the material, the speedrun chassis plate is designed to match the ZooRacing Hellcat body (190 mm). It also gives more space for further developments: a battery with 4S or 6S instead of 3S, a dual motor setup and the custom [telemetry system](#follow-up-project-telemetry-system).
-* Further own parts (generic parts): the drive line (centre driveshaft, pinion shafts, differential, spool, motor mount), the pivot blocks, the wishbones and the running gear (C-hubs with 4 degrees caster, steering knuckles, rear hub carriers, axles, hex hubs, steering posts, bellcranks, steering bridge, servo mount) complete the build; their files are in `cad/generic_parts`, the files of the speedrun parts in `cad/speedrun_parts`. They are the owner's own design; some are based on parts of the T410R, others deviate from them. Purchased parts (cup joints, diff outdrives, inner hinge pins, camber links, CVD drive shafts, steering links, servo link, servo horn, sway bars, dampers) are simplified models in the assembly only. Standard parts (bearings, screws, pins, rod ends, ball studs, servo) are purchased as well.
+If you want to upgrade to 4S you should purchase a 36mm 4S motor and enlarge the motor cut out in the chassis plate accordingly. Also bores for mounting two battery trays on the outer ends of the chassis plate should be added to the design. If you really want to go mad there is a dual motor mount design in /studies (fully untested and unpredictable outcome).
+
+Check out the parts overviews below.
 
 ![Speedrun chassis: complete build with the drive line, the wishbones and the running gear](photos/cad_speedrun_chassis_assembly.png)
 
