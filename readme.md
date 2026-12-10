@@ -156,10 +156,10 @@ This section documents the findings from previous tests & speedruns in 1:10 scal
 |:---|---:|---:|
 | Driving operation & environment | 4 | 0 |
 | Suspension & geometry | 2 | 5 |
-| Drivetrain | 3 | 4 |
+| Drivetrain | 3 | 6 |
 | Electronics & control | 5 | 0 |
 | Chassis & assembly | 5 | 2 |
-| **Total** | **19** | **11** |
+| **Total** | **19** | **13** |
 
 <details>
 <summary><b>Driving operation & environment</b></summary>
@@ -200,6 +200,8 @@ This section documents the findings from previous tests & speedruns in 1:10 scal
 | ![learning][badge-learning] | Thermal management | Problems with ESC and motor temperature have not occurred yet. The problem is apparently overrated. |
 | ![modification][badge-modification] | Motor cooling | The motor cooling was removed. The motor does not heat up significantly during speedruns and drives the final drive ratio of 3.91 without problems. A fan is mounted for visual reasons only and is not required for cooling. |
 | ![modification][badge-modification] | Centre driveshaft | An O-ring was inserted into the front cup joint of the centre driveshaft. It shortens and dampens the longitudinal play of the shaft. This is intended to mitigate the oscillation (whipping) of the centre driveshaft at high rpm (see [error log](testing/error_list/error_log.md), no. 10). |
+| ![modification][badge-modification] | Cup joints (centre driveshaft) | The pins and the O-rings of the cup joints of the centre driveshaft must be secured with shrink tubing. Otherwise the pins fly out at high rpm. |
+| ![modification][badge-modification] | Centre shaft support | The centre driveshaft needs a support in the middle to prevent excessive oscillation at high rpm (see [centre shaft support](cad/speedrun_parts/shaft_support)). |
 
 </details>
 
