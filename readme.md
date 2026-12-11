@@ -13,8 +13,9 @@ The artefacts of this repository are:
 * System specification in the `specs/full_spec.yaml` file
 
 <p>
-<img src="photos/rc_car_speedrun_with_body_oblique_view.jpg" alt="Car with the body, seen obliquely from the front" width="49%">
-<img src="photos/rc_car_speedrun_without_body_oblique_view.jpg" alt="Car without the body, seen obliquely from the front, with the custom chassis plate, the custom top brace, the custom front splitter and the custom battery tray" width="49%">
+<img src="photos/rc_car_speedrun_front_left_view.jpg" alt="Car without the body, seen from the front left" width="32%">
+<img src="photos/rc_car_speedrun_front_view.jpg" alt="Car without the body, seen from the front" width="32%">
+<img src="photos/rc_car_speedrun_front_right_view.jpg" alt="Car without the body, seen from the front right" width="32%">
 </p>
 
 The car on the pictures has the custom chassis plate, the custom top brace, the custom front splitter (2 flat carbon plates) and the custom battery tray (speedrun chassis plate, speedrun top brace, speedrun front splitter and speedrun battery tray, see [speedrun chassis design](#speedrun-chassis-design)). The other manufactured custom parts are in a comparable test car.
