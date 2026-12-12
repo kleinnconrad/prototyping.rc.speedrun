@@ -74,5 +74,10 @@
     "command": "sh \"${CLAUDE_PROJECT_DIR:-.}/.claude/tkit/bin/tkit\" statusline",
     "padding": 0,
     "refreshInterval": 60
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
   }
 }

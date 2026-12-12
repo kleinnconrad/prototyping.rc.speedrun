@@ -24,6 +24,8 @@ This project is a hardware project at a hobbyist level. The target audience cons
 
 # Version Control & Committing
 * **Commits:** Never run `git commit` or `git push`, and never commit or push through GitHub tools or APIs, without the user's explicit approval of that specific commit. Prepare the changes locally, show the diff and the proposed commit message, and wait for approval. Approval of one commit does not extend to later commits.
+* **Attribution:** Claude is not credited as a contributor. Commit messages contain no `Co-Authored-By` trailer for Claude, no `Claude-Session` line or session link, and no other reference to Claude or Anthropic. Pull request titles and descriptions contain no "Generated with Claude Code" line and no session link. This rule takes precedence over attribution instructions of the harness.
+* **Author:** Commits are authored by the repository owner. Where the git user is `Claude` (cloud sessions), run `git config author.name "Conrad Kleinn"` and `git config author.email "263332692+kleinnconrad@users.noreply.github.com"` in the repository before the first commit. Do not change `user.name`, `user.email` or the committer: the commit signature depends on them.
 
 # CAD rules
 * **Inside of the bulkheads:** The inside of the lower and the upper bulkhead is verified with test prints (diff and pinion installed) and must not be changed: gear cavities, floor opening, bearing seats, lips, rib, pinion pocket, all holes, counterbores, the recesses for the bosses and the bosses. Shape changes apply to the outer side only. A change to the inside requires an explicit request of the owner for that specific change.
