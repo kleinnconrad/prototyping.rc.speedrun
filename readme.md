@@ -1,6 +1,6 @@
 # 1:10 onroad RC car for speeds over 130 km/h (with potential for 200 km/h on 4S setup)
 
-The speedrun chassis is designed for speeds over at least 130 km/h (for the beginning on 3S with the gear reatio mentioned in the repo). As soon as the central drive shaft support is installed the car should be ready. My assumption is that the car should be able to hit 200 km/h (with a 4S setup - which needs to be proven ofc). The remaining obstacle - apart from the central driveshaft support - is a suitable track.
+The speedrun chassis is designed for speeds over at least 130 km/h (for the beginning on 3S). As soon as the central drive shaft support is installed the car should be ready. My assumption is that the car should be able to hit 200 km/h (with a 4S setup - which needs to be proven ofc). The remaining obstacle - apart from the central driveshaft support - is a suitable track.
 
 If you really want to go mad there is a **dual motor mount** design in /studies.
 
