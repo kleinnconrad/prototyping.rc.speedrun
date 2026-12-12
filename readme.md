@@ -18,7 +18,7 @@ The artefacts of this repository are:
 <img src="photos/rc_car_speedrun_front_right_view.jpg" alt="Car without the body, seen from the front right" width="32%">
 </p>
 
-The car on the pictures has the custom chassis plate, the custom top brace, the custom front splitter (2 flat carbon plates) and the custom battery tray (speedrun chassis plate, speedrun top brace, speedrun front splitter and speedrun battery tray, see [speedrun chassis design](#speedrun-chassis-design)). The other manufactured custom parts are in a comparable test car.
+The car on the pictures has the custom chassis plate, top brace, front splitter and battery tray. The other manufactured custom parts are in a comparable test car.
 
 ## Table of contents
 * [Speedrun chassis design](#speedrun-chassis-design)
