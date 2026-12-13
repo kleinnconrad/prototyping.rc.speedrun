@@ -12,7 +12,7 @@ The directory `scripts/cad` contains the Python scripts that generate the CAD fi
 |:---|:---|:---|:---|
 | `geometry_from_step.py` | Source data: STEP file of the first wide plate without the longer window (`/speedrun_parts/chassis/chassis_plate_speedrun_wide`), geometry data of the T410R plate (`/speedrun_parts/chassis/chassis_plate`) | Geometry data of the first wide plate: its outline with the holes, cutouts and countersinks of the T410R plate. The option `--check` compares the rebuilt solid with the STEP file. | cadquery |
 | `lengthen_motor_window.py` | Geometry data of the first wide plate | Geometry data of the speedrun chassis plate: motor window 10 mm longer toward End A (option `--length`) | None |
-| `generate_solid.py` | Geometry data | STEP and STL file. Helper module: plates with edge chamfers and hole chamfers (speedrun top brace, speedrun shock towers) | cadquery |
+| `generate_solid.py` | Geometry data | STEP and STL file. Helper module: plates with edge chamfers and hole chamfers (speedrun top brace); outline wires (speedrun shock towers) | cadquery |
 | `generate_dxf.py` | Geometry data | DXF file (see [DXF generation](#dxf-generation)) | ezdxf |
 | `check_motor_window.py` | STEP files and geometry data of the speedrun chassis plate and of the first wide plate | Check results: solid, volume, section through the window, holes, distances to the countersinks | cadquery |
 | `generate_window_preview.py` | Geometry data of the speedrun chassis plate and of the first wide plate | Preview image `photos/cad_chassis_speedrun_wide_motor10_preview.png` | matplotlib |

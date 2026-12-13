@@ -170,7 +170,7 @@ Both bulkheads are made for CNC milling from 7075 on a 3-axis machine. The insid
 * Lower part: 18 edges with full edge chamfers (182 mm), 18 edges with stopped edge chamfers (158 mm), 12 short edges left as they are (25 mm: edges of the small inside radii and of the narrow block under the pinion).
 * The generators list all edges that are left as they are.
 
-**Shock tower wall:** the root radius changes the interface to the shock tower. In front of the contact face, the zone above 19.8 mm is kept free (block 17.8 mm plus the root radius). Beside the narrowed wall, the zones above the side steps are kept free for the camber link lobes of the towers and the rod ends of the camber links. The original shock tower plate reaches down to approx. 17.8 mm and does not fit. The [speedrun shock towers](shock_towers.md) are designed for the upper bulkhead.
+**Shock tower wall:** the root radius changes the interface to the shock tower. In front of the contact face, the zone above 18.8 mm is kept free (block 17.8 mm plus the root radius of 1.0 mm on the contact face; the back face of the wall has a root radius of 2.0 mm). Beside the narrowed wall, the zones above the side steps are kept free for the camber link lobes of the towers and the rod ends of the camber links. The original shock tower plate reaches down to approx. 17.8 mm and does not fit. The [speedrun shock towers](shock_towers.md) are designed for the upper bulkhead.
 
 **Unchanged inside:** the generators build the outer shape with the edge treatment first and then cut all functional voids: gear cavity, floor opening, bearing seats, lip openings, pinion pocket, rib, holes, counterbores, recesses and the keep-out zones of the upper part (top brace, shock tower, rod ends beside the wall). A comparison with the model without edge treatment, which has the verified inside, gives:
 
@@ -178,9 +178,9 @@ Both bulkheads are made for CNC milling from 7075 on a 3-axis machine. The insid
 |:---|:---|:---|
 | Smallest distance of the changed material to the cavities, bearing seats, holes and recesses | 0.60 mm | 0.60 mm |
 | Added material in the keep-out zones (top brace, shock tower, rod ends) | – | 0 mm³ |
-| Removed material (edge chamfers, outside radii) | 44.3 mm³ | 61.9 mm³ |
-| Added material (inside radii, root radius) | 8.3 mm³ in 10 pieces | 49.4 mm³ in 6 pieces |
-| Thin slits and walls | None (narrow faces: 6 at the inside radii, 8 at the ends of stopped edge chamfers) | None (narrow faces: 16 at the ends of stopped edge chamfers, 4 at the ends of the root radius beside the narrowed wall) |
+| Removed material (edge chamfers, outside radii) | 44.3 mm³ | 62.4 mm³ |
+| Added material (inside radii, root radius) | 8.3 mm³ in 10 pieces | 31.8 mm³ in 6 pieces |
+| Thin slits and walls | None (narrow faces: 6 at the inside radii, 8 at the ends of stopped edge chamfers) | None (narrow faces: 16 at the ends of stopped edge chamfers, 8 at the ends of the root radii beside the narrowed wall) |
 
 * Space for the pivot blocks: each radius lies between two existing faces and does not reach lower than the material beside it. Below the inclined faces on the outer side, the radii lie between the sway bar bridges and the outer bosses, from 12.85 mm above the bottom face (lower face of the bridges) and up to x = 11.6 mm (the bosses reach 13.2 mm). On the pinion side, they lie between the narrow block and the pinion bosses, from 10.6 mm above the bottom face (lower face of the narrow block) and up to x = 8.1 mm (the bosses reach 11.8 mm). The edge chamfers and the outside radii only remove material.
 * The interference of the lower and the upper part, and of all parts of the speedrun chassis, is 0 mm³. The top brace fits the upper bulkheads unchanged.

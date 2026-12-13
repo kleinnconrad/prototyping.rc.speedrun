@@ -8,9 +8,10 @@ bulkhead is narrowed (wall_half_width), so that the rod ends behind the tower ha
 
 Outline: a chain of straight edges and radii around the holes (round lobes around the camber link
 holes, round ends around the damper holes of the front tower and around the body post holes of the
-rear tower), a straight bottom edge above the block in front of the wall and inside corners with a
-radius. Edges: chamfer on both faces; on the back face, the chamfer increases along the bottom edge
-to the relief of the root radius of the wall. Holes with small chamfers.
+rear tower), a straight bottom edge above the root radius of the wall and inside corners with a
+radius. The back face is flat up to the bottom edge (carbon plate, no relief): the bottom edge lies
+above the top of the root radius, so the tower sits flush on the wall. No chamfers on the edges and
+the holes (owner, 2026-12-13): the plate is the 2D outline with the through holes.
 
 Plate coordinates: x across the car (x = 0 centre line), y height above the parting face of the
 bulkheads, z = 0 back face (contact face on the wall), z = thickness front face (damper side).
@@ -38,10 +39,10 @@ import cadquery as cq
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from generate_bulkhead_lower import bulkhead_lower, load_params, thin_gaps  # noqa: E402
-from generate_bulkhead_upper import bulkhead_upper  # noqa: E402
+from generate_bulkhead_upper import bulkhead_upper, root_r_tower  # noqa: E402
 from generate_drawing import contour_points  # noqa: E402
 from generate_dxf import build_dxf  # noqa: E402
-from generate_solid import edge_chamfer_tools, hole_chamfer_cones, wire_from_prims  # noqa: E402
+from generate_solid import wire_from_prims  # noqa: E402
 from generate_top_brace_speedrun import filleted_polygon  # noqa: E402
 import palette as P  # noqa: E402
 
@@ -81,10 +82,16 @@ def layout(tp, lp, up):
     return lay
 
 
+def bottom_edge(tp, up):
+    """Height of the bottom edge: above the top of the root radius of the wall (block plus root
+    radius), so that the flat back face clears the radius without a relief."""
+    return up["gear_block_h"] + root_r_tower(up) + tp["bottom_gap"]
+
+
 def elements(tp, lp, up, lay):
     """Chain of the outline, counterclockwise: (centre, radius, fillet). Radius 0: a corner point
     with the given fillet radius; radius > 0: a circle that the outline runs around."""
-    yb = up["gear_block_h"] + tp["bottom_gap"]
+    yb = bottom_edge(tp, up)
     xs = up.get("wall_half_width", lp["body_half_width"]) + tp["side_gap"]
     cam = (np.array(lay["camber"]), tp["lobe_r"], 0.0)
     if "body_post" in lay:
@@ -154,28 +161,12 @@ def hole_d(g, h):
 
 # ---------------------------------------------------------------- solid
 def tower_solid(g, tp, lp, up):
-    """Solid of a tower in plate coordinates (cadquery Solid)."""
-    t, e = g["thickness"], tp["edge_chamfer"]
-    yb = up["gear_block_h"] + tp["bottom_gap"]
-    relief = up["gear_block_h"] + up["wall_root_r"] + tp["root_clearance"] - yb
-    xa = up.get("wall_half_width", lp["body_half_width"]) + 0.1   # full relief over the width of the wall
-    xb = xa + 1.5                                             # run-out to the edge chamfer
-
-    def back(q):
-        if q[1] > yb + 1.0:
-            return e
-        w = min(max((xb - abs(q[0])) / (xb - xa), 0.0), 1.0)
-        return e + (relief - e) * w
-
+    """Solid of a tower in plate coordinates (cadquery Solid): the outline with the through holes,
+    without chamfers (carbon plate, 2D milling)."""
+    t = g["thickness"]
     s = wire_from_prims(g["outline"]).extrude(t).val()
-    for tool in edge_chamfer_tools(g["outline"], 0.0, 1, back) + edge_chamfer_tools(g["outline"], t, -1, lambda q: e):
-        s = s.cut(tool)
-    c = tp["hole_chamfer"]
     for h in g["holes"]:
-        r = hole_d(g, h) / 2
-        s = s.cut(cq.Solid.makeCylinder(r, t + 2, cq.Vector(h["x"], h["y"], -1)))
-        for cone in hole_chamfer_cones(h["x"], h["y"], r, c, t):   # chamfers on both faces
-            s = s.cut(cone)
+        s = s.cut(cq.Solid.makeCylinder(hole_d(g, h) / 2, t + 2, cq.Vector(h["x"], h["y"], -1)))
     return s.clean()
 
 
@@ -227,7 +218,7 @@ def template_a4(path, name, g, print_scale, info):
         ("Check both 100 mm bars with a ruler before use.", 2.2, False, k_),
         ("", 1.2, False, k_),
         ("Red: through holes Ø" + " / Ø".join(f"{d:g}" for d in sizes) + " mm with centre cross. "
-         "Outline without the edge chamfers.", 2.2, False, k_),
+         "No chamfers.", 2.2, False, k_),
     ] + [(t, 2.2, False, DARK) for t in info]
     c = canvas_for(path, A4, f"Speedrun {name} shock tower - 1:1 template ({print_scale * 100:g} %)",
                    f"Carten T410R speedrun {name} shock tower, A4 portrait")
@@ -272,7 +263,7 @@ def drawing(path, name, g, lay, tp, lp, up, tower_b, upper, lower):
     # front view with the bulkhead behind it
     ax = fig.add_axes([0.03, 0.47, 0.6, 0.47])
     hw, xw = lp["body_half_width"], up.get("wall_half_width", lp["body_half_width"])
-    zg, zr, zw = up["gear_block_h"], up["gear_block_h"] + up["wall_root_r"], up["wall_top_h"]
+    zg, zr, zw = up["gear_block_h"], up["gear_block_h"] + root_r_tower(up), up["wall_top_h"]
     zs = up.get("side_step_h", zg)
     ax.add_patch(MPoly([(-hw, zs - 2), (hw, zs - 2), (hw, zs), (xw, zs), (xw, zg), (-xw, zg), (-xw, zs), (-hw, zs)],
                        closed=True, fc=UPPER_FILL, ec=UPPER_EDGE, lw=0.8, ls="--", zorder=1))
@@ -318,10 +309,10 @@ def drawing(path, name, g, lay, tp, lp, up, tower_b, upper, lower):
     ax.set_xlabel("x [mm]")
     ax.grid(True, color="#eeeeee", lw=0.6, zorder=0)
     ax.set_axisbelow(True)
-    ax.text(-x_max - 5, y_bottom + 1.0, f"t = {g['thickness']:g} mm carbon · holes with 0.3 chamfers · "
-            f"edge chamfers {tp['edge_chamfer']:g} mm · screws M3x8 (T1 to T4)", fontsize=8)
+    ax.text(-x_max - 5, y_bottom + 1.0, f"t = {g['thickness']:g} mm carbon · no chamfers · screws M3x8 (T1 to T4)",
+            fontsize=8)
 
-    # section x = 0: wall, root radius and the relief on the back face of the tower
+    # section x = 0: wall, root radius and the bottom edge of the tower above it
     ax2 = fig.add_axes([0.66, 0.5, 0.32, 0.42])
     plane = cq.Face.makePlane(400, 400, cq.Vector(0, 0, 0), cq.Vector(1, 0, 0))
     for solid, fc in ((upper, P.hexcolor("upper")), (tower_b, P.hexcolor("tower_front"))):
@@ -342,7 +333,7 @@ def drawing(path, name, g, lay, tp, lp, up, tower_b, upper, lower):
     ax2.set_ylim(zg - 2.5, zg + 9)
     ax2.set_aspect("equal")
     ax2.grid(True, color="#eeeeee", lw=0.6)
-    ax2.set_title("Section x = 0: relief of the tower at the root radius", fontsize=10)
+    ax2.set_title("Section x = 0: bottom edge of the tower above the root radius", fontsize=10)
     ax2.set_xlabel("y [mm] (outer end to the left)")
     ax2.set_ylabel("height above the parting face [mm]")
     ax2.text(fy - 6.6, zg - 1.9, "tower", fontsize=8, color=P.hexcolor("tower_front"))
@@ -369,7 +360,7 @@ def drawing(path, name, g, lay, tp, lp, up, tower_b, upper, lower):
 
 # ---------------------------------------------------------------- checks
 def edge_distances(g):
-    """Smallest distance from each hole edge to the outline (2D, without chamfers)."""
+    """Smallest distance from each hole edge to the outline (2D)."""
     wire = wire_from_prims(g["outline"]).val()
     return {h["id"]: wire.distance(cq.Vertex.makeVertex(h["x"], h["y"], 0.0)) - hole_d(g, h) / 2
             for h in g["holes"]}
@@ -418,14 +409,16 @@ def generate(name, lp, up, upper, lower):
           f"with the lower bulkhead: {tower_b.intersect(lower).Volume():.4f} mm3")
     contact = tower_b.translate(cq.Vector(0, 0.05, 0)).intersect(upper).Volume() / 0.05
     print(f"    contact area on the wall of the bulkhead: {contact:.0f} mm2")
-    lo_, hi_ = 0.0, 2.0                                     # vertical gap above the block (bisection)
+    lo_, hi_ = 0.0, 2.0                                     # vertical gap above the root radius (bisection)
     for _ in range(12):
         mid = (lo_ + hi_) / 2
         if tower_b.translate(cq.Vector(0, 0, -mid)).intersect(upper).Volume() > 1e-6:
             hi_ = mid
         else:
             lo_ = mid
-    print(f"    gap below the tower (block and root radius of the bulkhead): {lo_:.2f} mm")
+    print(f"    bottom edge {bottom_edge(tp, up):.2f} above the parting face, top of the root radius "
+          f"{up['gear_block_h'] + root_r_tower(up):.2f}; gap below the tower (block and root radius of "
+          f"the bulkhead): {lo_:.2f} mm")
     rod = 0.0
     for sx in (-1, 1):
         env = cq.Solid.makeCylinder(tp["rod_end_clearance_r"], tp["rod_end_depth"],
@@ -434,7 +427,7 @@ def generate(name, lp, up, upper, lower):
     print(f"    space for the rod ends behind the tower (radius {tp['rod_end_clearance_r']:g}, length "
           f"{tp['rod_end_depth']:g}): overlap with the bulkheads {rod:.4f} mm3")
     ed = edge_distances(g)
-    print("    edge distance of the holes (outline without chamfers): "
+    print("    edge distance of the holes: "
           + ", ".join(f"{k} {v:.2f}" for k, v in ed.items() if k[1] == "1") + " mm")
     gaps = thin_gaps(solid)
     print(f"    check for thin slits and walls (faces closer than 0.25 mm): "

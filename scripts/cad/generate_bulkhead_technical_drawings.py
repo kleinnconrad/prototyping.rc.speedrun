@@ -333,9 +333,11 @@ def upper_drawing(pdf_path, png_stem, lp, up, date):
     for z, yy, off in ((4.92, -21.0, 8), (17.8, -12.0, 16), (bb.zmax - zpf, -2.3, 24)):
         linear(ax, S.P((0, ys[0], zpf)), S.P((0, yy, zpf + z)), "v", xo + off, f"{z:.2f}", tside="r")
     linear(ax, S.P((0, bb.ymax, zpf)), S.P((0, 18.0, zpf + up["deck_h"])), "v", S.P((0, bb.ymax, 0))[0] - 8, f"{up['deck_h']:.2f}")
-    rr = up["wall_root_r"]
-    leader(ax, S.P((0, ys[2] - rr * (1 - np.sqrt(0.5)), zpf + 17.8 + rr * (1 - np.sqrt(0.5)))),
-           S.P((0, ys[2], zpf + 17.8)) + (10, 8), f"R{rr:g} (2x)")
+    rt = up.get("wall_root_r_tower", up["wall_root_r"])                # contact face of the shock tower
+    k = 1 - np.sqrt(0.5)
+    leader(ax, S.P((0, ys[2] - rt * k, zpf + 17.8 + rt * k)), S.P((0, ys[2], zpf + 17.8)) + (10, 8), f"R{rt:g}")
+    rr = up["wall_root_r"]                                                   # back face of the wall
+    leader(ax, S.P((0, ys[3] + rr * k, zpf + 17.8 + rr * k)), S.P((0, ys[3], zpf + 17.8)) + (10, 8), f"R{rr:g}")
     iso_inset(fig, f"{OUT}/bulkhead_upper_T410R.stl", ISO_RECT, 125)
     text(ax, (328, 72), "Isometric view (not to scale)", fs=8, color="0.3")
     notes_short(ax, (24, 14))
