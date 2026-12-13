@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.4.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.3.0...v2.4.0) (2026-12-13)
+
+
+### Features
+
+* **cad:** root radius 1.0 on the contact face, 2.0 mm below the tower holes ([a3f44cc](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/a3f44cc84939fdbf8c677c104e46cc9300713316))
+
+
+### Bug Fixes
+
+* **cad:** shock towers sit flush on the wall without a relief ([0dd55db](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/0dd55dba90e7c03be1525911d6449afcb826c35b))
+* **cad:** shock towers without chamfers ([d072502](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/d07250212b10cc5aa884a4fb367563272e95412d))
+
 ## [2.3.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.2.1...v2.3.0) (2026-12-08)
 
 
