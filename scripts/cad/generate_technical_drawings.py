@@ -261,16 +261,16 @@ def parts():
              edge_view=True, material="Carbon plate 3.0 mm", density=1.6, density_txt="carbon",
              quantity="1", tol=GENERAL_CNC, edges="chamfers 0.5 x 45 deg (outline), 0.3 (holes)", status="ordered as carbon plate (2D milling)",
              names=csv_names("cad/speedrun_parts/shock_tower/shock_tower_front_hole_table.csv"), label_names=True,
-             notes=["Ordered as carbon plate, 2D milling. Outline and holes from the DXF file shock_tower_front_T410R_speedrun.dxf; edge chamfers and "
-                    "the relief on the back face (clearance to the root radius of the wall of the upper bulkhead) as in "
-                    "the STEP file (second machining step).", "Hole names as in the hole table of the shock tower."]),
+             notes=["Ordered as carbon plate, 2D milling. Outline and holes from the DXF file shock_tower_front_T410R_speedrun.dxf; edge chamfers "
+                    "as in the STEP file (second machining step). No relief on the back face: the bottom edge lies above the root radius "
+                    "of the wall of the upper bulkhead, the back face sits flush on the wall.", "Hole names as in the hole table of the shock tower."]),
         dict(key="shock_tower_rear", folder="cad/speedrun_parts/shock_tower", step="shock_tower_rear_T410R_speedrun.step",
              stem="shock_tower_rear_T410R_speedrun", title="Speedrun rear shock tower", number="ST-R", flat=True,
              edge_view=True, material="Carbon plate 3.0 mm", density=1.6, density_txt="carbon",
              quantity="1", tol=GENERAL_CNC, edges="chamfers 0.5 x 45 deg (outline), 0.3 (holes)", status="ordered as carbon plate (2D milling)",
              names=csv_names("cad/speedrun_parts/shock_tower/shock_tower_rear_hole_table.csv"), label_names=True,
-             notes=["Ordered as carbon plate, 2D milling. Outline and holes from the DXF file shock_tower_rear_T410R_speedrun.dxf; edge chamfers and "
-                    "the relief on the back face as in the STEP file (second machining step).",
+             notes=["Ordered as carbon plate, 2D milling. Outline and holes from the DXF file shock_tower_rear_T410R_speedrun.dxf; edge chamfers "
+                    "as in the STEP file (second machining step). No relief on the back face (as the front shock tower).",
                     "Hole names as in the hole table of the shock tower."]),
         dict(key="pivot_block_long", folder="cad/generic_parts/pivot_block", step="pivot_block_long_T410R.step",
              stem="pivot_block_long_T410R", title="Pivot block, long (End B, outer)", number="PB-L",
