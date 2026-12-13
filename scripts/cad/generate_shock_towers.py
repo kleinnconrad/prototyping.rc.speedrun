@@ -39,7 +39,7 @@ import cadquery as cq
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from generate_bulkhead_lower import bulkhead_lower, load_params, thin_gaps  # noqa: E402
-from generate_bulkhead_upper import bulkhead_upper  # noqa: E402
+from generate_bulkhead_upper import bulkhead_upper, root_r_tower  # noqa: E402
 from generate_drawing import contour_points  # noqa: E402
 from generate_dxf import build_dxf  # noqa: E402
 from generate_solid import wire_from_prims  # noqa: E402
@@ -85,7 +85,7 @@ def layout(tp, lp, up):
 def bottom_edge(tp, up):
     """Height of the bottom edge: above the top of the root radius of the wall (block plus root
     radius), so that the flat back face clears the radius without a relief."""
-    return up["gear_block_h"] + up.get("wall_root_r", 0.0) + tp["bottom_gap"]
+    return up["gear_block_h"] + root_r_tower(up) + tp["bottom_gap"]
 
 
 def elements(tp, lp, up, lay):
@@ -263,7 +263,7 @@ def drawing(path, name, g, lay, tp, lp, up, tower_b, upper, lower):
     # front view with the bulkhead behind it
     ax = fig.add_axes([0.03, 0.47, 0.6, 0.47])
     hw, xw = lp["body_half_width"], up.get("wall_half_width", lp["body_half_width"])
-    zg, zr, zw = up["gear_block_h"], up["gear_block_h"] + up["wall_root_r"], up["wall_top_h"]
+    zg, zr, zw = up["gear_block_h"], up["gear_block_h"] + root_r_tower(up), up["wall_top_h"]
     zs = up.get("side_step_h", zg)
     ax.add_patch(MPoly([(-hw, zs - 2), (hw, zs - 2), (hw, zs), (xw, zs), (xw, zg), (-xw, zg), (-xw, zs), (-hw, zs)],
                        closed=True, fc=UPPER_FILL, ec=UPPER_EDGE, lw=0.8, ls="--", zorder=1))
@@ -417,7 +417,7 @@ def generate(name, lp, up, upper, lower):
         else:
             lo_ = mid
     print(f"    bottom edge {bottom_edge(tp, up):.2f} above the parting face, top of the root radius "
-          f"{up['gear_block_h'] + up.get('wall_root_r', 0.0):.2f}; gap below the tower (block and root radius of "
+          f"{up['gear_block_h'] + root_r_tower(up):.2f}; gap below the tower (block and root radius of "
           f"the bulkhead): {lo_:.2f} mm")
     rod = 0.0
     for sx in (-1, 1):

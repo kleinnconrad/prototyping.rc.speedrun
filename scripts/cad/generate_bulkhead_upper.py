@@ -12,8 +12,8 @@ heads of the outer screws, a block over the diff and the ring gear, one shock to
 gear block are narrowed to 2 x wall_half_width: side steps beside them give space for the rod
 ends of the camber links behind the shock towers and for the camber link lobes of the towers.
 All outer faces are flat. The edges get the same treatment as the lower part (radii and edge
-chamfers), the root of the shock tower wall a radius (wall_root_r). The only other curved faces
-are the bores and the cavities.
+chamfers), the root of the shock tower wall a radius: wall_root_r_tower on the contact face of the
+shock tower, wall_root_r on the back face. The only other curved faces are the bores and the cavities.
 
 Coordinate system: as for the lower bulkhead (origin at the centre of the 4 bottom holes of
 the lower part on its bottom face, x along the diff axis, +y toward the pinion, +z up).
@@ -205,6 +205,12 @@ def root_fillet_solid(y_face, sign, z_floor, w, rr, rc):
     return sol.intersect(box(-w, w, -BIG, BIG, z_floor - 1, z_floor + rr + 1)).clean()
 
 
+def root_r_tower(up):
+    """Root radius of the shock tower wall on the contact face of the shock tower (wall_root_r_tower,
+    otherwise wall_root_r)."""
+    return up.get("wall_root_r_tower", up.get("wall_root_r", 0.0))
+
+
 _OUTER_SHAPES = {}
 
 
@@ -221,14 +227,13 @@ def outer_shape_upper(lp, up):
             return f.BoundingBox().zmax <= zc + 1e-6     # parting face
 
         body = round_outside_corners(outer_body_upper(lp, up), lp.get("outside_corner_r", 0.0), joint)
-        rr = up.get("wall_root_r", 0.0)
-        if rr > 0:
-            fy, wt, zg = up["tower_face_y"], up["wall_t"], zc + up["gear_block_h"]
-            s = body.val()
-            for y_face, sign in ((fy, 1), (fy + wt, -1)):
+        fy, wt, zg = up["tower_face_y"], up["wall_t"], zc + up["gear_block_h"]
+        s = body.val()
+        for y_face, sign, rr in ((fy, 1, root_r_tower(up)), (fy + wt, -1, up.get("wall_root_r", 0.0))):
+            if rr > 0:
                 s = s.fuse(root_fillet_solid(y_face, sign, zg, up.get("wall_half_width", lp["body_half_width"]),
                                              rr, lp.get("outside_corner_r", 0.0))).clean()
-            body = cq.Workplane().add(s)
+        body = cq.Workplane().add(s)
         body = round_inside_corners(body, lp.get("inside_corner_r", 0.0), zc)
         _OUTER_SHAPES[key] = chamfer_outside_edges(body, lp.get("edge_chamfer", 0.0), joint)
     return _OUTER_SHAPES[key]
@@ -303,7 +308,7 @@ def main():
     long_corners = [e for e in concave_vertical_edges(s[0]) if e.Length() > 1.0]
     print(f"  vertical inside corners without radius (longer than 1 mm): {len(long_corners)}")
     print("\n".join(edge_report(*outer_shape_upper(lp, up)[1:])))
-    ref = bulkhead_upper(without_edge_treatment(lp), dict(up, wall_root_r=0.0)).val()
+    ref = bulkhead_upper(without_edge_treatment(lp), dict(up, wall_root_r=0.0, wall_root_r_tower=0.0)).val()
     ok, lines = functional_check(s[0], ref, voids_upper(lp, up, keepouts=False), lp["inside_corner_r"],
                                  keepouts_upper(lp, up))
     print("\n".join(lines))
