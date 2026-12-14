@@ -1,6 +1,6 @@
 # 1:10 onroad RC car for speeds over 130 km/h (with potential for 200 km/h on 4S setup)
 
-The speedrun chassis is designed for speeds over at least 130 km/h (for the beginning on 3S). As soon as the central drive shaft support is installed the car should be ready. My assumption is that the car should be able to hit 200 km/h (with a 4S setup - which needs to be proven ofc). The remaining obstacle - apart from the central driveshaft support - is a suitable track.
+The speedrun chassis is designed for speeds over at least 130 km/h (for the beginning on 3S). The central driveshaft support is installed and works, so the car is ready. My assumption is that the car should be able to hit 200 km/h (with a 4S setup - which needs to be proven ofc). The remaining obstacle is a suitable track.
 
 If you really want to go mad there is a **dual motor mount** design in /studies.
 
@@ -48,7 +48,7 @@ The car on the pictures has the custom chassis plate, top brace, front splitter 
 | [Speedrun front splitter plate (closed plate under the front of the body)](cad/speedrun_parts/front_splitter) | 1 | $\color{green}\checkmark$ Verified; manufactured; works well in the car | Carbon plate (2D milling) | 43&nbsp;g |
 | [Mounting plate of the speedrun front splitter](cad/speedrun_parts/front_splitter) | 1 | $\color{green}\checkmark$ Verified; manufactured; works well in the car | Carbon plate (2D milling) | 10&nbsp;g |
 | [Speedrun battery tray (LiPo Absima GreenHorn 3S 5000 hardcase)](cad/speedrun_parts/battery_tray) | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | 24&nbsp;g |
-| [Centre shaft support with its split sleeve (ball bearing 6700ZZ at mid-span of the centre driveshaft)](cad/speedrun_parts/shaft_support) | 1 | $\color{gold}\blacktriangle$ New design (2026-12-06); hole positions and shaft axis from verified parts; ordered as MJF 3D print in nylon PA12 (owner, 2026-12-06), not tested yet | MJF 3D print (nylon PA12) | 7.8&nbsp;g |
+| [Centre shaft support (ball bearing 6700ZZ at mid-span of the centre driveshaft)](cad/speedrun_parts/shaft_support) | 1 | $\color{green}\checkmark$ Verified; FDM print (PETG) of the owner with O-rings and shrink tube instead of the split sleeve, works well in the car at full throttle (owner, 2026-12-14) | MJF 3D print (nylon PA12) | 7.8&nbsp;g |
 | **Total** | | | | **390&nbsp;g** |
 
 **Generic parts** (own design, partly based on the T410R; manufactured or potentially manufactured; not in the mass total; directories in `cad/generic_parts`):
@@ -89,6 +89,10 @@ The car on the pictures has the custom chassis plate, top brace, front splitter 
 
 * Test car (owner, 2026-11-24): the bulkheads, the shock towers, the C-hubs, the steering knuckles and the rear hub carriers are installed in a test car first. The chassis plate, the top brace and the front splitter go directly into the speedrun car. The C-hubs, the knuckles and the hub carriers are ordered as MJF 3D prints (nylon PA12) as test parts; their final material is defined after the test. The battery tray is ordered as MJF 3D print (nylon PA12).
 * The assembly is available as a STEP file (`cad/assembly/speedrun_chassis_T410R.step`).
+
+**Centre driveshaft support:** Without a support, the centre driveshaft runs in the range of its first bending critical speed at high rpm and oscillates (see [error log](testing/error_list/error_log.md), no. 10). The [centre shaft support](cad/docs/shaft_support.md) holds a ball bearing at mid-span of the shaft and is screwed to the chassis plate with 2 screws M3. The support in the car is printed in PETG on a home FDM printer. Instead of the printed split sleeve, O-rings fixed with shrink tube fill the gap between the shaft and the bearing. The O-rings are elastic and absorb residual vibrations. Result of the test at full throttle (owner, 2026-12-14): the shaft does not oscillate and the vibrations are strongly reduced.
+
+<img src="photos/rc_car_speedrun_centre_shaft_support.jpg" alt="Centre shaft support (white, PETG) with the ball bearing at mid-span of the centre driveshaft, between the battery tray and the speed controller" width="60%">
 
 ## Latest setup overview
 
@@ -197,7 +201,7 @@ This section documents the findings from previous tests & speedruns in 1:10 scal
 | ![modification][badge-modification] | Motor cooling | The motor cooling was removed. The motor does not heat up significantly during speedruns and drives the final drive ratio of 3.91 without problems. A fan is mounted for visual reasons only and is not required for cooling. |
 | ![modification][badge-modification] | Centre driveshaft | An O-ring was inserted into the front cup joint of the centre driveshaft. It shortens and dampens the longitudinal play of the shaft. This is intended to mitigate the oscillation (whipping) of the centre driveshaft at high rpm (see [error log](testing/error_list/error_log.md), no. 10). |
 | ![modification][badge-modification] | Cup joints (centre driveshaft) | The pins and the O-rings of the cup joints of the centre driveshaft must be secured with shrink tubing. Otherwise the pins fly out at high rpm. |
-| ![modification][badge-modification] | Centre shaft support | The centre driveshaft needs a support in the middle to prevent excessive oscillation at high rpm (see [centre shaft support](cad/speedrun_parts/shaft_support)). |
+| ![modification][badge-modification] | Centre shaft support | The centre driveshaft needs a support in the middle to prevent excessive oscillation at high rpm. A support with a ball bearing at mid-span is installed; at full throttle the shaft does not oscillate (see [centre shaft support](cad/speedrun_parts/shaft_support)). |
 
 </details>
 
