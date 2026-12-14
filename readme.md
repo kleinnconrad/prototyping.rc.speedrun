@@ -22,10 +22,11 @@ The car on the pictures has the custom chassis plate, top brace, front splitter 
 
 ## Table of contents
 * [Speedrun chassis design](#speedrun-chassis-design)
+* [Centre driveshaft support](#centre-driveshaft-support)
 * [Latest setup overview](#latest-setup-overview)
 * [Artefacts (ADR, specs, setup sheets)](#artefacts-adr-specs-setup-sheets)
 * [Learnings & modifications](#learnings--modifications)
-* [Gearing calculations](#gearing-calculations)
+* [Gearing calculation](#gearing-calculation)
 * [Follow-up project: Telemetry system](#follow-up-project-telemetry-system)
 * [Copyright](#copyright)
 
@@ -90,7 +91,8 @@ The car on the pictures has the custom chassis plate, top brace, front splitter 
 * Test car (owner, 2026-11-24): the bulkheads, the shock towers, the C-hubs, the steering knuckles and the rear hub carriers are installed in a test car first. The chassis plate, the top brace and the front splitter go directly into the speedrun car. The C-hubs, the knuckles and the hub carriers are ordered as MJF 3D prints (nylon PA12) as test parts; their final material is defined after the test. The battery tray is ordered as MJF 3D print (nylon PA12).
 * The assembly is available as a STEP file (`cad/assembly/speedrun_chassis_T410R.step`).
 
-**Centre driveshaft support:** Without a support, the centre driveshaft runs in the range of its first bending critical speed at high rpm and oscillates (see [error log](testing/error_list/error_log.md), no. 10). The [centre shaft support](cad/docs/shaft_support.md) holds a ball bearing at mid-span of the shaft and is screwed to the chassis plate with 2 screws M3. The support in the car is printed in PETG on a home FDM printer. Instead of the printed split sleeve, O-rings fixed with shrink tube fill the gap between the shaft and the bearing. The O-rings are elastic and absorb residual vibrations. Result of the test at full throttle (owner, 2026-12-14): the shaft does not oscillate and the vibrations are strongly reduced.
+## Centre driveshaft support
+Without a support, the centre driveshaft runs in the range of its first bending critical speed at high rpm and oscillates (see [error log](testing/error_list/error_log.md), no. 10). The [centre shaft support](cad/docs/shaft_support.md) holds a ball bearing at mid-span of the shaft and is screwed to the chassis plate with 2 screws M3. The support in the car is printed in PETG on a home FDM printer. Instead of the printed split sleeve, O-rings fixed with shrink tube fill the gap between the shaft and the bearing. The O-rings are elastic and absorb residual vibrations. Result of the test at full throttle (owner, 2026-12-14): the shaft does not oscillate and the vibrations are strongly reduced.
 
 <img src="photos/rc_car_speedrun_centre_shaft_support.jpg" alt="Centre shaft support (white, PETG) with the ball bearing at mid-span of the centre driveshaft, between the battery tray and the speed controller" width="60%">
 
