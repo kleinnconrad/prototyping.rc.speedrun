@@ -6,12 +6,13 @@ Part of the [CAD documentation](../readme.md).
 * [Purpose of the centre shaft support](#purpose-of-the-centre-shaft-support)
 * [Design of the centre shaft support](#design-of-the-centre-shaft-support)
 * [Purchased parts and assembly](#purchased-parts-and-assembly)
+* [Installation and test in the car](#installation-and-test-in-the-car)
 * [Checks of the centre shaft support](#checks-of-the-centre-shaft-support)
 * [Files and open points of the centre shaft support](#files-and-open-points-of-the-centre-shaft-support)
 
 * **Author:** [@kleinnconrad](https://github.com/kleinnconrad)
-* **Description:** Support of the [centre driveshaft](drive_line.md) with one ball bearing at mid-span. Bridge on the top face of the speedrun chassis plate, fixed with 2 countersunk screws M3x12 from below through H16 and H20 (owner: both holes are free). MJF 3D print in nylon PA12.
-* **Status:** $\color{gold}\blacktriangle$ New design (2026-12-06). The hole positions and the shaft axis are taken from verified parts (chassis plate, lower bulkhead). The support and the 2 halves of the split sleeve are ordered as MJF 3D print in nylon PA12, the ball bearing 10 x 15 x 4 mm is ordered (owner, 2026-12-06). Not tested in the car. The bearing over the fixed pin of the shaft is to be tested when the bearing arrives (see [open points](#files-and-open-points-of-the-centre-shaft-support)).
+* **Description:** Support of the [centre driveshaft](drive_line.md) with one ball bearing at mid-span. Bridge on the top face of the speedrun chassis plate, fixed with 2 countersunk screws M3x12 from below through H16 and H20 (owner: both holes are free). Drawing: MJF 3D print in nylon PA12; the part in the car is an FDM print in PETG (owner, 2026-12-14).
+* **Status:** $\color{green}\checkmark$ Verified (owner, 2026-12-14). FDM print in PETG on the home printer of the owner, installed in the car with O-rings and shrink tube on the shaft instead of the split sleeve. Test at full throttle: the centre driveshaft does not oscillate and the vibrations are strongly reduced (see [installation and test in the car](#installation-and-test-in-the-car)). The hole positions and the shaft axis are taken from verified parts (chassis plate, lower bulkhead).
 
 ## Purpose of the centre shaft support
 * The owner reports vibration and oscillation of the centre driveshaft under strong acceleration and at high speed.
@@ -51,27 +52,37 @@ Part of the [CAD documentation](../readme.md).
 * **Sleeve with 2 O-rings:** the O-rings in the grooves hold the two halves on the shaft. Their outer diameter on the sleeve (approx. 11 mm) is larger than the bore of the bearing, so the bearing stays on its seat.
 * **Height error:** the ball ends of the shaft have a radial clearance in the cup joints (0.665 mm in the model). A height error of the support of a few tenths of a millimetre does not bend the shaft.
 * **Strength:** the forces at the bearing are small (estimate: 20 to 50 N). At 50 N the stress in the ring of the upright is below 3 MPa; the tensile strength of HP PA12 is approx. 48 MPa. A side load of 50 N toward the battery tips the part over the left edge of the bar and loads each screw with approx. 110 N; 5.7 mm of thread M3 in PA12 carry approx. 600 N (estimate with a shear strength of 25 MPa).
-* **Stiffness (hand calculation and curved beam model, modulus of elasticity 1700 MPa, not measured):** ring of the upright: approx. 1100 N/mm for a side load and approx. 1500 N/mm for a vertical load (with a wall of 2.4 mm: approx. 400 and 700 N/mm). Bar: a side load toward the battery is carried by the torsion of the bar between the 2 screws, approx. 600 N/mm (bar 12.5 x 12.0 mm; with a bar of 7.5 x 9.5 mm: approx. 170 N/mm); toward the servo more than 1000 N/mm. O-ring seat: approx. 100 to 150 N/mm until the bearing touches the bore after 0.1 mm. In series for small movements: approx. 85 N/mm, a critical speed of approx. 1.4 times the shaft speed at 130 km/h; with the bearing in contact with the bore approx. 390 N/mm and 2.4 times.
-* **Temperature:** the heat deflection temperature of HP PA12 is approx. 95 °C at 1.82 MPa and approx. 175 °C at 0.45 MPa (data sheet of the manufacturer). The stiffness of PA12 decreases with temperature. Heat sources near the support: the friction of the bearing and the motor. The motor is not modelled; its distance to the support (approx. 10 mm to the bar) is not checked.
-* **Manufacturing:** MJF 3D print, bottom face down. [Technical drawing](../speedrun_parts/shaft_support/readme.md).
+* **Stiffness (hand calculation and curved beam model, modulus of elasticity 1700 MPa, not measured):** ring of the upright: approx. 1100 N/mm for a side load and approx. 1500 N/mm for a vertical load (with a wall of 2.4 mm: approx. 400 and 700 N/mm). Bar: a side load toward the battery is carried by the torsion of the bar between the 2 screws, approx. 600 N/mm (bar 12.5 x 12.0 mm; with a bar of 7.5 x 9.5 mm: approx. 170 N/mm); toward the servo more than 1000 N/mm. O-ring seat: approx. 100 to 150 N/mm until the bearing touches the bore after 0.1 mm. In series for small movements: approx. 85 N/mm, a critical speed of approx. 1.4 times the shaft speed at 130 km/h; with the bearing in contact with the bore approx. 390 N/mm and 2.4 times. In the car the O-rings on the shaft (instead of the split sleeve) add a further elastic layer in series: the stiffness is lower than calculated here (not calculated).
+* **Temperature:** the heat deflection temperature of HP PA12 is approx. 95 °C at 1.82 MPa and approx. 175 °C at 0.45 MPa (data sheet of the manufacturer). The stiffness of PA12 decreases with temperature. PETG (part in the car): glass transition temperature approx. 80 °C (typical value, not from the data sheet of the filament used). Heat sources near the support: the friction of the bearing and the motor. The motor is not modelled; its distance to the support (approx. 10 mm to the bar) is not checked.
+* **Manufacturing:** MJF 3D print, bottom face down. [Technical drawing](../speedrun_parts/shaft_support/readme.md). The part in the car is an FDM print in PETG (owner, 2026-12-14). The values of strength, stiffness and temperature above are for PA12.
 
 ## Purchased parts and assembly
 | Part | Quantity | Note |
 |:---|---:|:---|
-| Ball bearing 6700ZZ (also sold as 6700-2Z, 61700-2Z or by its size 10 x 15 x 4 mm), metal shields on both sides | 1 | Ordered (owner, 2026-12-06). Size of the diff bearings of the car. Limiting speed: see the open points |
+| Ball bearing 6700ZZ (also sold as 6700-2Z, 61700-2Z or by its size 10 x 15 x 4 mm), metal shields on both sides | 1 | Installed in the car (owner, 2026-12-14). Size of the diff bearings of the car. Limiting speed: see the open points |
 | O-ring 15 x 1 mm (NBR 70) | 1 | In the groove of the upright |
 | O-ring 7 x 1.5 mm (NBR 70) | 2 | In the grooves of the sleeve |
-| Split sleeve, print of `shaft_support_sleeve_half` | 2 halves | Ordered with the support as MJF 3D print in nylon PA12 (owner, 2026-12-06) |
+| Split sleeve, print of `shaft_support_sleeve_half` | 2 halves | Ordered with the support as MJF 3D print in nylon PA12 (owner, 2026-12-06). Not used in the car: O-rings with shrink tube instead (owner, 2026-12-14) |
 | Countersunk screw M3x12 | 2 | From below through H16 and H20 |
 
 * The pins of the shaft are fixed and 9.8 mm long (owner). The bearing is pushed over a pin. The gap to the shaft (6.0 mm, 2.0 mm per side) is filled by the split sleeve.
-* Not suitable as a filler between the shaft and the bearing: heat-shrink tubing (2.0 mm per side require several layers, the roundness is not controlled), O-rings as the only filler (a second elastic layer in series with the O-ring of the upright) and adhesive tapes (wound tape has a step at its start and its end and is therefore eccentric; foam and fabric tapes are soft and their adhesive creeps when warm).
-* Order of the assembly:
+* Filler between the shaft and the bearing in the car: O-rings fixed with shrink tube instead of the split sleeve (owner, 2026-12-14; see [installation and test in the car](#installation-and-test-in-the-car)). The design rated O-rings as the only filler as not suitable (a second elastic layer in series with the O-ring of the upright); the test at full throttle shows no oscillation of the shaft with this filler.
+* Not suitable as a filler between the shaft and the bearing (assessment of the design, not tested): heat-shrink tubing alone (2.0 mm per side require several layers, the roundness is not controlled) and adhesive tapes (wound tape has a step at its start and its end and is therefore eccentric; foam and fabric tapes are soft and their adhesive creeps when warm).
+* Order of the assembly with the split sleeve (design; in the car steps 3 and 4 are replaced by the O-rings with shrink tube):
   1. Tap the 2 blind holes M3 to a depth of 10 mm. Put the O-ring 15 x 1 into the groove of the upright and push the bearing into the O-ring along the bore axis (through the trough of the bar).
   2. Take the shaft out of the car. Push the support with the bearing over one end of the shaft to mid-span. Push one O-ring 7 x 1.5 over each end of the shaft (stretched over the pin).
   3. Lay the 2 halves of the sleeve on the shaft beside the bearing and push them into the bearing until the bearing sits on the seat between the grooves.
   4. Roll one O-ring into each groove of the sleeve.
   5. Install the shaft and fix the support with the 2 screws from below. Do not overtighten the screws (thread in PA12). Check the screws after the first runs.
+
+## Installation and test in the car
+![Centre shaft support (white, PETG) with the ball bearing at mid-span of the centre driveshaft, between the battery tray and the speed controller](../../photos/rc_car_speedrun_centre_shaft_support.jpg)
+
+* **Print:** FDM print in PETG on the home printer of the owner (instead of the MJF print in nylon PA12 of the drawing). The print settings are not documented.
+* **Filler between the shaft and the bearing:** O-rings on the shaft, fixed with shrink tube (owner), instead of the split sleeve. The O-rings fill the gap of 2.0 mm per side between the shaft (6.0 mm) and the bore of the bearing (10.0 mm). They are elastic and absorb residual vibrations of the shaft.
+* **Bearing:** ball bearing 6700ZZ (10 x 15 x 4 mm) in the upright. The support with the bearing is installed on the shaft with its fixed pins.
+* **Test (owner, 2026-12-14):** full throttle. The centre driveshaft does not oscillate any more and the vibrations are strongly reduced.
+* **CAD model:** the model, the drawing and the assembly still show the design with the split sleeve and the material nylon PA12 (MJF). The O-rings and the shrink tube on the shaft are not modelled.
 
 ## Checks of the centre shaft support
 Results of `generate_shaft_support.py`:
@@ -104,7 +115,7 @@ All files are stored in the directory `/speedrun_parts/shaft_support` and are ge
 | `shaft_support_speedrun_technical_drawing.pdf` and the PNG files | Technical drawing (A3, 3 sheets) |
 
 Open points:
-* Bearing over the pin: a pin of 2.0 x 9.8 mm (owner, measured several times with a caliper) with sharp ends has 10.002 mm over its corners. The bore of the bearing is 10.000 mm with a tolerance of 0 to -0.008 mm. The bearing passes only if the ends of the pin are chamfered or rounded and the pin is not longer than measured. The print and the bearing are ordered: push the bearing over the pin when it arrives. If it does not pass, the ends of the pin are chamfered by approx. 0.1 mm, or the part is changed to the bearing 6701ZZ (12 x 18 x 4 mm) and printed again.
+* Sizes of the O-rings and of the shrink tube on the shaft (car): not documented.
 * Limiting speed of the bearing: the listed values of the size 6700 differ between suppliers and versions (15,000 to 17,000 rpm for shielded bearings, 42,000 rpm for an open bearing). The shaft speed at 130 km/h is 26,600 rpm. The bearing is therefore run with light oil instead of grease (wash out the grease, 1 to 2 drops of bearing oil, repeat regularly). The load on the bearing is small. Not tested: check the temperature of the bearing after the first runs.
 * Length of the fixed pins: 9.8 mm (owner). The cup joints of the model have an outer diameter of 9.7 mm, so the pin ends reach 0.05 mm beyond them in the model.
 * Shaft: the specification names a solid or a hollow rod, depending on the batch. The critical speeds are calculated for a solid rod. A hollow rod has a higher critical speed without support. The mass shows it: a solid aluminium rod of this size has approx. 13 g.
@@ -112,4 +123,4 @@ Open points:
 * O-ring seat: the squeeze of the O-ring 15 x 1 mm is 0.15 mm, which is less than the tolerance of the print. Check after the print that the O-ring holds the bearing without play; if not, the diameter of the groove is adjusted.
 * Stiffness of the support with the O-ring seat: hand calculation, not measured.
 * The assembly (`speedrun_chassis_T410R.step`) contains the support, the bearing and the sleeve. The 3 O-rings and the 2 screws are not modelled.
-* Ordered as MJF 3D print in nylon PA12 (owner, 2026-12-06). Not tested in the car.
+* Verified in the car with an FDM print in PETG and O-rings with shrink tube on the shaft (owner, 2026-12-14). The MJF print in nylon PA12 and the split sleeve are not tested in the car.
