@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.4.0...v3.0.0) (2026-12-14)
+
+
+### Features
+
+* centre shaft support verified in the car ([c1f540b](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/c1f540b3f39bcac266366f55748c66f49e7c5bd9))
+
 ## [2.4.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.3.0...v2.4.0) (2026-12-13)
 
 
