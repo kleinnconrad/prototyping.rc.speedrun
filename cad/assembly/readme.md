@@ -21,7 +21,7 @@
 | Overall length | 421.1 mm | Sway bar holder (End B) to front splitter plate (End A) |
 | Overall width | 203.5 mm | Front splitter plate |
 | Width of the chassis plate | 200.0 mm | Chassis plate |
-| Overall height | 61.6 mm | Bottom face of the chassis plate to the top of the rear shock tower |
+| Overall height | 61.5 mm | Bottom face of the chassis plate to the top of the rear shock tower |
 | Wheelbase | 257.5 mm | Axle axes at the outer faces of the hex hubs |
 | Front overhang | 122.8 mm | Front axle axis to the front splitter plate |
 | Rear overhang | 40.8 mm | Rear axle axis to the sway bar holder |
