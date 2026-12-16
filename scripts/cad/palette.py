@@ -1,7 +1,7 @@
 """Colour scheme of the CAD pictures: blue and grey shades only (owner, 2026-11-20).
 
 One colour per group of parts, the same in all pictures (running gear, drive line, bulkheads, shock towers,
-battery tray, front splitter, studies) and in the assembly STEP file. The assembly picture is a rendered picture
+battery tray, front splitter) and in the assembly STEP file. The assembly picture is a rendered picture
 with its own materials (render_speedrun_assembly.py; owner, 2026-12-05). Values are sRGB from 0 to 1. Annotations
 (dimensions, labels, markers of new or closed holes) and the red and black battery wires (plus and minus) keep their
 own colours.
@@ -44,11 +44,10 @@ PARTS = {
     # further groups of single pictures
     "gear": (0.5, 0.56, 0.66),            # ring gear, spur gear, pinions
     "bearing": (0.62, 0.64, 0.68),
-    "motor": (0.27, 0.42, 0.62),          # motor can (studies)
+    "motor": (0.27, 0.42, 0.62),          # motor can
     "motor_end": (0.62, 0.64, 0.68),
-    "esc": (0.36, 0.6, 0.9),              # speed controller (studies)
+    "esc": (0.36, 0.6, 0.9),              # speed controller
     "receiver": (0.62, 0.79, 0.95),
-    "study": (0.12, 0.42, 0.82),          # new part of a study (for example the dual motor mount)
     "wire": (0.5, 0.52, 0.56),            # motor wires
     "signal": (0.12, 0.42, 0.82),         # signal cables
     "print_a": (0.27, 0.42, 0.62),        # pieces of a test print

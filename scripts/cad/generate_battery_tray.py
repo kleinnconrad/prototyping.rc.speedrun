@@ -176,8 +176,7 @@ def distance(a, b):
 
 def check(own):
     """Overlap with the assembly, smallest distances to the neighbours, left steering over the full angle."""
-    sys.path.insert(0, "cad/studies/dual_motor")
-    from generate_dual_motor_study import read_assembly
+    from step_assembly import read_assembly
     import generate_running_gear as G
     own_names = ("speedrun_battery_tray", "battery_Absima", "velcro_straps")                  # the tray itself in the assembly
     asm = [(nm, s) for nm, s, _ in read_assembly(ASSEMBLY) if not nm.startswith(own_names)]
@@ -233,8 +232,7 @@ def drawing(own, path=DRAWING):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from mesh_views import subdivide, draw_mesh, iso_basis
-    sys.path.insert(0, "cad/studies/dual_motor")
-    from generate_dual_motor_study import read_assembly
+    from step_assembly import read_assembly
     p = load_params(PARAMS)
     g = layout(p)
     keep = ("chassis_plate", "speedrun_top_brace", "centre_driveshaft", "cup_joint_End_B", "motor_mount", "spur_gear",

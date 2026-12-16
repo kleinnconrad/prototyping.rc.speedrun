@@ -13,8 +13,7 @@ the parts below them:
   distance of the spur gear and the pinion of the latest setup sheet (48 dp). After a change of the motor size in a
   setup sheet, run this script again.
 * ESC (Hobbywing QuicRun WP 10BL120 G2, 52.8 x 39.8 x 38.2 mm with the fan shroud): crosswise behind the motor on the
-  right side, at the position of the electronics picture of the dual motor study
-  (cad/studies/dual_motor/generate_dual_motor_electronics.py: "as on the car").
+  right side, inner end beside the top brace, face toward the motor ("as on the car").
 
 Views (all coordinates in mm in the frame of the chassis plate: x to the right side of the car, y toward End A
 (front), z up from the bottom face of the chassis plate):
@@ -55,7 +54,7 @@ BATTERY = "battery_"
 GEAR_PITCH_DP = 48
 PLATE_TOP = 2.0
 ESC = (52.8, 39.8, 38.2)    # Hobbywing QuicRun WP 10BL120 G2: length (x), width (y), height (z), manufacturer data
-ESC_X0, ESC_Y0 = 9.5, 129.4  # inner end beside the top brace, face toward the motor (dual motor electronics picture)
+ESC_X0, ESC_Y0 = 9.5, 129.4  # inner end beside the top brace, face toward the motor
 FAN = 36.0, 8.2             # fan shroud on the top of the ESC: square side, height
 
 # View: direction toward the viewer, paper x axis, and the map from the paper coordinates (u, v) to the stored

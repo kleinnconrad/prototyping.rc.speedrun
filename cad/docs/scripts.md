@@ -45,6 +45,7 @@ The directory `scripts/cad` contains the Python scripts that generate the CAD fi
 | `technical_drawing.py` | – (module) | Helpers of the technical drawings: projection with hidden line removal, sections, dimensions, hole finder (cylinders and countersinks along any axis), hole table, title block | cadquery, matplotlib |
 | `mesh_views.py` | None | Helper module: shaded views of STL files and assemblies, used by the drawing scripts of the bulkheads | matplotlib |
 | `palette.py` | None | Helper module: colour scheme of the CAD pictures (blue and grey shades, one colour per group of parts), used by the picture scripts | – |
+| `step_assembly.py` | Assembly STEP file | Helper module: parts of an assembly STEP file with name, shape and colour, used by the checks and pictures of the centre shaft support and the battery tray | cadquery, OCP |
 
 ## Regenerating the files
 The following commands regenerate the files of the speedrun chassis plate in this order:

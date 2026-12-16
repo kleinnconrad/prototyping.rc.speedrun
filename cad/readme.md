@@ -28,7 +28,6 @@ This directory contains the CAD model of the 1:10 onroad speedrun car (based on 
 | `speedrun_parts` | Speedrun chassis plate, speedrun top brace, bulkheads, shock towers, front splitter, battery tray, centre shaft support |
 | `generic_parts` | Further own parts: drive line, pivot blocks, wishbones, running gear |
 | `assembly` | Assembly of the speedrun chassis (STEP) and assembly drawing |
-| `studies` | Design studies that are not part of the build, one subdirectory with a readme per study |
 | `3d_print_fdm` | STL files of FDM printed parts for the car and a maintenance stand |
 | `docs` | Documentation of the parts, the assembly and the scripts |
 
@@ -53,7 +52,6 @@ The directory of each part contains its STEP, STL and DXF files, its parameter f
 | Wishbones | [Wishbones](docs/wishbones.md) |
 | Running gear (C-hubs, knuckles, hub carriers, steering, servo mount, dampers) | [Running gear](docs/running_gear.md) |
 | Scripts and their inputs and outputs | [Scripts](docs/scripts.md) |
-| Design studies | [Dual motor](studies/dual_motor/readme.md), [rear fork carrier](studies/rear_fork_carrier/readme.md), [closed chassis plate](studies/chassis_plate_closed/readme.md) |
 
 The technical drawings of a part are shown in the readme of its directory.
 

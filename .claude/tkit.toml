@@ -49,7 +49,7 @@ summary = ["support:", "edge treatment", "blind hole", "relief", "fixed pin", "r
 inputs = [
     "scripts/cad/generate_shaft_support.py", "scripts/cad/generate_battery_tray.py", "scripts/cad/generate_driveshaft.py",
     "scripts/cad/generate_bulkhead_lower.py", "scripts/cad/edge_treatment.py", "scripts/cad/mesh_views.py", "scripts/cad/palette.py",
-    "cad/studies/dual_motor/generate_dual_motor_study.py",
+    "scripts/cad/step_assembly.py",
     "cad/speedrun_parts/shaft_support/shaft_support_parameters.json", "cad/speedrun_parts/battery_tray/battery_tray_parameters.json",
     "cad/generic_parts/driveshaft/driveshaft_parameters.json", "cad/speedrun_parts/bulkhead/bulkhead_lower_parameters.json",
     "cad/speedrun_parts/chassis/chassis_plate_speedrun_wide_motor10/chassis_plate_speedrun_wide_motor10_geometry.json",

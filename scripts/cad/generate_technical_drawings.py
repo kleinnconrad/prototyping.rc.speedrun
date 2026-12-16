@@ -425,32 +425,6 @@ def parts():
                     "(the posts stand on this plate).",
                     "Screws: countersunk screws M3x8 from below, hex nuts M3 on this plate (10 screws, 8 nuts; the "
                     "screws of the body posts end in the posts)."]),
-        dict(key="dual_motor_mount", folder="cad/studies/dual_motor", step="dual_motor_mount_study.step",
-             stem="dual_motor_mount_study", title="Dual motor mount (study)", number="DM-M", material="EN AW-7075-T6",
-             density=2.81, density_txt="7075", quantity="1", tol=GENERAL_CNC, edges=EDGES_BREAK,
-             status="study, not part of the build",
-             view_callouts=[("F", (0.0, 0.0, 17.2 - 5.3), "U-notch 10.6 (bearing 5x10x4)", (2, 46.2)),
-                            ("F", (23.8, 0.0, 17.2 + 6.5), "long holes 13.0 (motor shafts, 2x)", (16, 31.0)),
-                            ("F", (25.0, 0.0, 28.4 + 1.6), "long holes 3.2 (motor screws, 4x)", (44, 10.5))],
-             notes=["Study (not part of the build): the verified motor mount (drawing RC-SR-MM) with the tall part "
-                    "mirrored to the left side instead of the hook beside the bearing seat; frame of the motor mount "
-                    "(x = 0 pinion axis, y = 0 middle of the plate, z = 0 bottom face).",
-                    "U-shaped notch 10.6 wide for the bearing 5x10x4 of the rear pinion shaft, lip 1.0 wide (opening Ø8.0); "
-                    "cap (drawing RC-SR-MM-C) and its 2 screws M3x18 unchanged.",
-                    "Threads M3 from below for the screws through the holes H09, H10 and H37 of the chassis plate (study)."]),
-        dict(key="chassis_plate_dual_motor", folder="cad/studies/dual_motor", step="chassis_plate_dual_motor_study.step",
-             stem="chassis_plate_dual_motor_study", title="Chassis plate for the dual motor setup (study)", number="CP-DM",
-             flat=True, rotate=True, material="EN AW-6082-T6, plate 2.0 mm", density=2.70, density_txt="6082",
-             quantity="1", tol=GENERAL_CNC, edges="edges broken 0.1 to 0.2", status="study, not part of the build",
-             names=chassis_names("cad/studies/dual_motor/chassis_plate_dual_motor_study_geometry.json"), label_names=True,
-             end_labels=("End B (rear)", "End A (front)"),
-             notes=["Study (not part of the build): the speedrun chassis plate (wide) with the longer motor window "
-                    "(drawing RC-SR-CP), with the right motor window mirrored to the left side (x = -40.06 to -16.59, "
-                    "y = 65.63 to 128.90, corner radius 3.0) and the new hole H37 (H09 mirrored, x = -45.33).",
-                    "The holes H11, H12, H14 and H15 are closed (H12 and H15 lie in the new window, the countersinks of "
-                    "H11 and H14 would open into it).",
-                    "Countersinks Ø6.2 x 90 deg on the bottom face for countersunk screws M3 (ISO 10642). Hole names as "
-                    "in the geometry data of the plate (study)."]),
         dict(key="wishbone_front", folder="cad/generic_parts/wishbone", step="wishbone_front_T410R.step", stem="wishbone_front_T410R",
              title="Front wishbone (used on both sides)", number="WB-F",
              dims=[("T", (0, -16.5, 0), (51.7, -16.5, 0), "h", "below", "51.70 (axis to axis)")], material="Nylon PA12 (MJF 3D print)",

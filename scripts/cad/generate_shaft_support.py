@@ -284,8 +284,7 @@ def check(p, own, full=True):
     if not full:
         print("checks:", "passed" if ok else "failed", "(without the assembly)")
         return ok
-    sys.path.insert(0, "cad/studies/dual_motor")
-    from generate_dual_motor_study import read_assembly
+    from step_assembly import read_assembly
     asm = [(nm, s) for nm, s, _ in read_assembly(ASSEMBLY) if not nm.endswith("centre_shaft_support")]   # without the own parts
     names = dict(asm)
     # bearing axis on the axis of the centre driveshaft
@@ -327,8 +326,7 @@ def drawing(p, own, path=DRAWING):
     import matplotlib.pyplot as plt
     from mesh_views import subdivide, draw_mesh, iso_basis
     import palette as P
-    sys.path.insert(0, "cad/studies/dual_motor")
-    from generate_dual_motor_study import read_assembly
+    from step_assembly import read_assembly
     g = layout(p)
     keep = ("chassis_plate", "speedrun_top_brace", "centre_driveshaft", "cup_joint", "motor_mount", "spur_gear",
             "rear_pinion_shaft", "running_gear_servo", "speedrun_battery_tray", "battery_Absima", "velcro_straps")
