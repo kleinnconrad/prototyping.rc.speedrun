@@ -2,7 +2,7 @@
 
 The speedrun chassis is designed for speeds over at least 130 km/h (for the beginning on 3S). All known issues are fixed and the car can be considered ready to go. My assumption is that the car should be able to hit 200 km/h (with a 4S setup - which needs to be proven ofc). The remaining obstacle is a suitable track (which is a real problem when living in a crowded place).
 
-If you really want to go mad there is a **dual motor mount** design in /studies.
+If you really want to go mad there is a **dual motor** variant of this chassis in its own repository: [prototyping.rc.dualmotor](https://github.com/kleinnconrad/prototyping.rc.dualmotor).
 
 **Warning:** Always make a test print yourself and check it on your car before you order an expensive manufacturing.
 
