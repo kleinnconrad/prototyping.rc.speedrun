@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.1](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v3.0.0...v3.0.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **cad:** long holes of the motor screws of the motor mount cover the same range of the motor axis ([ffdd98d](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/ffdd98d645462a5d4d7f7c3e9d5fe267834b8605))
+* **cad:** long holes of the motor screws of the motor mount cover the… ([eb751cd](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/eb751cd2efacf1b5a54e4c809867bb84127a3c37))
+
 ## [3.0.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.4.0...v3.0.0) (2026-12-14)
 
 
