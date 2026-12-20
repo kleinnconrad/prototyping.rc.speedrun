@@ -42,7 +42,7 @@ The car on the pictures has the custom chassis plate, top brace, front splitter,
 |:---|---:|:---|:---|---:|
 | [Speedrun chassis plate (wide) with longer motor window](cad/speedrun_parts/chassis/chassis_plate_speedrun_wide_motor10) | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | CNC part (aluminium 6082) | 217&nbsp;g |
 | [Lower bulkhead](cad/speedrun_parts/bulkhead) | 2 | $\color{green}\checkmark$ Verified; manufactured, works well in the test car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | 2&nbsp;x&nbsp;12&nbsp;g |
-| [Upper bulkhead](cad/speedrun_parts/bulkhead) | 2 | $\color{green}\checkmark$ Verified; manufactured, works well in the test car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | 2&nbsp;x&nbsp;19&nbsp;g |
+| [Upper bulkhead](cad/speedrun_parts/bulkhead) | 2 | $\color{green}\checkmark$ Verified; manufactured, works well in the test car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | 2&nbsp;x&nbsp;21&nbsp;g |
 | [Speedrun top brace](cad/speedrun_parts/chassis/top_brace_speedrun) | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | Carbon plate (2D milling) | 14&nbsp;g |
 | [Speedrun front shock tower](cad/speedrun_parts/shock_tower) | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the test car (owner, 2026-12-04) | Carbon plate (2D milling) | 4.4&nbsp;g |
 | [Speedrun rear shock tower](cad/speedrun_parts/shock_tower) | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the test car (owner, 2026-12-04) | Carbon plate (2D milling) | 7.7&nbsp;g |
@@ -50,7 +50,7 @@ The car on the pictures has the custom chassis plate, top brace, front splitter,
 | [Mounting plate of the speedrun front splitter](cad/speedrun_parts/front_splitter) | 1 | $\color{green}\checkmark$ Verified; manufactured; works well in the car | Carbon plate (2D milling) | 10&nbsp;g |
 | [Speedrun battery tray (LiPo Absima GreenHorn 3S 5000 hardcase)](cad/speedrun_parts/battery_tray) | 1 | $\color{green}\checkmark$ Verified; manufactured, works well in the car (owner, 2026-12-04) | MJF 3D print (nylon PA12) | 24&nbsp;g |
 | [Centre shaft support (ball bearing 6700ZZ at mid-span of the centre driveshaft)](cad/speedrun_parts/shaft_support) | 1 | $\color{green}\checkmark$ Verified; FDM print (PETG) of the owner with O-rings and shrink tube instead of the split sleeve, works well in the car at full throttle (owner, 2026-12-14) | MJF 3D print (nylon PA12) | 7.8&nbsp;g |
-| **Total** | | | | **390&nbsp;g** |
+| **Total** | | | | **393&nbsp;g** |
 
 **Generic parts** (own design, partly based on the T410R; manufactured or potentially manufactured; not in the mass total; directories in `cad/generic_parts`):
 
