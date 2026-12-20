@@ -43,7 +43,7 @@
 
 * Coordinates: x across the car (diff axis), y along the pinion axis (+y toward the pinion), O is the centre of the screw holes between the two halves (y = ±21.30 mm). On the lower part, O is also the centre of the holes A1 to A4 in the bottom face. z is measured from the bottom face (lower part) or from the parting face (upper part).
 * Hole table of the lower part: A1 to A4 (threads M3 from below, chassis plate), B1 to B4 (threads M3 in the bosses, screws through the upper part), C1 and C2 (threads M3 through the sway bar tabs), G (floor opening below the ring gear).
-* Hole table of the upper part: D1 to D4 (clearance holes Ø3.2 mm for the screws to the lower part, with the recesses for the bosses and the counterbores on the pinion side), E1 and E2 (threads M3 for the top brace), F1 to F4 (threads M3 through the shock tower wall).
+* Hole table of the upper part: D1 to D4 (clearance holes Ø3.2 mm for the screws to the lower part, with the recesses for the bosses and the counterbores on the pinion side), E1 and E2 (threads M3 for the top brace), F1 to F4 (threads M3, thread min. 6.0 mm from the contact face, through holes of 8.97 mm and 13.33 mm longest side through the support of the wall).
 * Title block: material, quantity, scale, general tolerances, threads, edges, surface, mass, drawing number and revision.
 
 ## Tolerances (proposal)

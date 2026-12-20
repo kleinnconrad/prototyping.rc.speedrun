@@ -3,7 +3,8 @@
 The upper part is a new design. Only its interfaces follow the original part:
 * parting face, diff and pinion bearing seats, gear cavities and the 4 screws to the
   lower part: taken from the parameter file of the lower bulkhead
-* shock tower: contact face and 4 tapped holes M3 (screws M3x8 through the 3 mm tower)
+* shock tower: contact face and 4 tapped holes M3 (screws M3x8 through the 3 mm tower); the tap drill
+  runs on through the support behind the wall
 * top brace: flat contact face at the height of the original part with 2 tapped holes M3
 
 Design: the footprint of the lower part, extruded to 4 flat levels along y: a flange for the
@@ -11,9 +12,12 @@ heads of the outer screws, a block over the diff and the ring gear, one shock to
 (instead of two ears) and a flat face for the top brace on the pinion side. The wall and the
 gear block are narrowed to 2 x wall_half_width: side steps beside them give space for the rod
 ends of the camber links behind the shock towers and for the camber link lobes of the towers.
-All outer faces are flat. The edges get the same treatment as the lower part (radii and edge
-chamfers), the root of the shock tower wall a radius: wall_root_r_tower on the contact face of the
-shock tower, wall_root_r on the back face. The only other curved faces are the bores and the cavities.
+The back face of the wall has a support over the width of the wall: a flat inclined face from the
+back end of the gear block up to the height wall_support_top_h on the wall (triangle in the side
+view). All outer faces are flat. The edges get the same treatment as the lower part (radii and edge
+chamfers), the root of the shock tower wall a radius on the contact face of the shock tower
+(wall_root_r_tower). Without the support (wall_support_top_h not set), the back face has the root
+radius wall_root_r. The only other curved faces are the bores and the cavities.
 
 Coordinate system: as for the lower bulkhead (origin at the centre of the 4 bottom holes of
 the lower part on its bottom face, x along the diff axis, +y toward the pinion, +z up).
@@ -56,10 +60,27 @@ def head_heights(lp, up):
             zb + up["screw_len_pinion"] - up["thread_engagement"])
 
 
+def wall_support(lp, up):
+    """Support of the shock tower wall on its back face, or None: a flat inclined face from the back
+    end of the gear block (top of the gear block) up to the height wall_support_top_h on the back
+    face of the wall, over the width of the wall. Returns (solid, y of the foot, height of the upper
+    end above the parting face)."""
+    zc = lp["axis_z"]
+    top = min(up.get("wall_support_top_h", 0.0), up["wall_top_h"])
+    if top <= up["gear_block_h"]:
+        return None
+    xw = up.get("wall_half_width", lp["body_half_width"])
+    yb, y_foot = up["tower_face_y"] + up["wall_t"], up["deck_end_y"] - 0.5
+    pts = [(yb - 1.0, up["gear_block_h"]), (y_foot, up["gear_block_h"]), (yb, top), (yb - 1.0, top)]   # 1 mm inside the wall
+    v = [cq.Vector(-xw, y, zc + hz) for y, hz in pts]
+    wire = cq.Wire.assembleEdges([cq.Edge.makeLine(a, b) for a, b in zip(v, v[1:] + v[:1])])
+    return cq.Solid.extrudeLinear(wire, [], cq.Vector(2 * xw, 0, 0)), y_foot, top
+
+
 def outer_body_upper(lp, up):
-    """Outer shape of the upper part (cadquery Workplane): footprint with the 4 levels and the
-    block over the outer pinion bearing, before the inside corners are rounded and the
-    functional voids are cut. lp: lower part parameters, up: upper part."""
+    """Outer shape of the upper part (cadquery Workplane): footprint with the 4 levels, the support
+    behind the shock tower wall and the block over the outer pinion bearing, before the inside
+    corners are rounded and the functional voids are cut. lp: lower part parameters, up: upper part."""
     zc = lp["axis_z"]
     yd = lp["diff_axis_y"]
     w = lp["body_half_width"]
@@ -90,6 +111,11 @@ def outer_body_upper(lp, up):
     body = cut(body, box(-BIG, BIG, yg0, fy, zg, BIG))                # gear block in front of the wall
     body = cut(body, box(-BIG, BIG, fy + wt, yg1, zg, BIG))           # gear block behind the wall
     body = cut(body, box(-BIG, BIG, yg1, BIG, h(up["deck_h"]), BIG))  # top brace face
+
+    # support of the wall on its back face (width of the wall)
+    support = wall_support(lp, up)
+    if support:
+        body = add(body, support[0])
 
     # side steps beside the narrowed wall and gear block: space for the rod ends of the camber links
     # behind the shock towers and for the camber link lobes of the towers
@@ -127,7 +153,9 @@ def keepouts_upper(lp, up):
 def voids_upper(lp, up, test_print=False, keepouts=True):
     """Functional voids of the upper part: keep-out zones of the top brace and the shock tower
     (keepouts=True), gear cavity, bearing seats (as the lower part), recesses for the bosses of the
-    lower part, screw holes, counterbores, tapped holes (the inside of the part)."""
+    lower part, screw holes, counterbores, tapped holes (the inside of the part). With the support
+    behind the wall, the tap drill of the shock tower holes runs on through the support, so the
+    holes stay through holes (owner, 2026-12-20)."""
     zc = lp["axis_z"]
     yd = lp["diff_axis_y"]
     seat_add = lp["print_seat_allowance"] if test_print else 0.0
@@ -163,16 +191,18 @@ def voids_upper(lp, up, test_print=False, keepouts=True):
     for (x, y) in pinion:
         voids.append(cyl_z(up["counterbore_d"] / 2, z_pin, zc + 60, x, y))
 
-    # tapped holes: top brace (vertical), shock tower (through the wall along y)
+    # tapped holes: top brace (vertical), shock tower (through the wall and the support along y)
     r = (tap_d or up["deck_hole_d"]) / 2
     zd = h(up["deck_h"])
     for sx in (-1, 1):
         voids.append(cyl_z(r, zd - up["deck_hole_depth"], zd + 1, sx * up["deck_screw_x"],
                            up["deck_screw_y"]))
     r = (tap_d or up["tower_hole_d"]) / 2
+    support = wall_support(lp, up)
+    y_end = support[1] + 1.0 if support else fy + wt
     for sx in (-1, 1):
         for hz in (up["tower_hole_h_lower"], up["tower_hole_h_upper"]):
-            voids.append(cyl_y(r, fy - 1, fy + wt, sx * up["tower_hole_x"], h(hz)))
+            voids.append(cyl_y(r, fy - 1, y_end, sx * up["tower_hole_x"], h(hz)))
     return voids
 
 
@@ -216,8 +246,9 @@ _OUTER_SHAPES = {}
 
 def outer_shape_upper(lp, up):
     """Outer shape of the upper part with the edge treatment: radii of the vertical outside edges,
-    root radius of the shock tower wall on both sides, radii in the vertical inside corners,
-    chamfers of the other hard outside edges. The underside (parting face) is not changed.
+    root radius of the shock tower wall (contact face of the shock tower; back face only without
+    the support), radii in the vertical inside corners, chamfers of the other hard outside edges.
+    The underside (parting face) is not changed.
     Returns (Workplane, chamfered edges, shortened edges, skipped edges), cached per parameter set."""
     key = json.dumps([lp, up], sort_keys=True)
     if key not in _OUTER_SHAPES:
@@ -229,7 +260,8 @@ def outer_shape_upper(lp, up):
         body = round_outside_corners(outer_body_upper(lp, up), lp.get("outside_corner_r", 0.0), joint)
         fy, wt, zg = up["tower_face_y"], up["wall_t"], zc + up["gear_block_h"]
         s = body.val()
-        for y_face, sign, rr in ((fy, 1, root_r_tower(up)), (fy + wt, -1, up.get("wall_root_r", 0.0))):
+        back_r = 0.0 if wall_support(lp, up) else up.get("wall_root_r", 0.0)
+        for y_face, sign, rr in ((fy, 1, root_r_tower(up)), (fy + wt, -1, back_r)):
             if rr > 0:
                 s = s.fuse(root_fillet_solid(y_face, sign, zg, up.get("wall_half_width", lp["body_half_width"]),
                                              rr, lp.get("outside_corner_r", 0.0))).clean()
@@ -322,6 +354,16 @@ def main():
               f"{cq.Compound.makeCompound(removed.Faces()).distance(inside):.2f} mm")
     inter = lower.val().intersect(upper.val())
     print(f"  interference with the lower part: {inter.Volume():.4f} mm3")
+    support = wall_support(lp, up)
+    if support:
+        yb = up["tower_face_y"] + up["wall_t"]
+        run, rise = support[1] - yb, support[2] - up["gear_block_h"]
+        lengths = [up["wall_t"] + run * (1 - (hz - up["gear_block_h"]) / rise)
+                   for hz in (up["tower_hole_h_lower"], up["tower_hole_h_upper"])]
+        print(f"  support behind the wall: length {run:.2f}, height {rise:.2f}, "
+              f"{math.degrees(math.atan2(rise, run)):.1f} degrees to the gear block, volume "
+              f"{support[0].cut(box(-BIG, BIG, -BIG, yb, -BIG, BIG)).Volume() / 1000:.2f} cm3; length of the shock "
+              f"tower holes (axis): lower {lengths[0]:.2f}, upper {lengths[1]:.2f}")
     z_out, z_pin = head_heights(lp, up)
     print(f"  screw head seats above the parting face: outer {z_out - zc:.2f}, pinion {z_pin - zc:.2f} "
           f"(thread engagement {up['thread_engagement']:.1f}, lower hole depth {lp['top_hole_depth']:.1f})")

@@ -32,6 +32,7 @@ import technical_drawing as TD  # noqa: E402
 from technical_drawing import (A3, SCALE, LABEL_FS, DENSITY_7075, AUTHOR, View, draw_view, draw_section,  # noqa: E402
                                linear, leader, centre_line, centre_mark, balloon, view_label, section_marker,
                                hole_table, sheet, iso_inset, origin_mark, view_arrow, save, text)
+from generate_bulkhead_upper import root_r_tower, wall_support  # noqa: E402
 
 OUT = "cad/speedrun_parts/bulkhead"
 
@@ -92,7 +93,7 @@ HOLE_GROUPS = {
               ("C", lambda h: h["k"] == 2 and h["open"] == (True, True), "M3", None, "sway bar holders, screws M3x6 from above")],
     "upper": [("D", lambda h: h["k"] == 2 and abs(h["d"] - 3.2) < 0.01, "Ø3.2", None, "screws to the lower part"),
               ("E", lambda h: h["k"] == 2 and abs(h["d"] - 2.5) < 0.01, "M3", 6.0, "top brace: screws M3x8"),
-              ("F", lambda h: h["k"] == 1, "M3", None, "shock tower: screws M3x8 button head")]}
+              ("F", lambda h: h["k"] == 1, "M3", None, "shock tower: screws M3x8 button head; thread min. 6.0 from the contact face (y)")]}
 
 
 def hole_rows(holes, part, z0):
@@ -333,11 +334,17 @@ def upper_drawing(pdf_path, png_stem, lp, up, date):
     for z, yy, off in ((4.92, -21.0, 8), (17.8, -12.0, 16), (bb.zmax - zpf, -2.3, 24)):
         linear(ax, S.P((0, ys[0], zpf)), S.P((0, yy, zpf + z)), "v", xo + off, f"{z:.2f}", tside="r")
     linear(ax, S.P((0, bb.ymax, zpf)), S.P((0, 18.0, zpf + up["deck_h"])), "v", S.P((0, bb.ymax, 0))[0] - 8, f"{up['deck_h']:.2f}")
-    rt = up.get("wall_root_r_tower", up["wall_root_r"])                # contact face of the shock tower
+    rt = root_r_tower(up)                                               # contact face of the shock tower
     k = 1 - np.sqrt(0.5)
     leader(ax, S.P((0, ys[2] - rt * k, zpf + 17.8 + rt * k)), S.P((0, ys[2], zpf + 17.8)) + (10, 8), f"R{rt:g}")
-    rr = up["wall_root_r"]                                                   # back face of the wall
-    leader(ax, S.P((0, ys[3] + rr * k, zpf + 17.8 + rr * k)), S.P((0, ys[3], zpf + 17.8)) + (10, 8), f"R{rr:g}")
+    support = wall_support(lp, up)                                      # back face of the wall
+    if support:
+        run, rise = support[1] - ys[3], support[2] - up["gear_block_h"]
+        pt = S.P((0, ys[3] + run / 4, zpf + up["gear_block_h"] + 3 * rise / 4))
+        leader(ax, pt, pt + (-14, 8), "support of the wall (flat face)", ha="right")
+    elif up.get("wall_root_r", 0.0) > 0:
+        rr = up["wall_root_r"]
+        leader(ax, S.P((0, ys[3] + rr * k, zpf + 17.8 + rr * k)), S.P((0, ys[3], zpf + 17.8)) + (10, 8), f"R{rr:g}")
     iso_inset(fig, f"{OUT}/bulkhead_upper_T410R.stl", ISO_RECT, 125)
     text(ax, (328, 72), "Isometric view (not to scale)", fs=8, color="0.3")
     notes_short(ax, (24, 14))
@@ -419,7 +426,7 @@ def notes(ax, P, part, y_end):
         "    in the parting face: position of the axes to the parting face ±0.02. Flatness of the parting face 0.02.",
         "4. Threads ISO M3 x 0.5, tolerance 6H, depths as in the hole table. The model shows the tap drill Ø2.5.",
         "5. Edges: radii and chamfers as modelled (R1 in the vertical corners, chamfers 0.5 x 45°" +
-        (", root radius R2 of the shock tower wall)." if part == "upper" else ")."),
+        (", root radius R1 of the shock tower wall)." if part == "upper" else ")."),
         "    Break all other edges 0.1 to 0.2. Bearing seats and lips free of burrs.",
         "6. The inside of the part (cavities, floor opening, bearing seats, lips, rib, pinion pocket, holes," if part == "lower" else
         "6. The inside of the part (cavities, bearing seats, lips, rib, pinion pocket, holes, counterbores,",

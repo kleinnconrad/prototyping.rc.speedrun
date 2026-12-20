@@ -185,7 +185,7 @@ ROWS = [
     ("U2", "A", "Shock tower holes: spacing up/down (one ear)", "as U1", "6.1", "6.1"),
     ("U3", "A", "Lower shock tower holes: height of the centre above the parting face",
      "depth rod to the lower hole edge, plus d/2", "22.5", "22.5"),
-    ("U4", "B", "Shock tower holes: diameter / length (through)", "inside jaws / depth rod", "M3: 2.5 / 6.0",
+    ("U4", "B", "Shock tower holes: diameter / length (through)", "inside jaws / depth rod", "M3: 2.5 / 6.0 (wall)",
      "2.9 / 5.8"),
     ("U5", "A", "Contact face of the shock tower to the outer edge of the lip opening at the parting face (y)",
      "square against the contact face, depth rod", "face 0.3 inside", ""),
