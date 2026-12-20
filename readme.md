@@ -28,6 +28,7 @@ The car on the pictures has the custom chassis plate, top brace, front splitter,
 * [Learnings & modifications](#learnings--modifications)
 * [Gearing calculation](#gearing-calculation)
 * [Follow-up project: Telemetry system](#follow-up-project-telemetry-system)
+* [Claude skills](#claude-skills)
 * [Copyright](#copyright)
 
 ## Speedrun chassis design
@@ -248,6 +249,22 @@ This section documents the findings from previous tests & speedruns in 1:10 scal
 This project is followed by an independent project concerned with the development of a telemetry data system based on an ESP32 microcontroller. The goal is the sensory recording and transmission of driving dynamics parameters of the RC vehicle.
 
 [![GitHub repo](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/kleinnconrad/embedded.rc.telemetry)
+
+## Claude skills
+The design rules, setup values and test results of this project are also available as agent skills for Claude. They are part of the plugin `kleinnconrad-rc-cars` in the repository [utilities.skills](https://github.com/kleinnconrad/utilities.skills):
+
+* [`designing-rc-car-parts`](https://github.com/kleinnconrad/utilities.skills/tree/main/plugins/kleinnconrad-rc-cars/skills/designing-rc-car-parts): parts for RC cars as Python CAD code, with checks of fit, tyre clearance, gearing and driveshaft speed
+* [`setting-up-rc-speedruns`](https://github.com/kleinnconrad/utilities.skills/tree/main/plugins/kleinnconrad-rc-cars/skills/setting-up-rc-speedruns): setup values, fault finding, checklists, setup sheets and test reports
+
+The plugin can be installed in two ways. Use only one of them, because both editions have the same name:
+
+* **Claude plugin directory:** open [kleinnconrad-rc-cars](https://claude.ai/customize/plugins/id/71100c31-d55a-46a9-bb7c-1cf6bd40be3f%40anthropic-plugin-directory?via=directory), sign in with a Claude account and select **Add**. This text edition contains no scripts.
+* **`marketplace.json` of the repository:** full edition with the Python scripts. Enter in a Claude Code session:
+
+```
+/plugin marketplace add kleinnconrad/utilities.skills
+/plugin install kleinnconrad-rc-cars@kleinnconrad
+```
 
 ## Copyright
 * Copyright (c) 2026 Conrad Kleinn. All rights reserved.
