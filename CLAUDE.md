@@ -31,7 +31,7 @@ This project is a hardware project at a hobbyist level. The target audience cons
 * **Inside of the bulkheads:** The inside of the lower and the upper bulkhead is verified with test prints (diff and pinion installed) and must not be changed: gear cavities, floor opening, bearing seats, lips, rib, pinion pocket, all holes, counterbores, the recesses for the bosses and the bosses. Shape changes apply to the outer side only. A change to the inside requires an explicit request of the owner for that specific change.
 * **Check:** The generators of the bulkheads compare each part with the verified inside (functional check). A bulkhead change is not committed if this check fails.
 
-<!-- tkit:start utilities.toolkit.token: managed block, change .claude/tkit.toml instead -->
+<!-- tkit:start kleinnconrad-token-toolkit: managed block, change .claude/tkit.toml instead -->
 ## Working lean in this repo (tkit)
 `tkit` = `.claude/tkit/bin/tkit` (on PATH in Claude Code sessions; otherwise `sh .claude/tkit/bin/tkit ...`).
 - The session starts with a project map: files and their purpose, docs, targets, recent commits. Don't explore the tree again; `tkit map` reprints it.

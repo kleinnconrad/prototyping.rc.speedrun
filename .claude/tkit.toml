@@ -1,5 +1,5 @@
-# tkit configuration (utilities.toolkit.token) for prototyping.rc.speedrun. Every key is optional;
-# defaults and all options: README of utilities.toolkit.token.
+# tkit configuration (kleinnconrad-token-toolkit) for prototyping.rc.speedrun. Every key is optional;
+# defaults and all options: README of kleinnconrad-token-toolkit.
 profiles = ["cad"]
 
 [project]

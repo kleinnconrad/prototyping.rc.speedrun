@@ -4,7 +4,9 @@
 here=$(cd "$(dirname "$0")" && pwd)
 for py in "${TKIT_PYTHON:-}" python3 python; do
   [ -n "$py" ] || continue
-  command -v "$py" >/dev/null 2>&1 || continue
+  exe=$(command -v "$py" 2>/dev/null) || continue
+  # on Windows python3 can be a placeholder that only points to the Microsoft Store
+  case $exe in *WindowsApps*) "$py" -c "" >/dev/null 2>&1 || continue ;; esac
   "$py" "$here/../tkit.py" hook "$@"
   exit 0
 done
