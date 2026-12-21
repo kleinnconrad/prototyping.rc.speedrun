@@ -307,10 +307,11 @@ def parts():
                     "(test print on the car first)."]),
         dict(key="motor_mount", folder="cad/generic_parts/motor_mount", step="motor_mount_T410R.step", stem="motor_mount_T410R",
              title="Motor mount", number="MM", material="EN AW-7075-T6", density=2.81, density_txt="7075", quantity="1", tol=GENERAL_CNC,
-             edges="chamfer 0.3 (modelled), bottom face sharp", status="verified (test print)",
+             edges="chamfer 0.3 (modelled), bottom face sharp", status="verified (test print), fins not printed",
              view_callouts=[("F", (0.0, 0.0, 17.2 - 5.3), "U-notch 10.6 (bearing 5x10x4)", (2, 46.2)),
                             ("F", (23.8, 0.0, 17.2 + 6.5), "long hole 13.0 (motor shaft)", (16, 31.0)),
-                            ("F", (25.0, 0.0, 28.4 + 1.6), "long holes 3.2 (motor screws)", (44, 10.5))],
+                            ("F", (25.0, 0.0, 28.4 + 1.6), "long holes 3.2 (motor screws)", (44, 10.5)),
+                            ("F", (47.5, 0.0, 15.37), "grooves 2.0 x 3.0 deep (cooling fins, 8x)", (12, -46))],
              notes=["U-shaped notch 10.6 wide, open to the top, for the bearing 5x10x4 of the rear pinion shaft (as the "
                     "original part); lip 1.0 wide (opening Ø8.0) on the side toward End A. The set screw M3x3 in the cap "
                     "(part MM-C) presses on the outer ring of the bearing.",
@@ -318,7 +319,14 @@ def parts():
                     "from above for the 2 screws M3x18 through the top brace and the cap.",
                     "Edges (owner, 2026-11-24): chamfer 0.3 x 45 deg on each sharp outer edge (outline, notch, lip, long "
                     "holes, thread entries from above); the bottom face (contact face to the chassis plate) and its edges "
-                    "stay sharp."]),
+                    "stay sharp. At the openings of the grooves in the upper outer corner some edges are sharp or have a "
+                    "smaller chamfer: break them by hand.",
+                    "Cooling fins (owner, 2026-12-21): 8 horizontal grooves in 8 rows in the face toward End B (front "
+                    "view), 2.0 wide (end mill 2.0, round ends), 3.0 deep (3.0 of the plate remain). Rows at z = 29.23, "
+                    "25.47, 21.70, 18.03, 14.37, 10.70, 7.20 and 3.70 (lower edges, 2.0 high); the 4 rows from z = 10.70 "
+                    "to 21.70 go through the long hole of the motor shaft, flush with its top and bottom; positions and "
+                    "lengths from the STEP model. Walls 1.5 to the U-notch, all threads and the inner edge of the tall "
+                    "part, 0.5 to the seats of the motor screw heads (Ø5.7); open where a groove reaches the outer end."]),
         dict(key="motor_mount_cap", folder="cad/generic_parts/motor_mount", step="motor_mount_cap_T410R.step",
              stem="motor_mount_cap_T410R", title="Cap of the motor mount", number="MM-C", material="EN AW-7075-T6",
              density=2.81, density_txt="7075", quantity="1", tol=GENERAL_CNC, edges=EDGES_BREAK, status="verified (test print)",
