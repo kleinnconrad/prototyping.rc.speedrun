@@ -54,6 +54,24 @@ ASSEMBLY_DRAWING = "photos/cad_drive_line_assembly.png"
 PLATE_T = 2.0
 INCH = 25.4
 EDGE_REPORT = {}                                    # edge chamfers of the motor mount (report of edge_treatment)
+# Cooling fins of the motor mount (owner, 2026-12-21: horizontal fins over the face toward End B, carved out of the
+# plate, as on the dual motor mount of the repository prototyping.rc.dualmotor and the original motor mount in the
+# manual of the T410R; no material is added, the face toward End B stays where it is). Rows of horizontal grooves are
+# milled into the face toward End B, FIN_GROOVE deep, from the top edge down to FIN_Z_MIN; the ribs between them are
+# the fins (fin_rows: the rows through the long hole of the motor shaft fill its height). A row that crosses the long
+# hole of the motor shaft goes through it; a row that passes near it keeps FIN_WALL. In each row the other keep-out
+# areas split the groove into segments: FIN_WALL to the U-notch of the bearing, the threads M3 (from below: H09, H10;
+# cap screws from above) and the inner edge of the tall part above the low part, SCREW_CLEAR to the seats of the motor
+# screw heads (SCREW_HEAD_D along the whole long hole: any motor position). A segment that reaches the outer end of the
+# tall part is open there, the others have round ends; segments shorter than FIN_MIN_L in the part are left out.
+FIN_T, FIN_GAP = 1.5, 2.0                           # smallest thickness of a fin, width of a groove (end mill 2.0 mm)
+FIN_GROOVE = 3.0                                    # depth of the grooves from the face toward End B (3.0 mm remain)
+FIN_WALL = 1.5                                      # material between a groove and a hole or a thread
+FIN_Z_MIN = 5.0                                     # lowest point of a groove (chassis plate coordinates; base z = 2.0)
+FIN_MIN_L = 4.0                                     # shorter grooves are left out
+SCREW_HEAD_D = 5.7                                  # heads of the motor screws M3 on the face toward End B (button head)
+SCREW_CLEAR = 0.5                                   # grooves to the seats of the motor screw heads
+THREAD_D = 3.0                                      # outer diameter of the threads M3 in the mount
 
 
 def layout(p, lp):
@@ -468,14 +486,8 @@ def motor_axis_range(p):
     return max(x0, up[0] + dx, lo[0] - dx), min(x1, up[1] + dx, lo[1] - dx)
 
 
-def motor_mount_solid(p, lay):
-    """Motor mount for 540 motors as the original part (manual step 10, photos of the owner), chassis plate
-    coordinates: outline with the hook beside the bearing seat (low part) and the tall part on the motor side, bearing
-    seat (U-shaped notch with the lip), long hole of the motor shaft at the height of the pinion axis, 2 diagonal long
-    holes of the motor screws (extended as far as the part allows), smooth faces, threads M3 from below (H09, H10)
-    and from the top (screws of the cap)."""
-    z, (m0, m1) = lay["z"], lay["mount"]
-    zl = p["mount_low_top"]
+def mount_prism(p, lay, y1, length):
+    """Outline of the motor mount (mount_outline) extruded from y = y1 toward -y by length."""
     seg = mount_outline(p, lay)
     wp = cq.Workplane("XZ").moveTo(*seg[0][1][0])
     for kind, q in seg:
@@ -485,7 +497,117 @@ def motor_mount_solid(p, lay):
             wp = wp.threePointArc(q[1], q[2])
         else:
             wp = wp.spline(q[1:], includeCurrent=True)
-    raw = wp.close().extrude(m1 - m0).val().translate(cq.Vector(0, m1, 0))        # XZ: extrusion toward -y
+    return wp.close().extrude(length).val().translate(cq.Vector(0, y1, 0))        # XZ: extrusion toward -y
+
+
+def fin_keepouts(p, lay):
+    """Areas of the face toward End B (x-z plane) that the grooves of the fins keep clear of, with the clearance
+    included: list of (name, kind, data). kind "stadium": (x0, x1, z, r), the centre line of a long hole or of a circle
+    from x0 to x1 at the height z, widened by r; kind "below": (x0, x1, z_top), from the base up to z_top; kind "above":
+    (x0, x1, z_bottom), from z_bottom up through the top; kind "hole": (x0, x1, z, r), a long hole of radius r that a
+    groove crosses or keeps FIN_WALL from."""
+    z = lay["z"]
+    dz, up, lo = p["motor_screw_slots"]
+    seat = SCREW_HEAD_D / 2 + SCREW_CLEAR
+    rt = THREAD_D / 2 + FIN_WALL
+    rn = p["mount_notch_d"] / 2 + FIN_WALL
+    xi = p["mount_step_x"] + FIN_WALL                                   # inner edge of the tall part above the low part
+    keep = [("U-notch of the bearing", "stadium", (0.0, 0.0, z, rn)),
+            ("U-notch of the bearing", "above", (-rn, rn, z)),
+            ("inner edge of the tall part", "above", (-xi, xi, p["mount_low_top"])),
+            ("long hole of the motor shaft", "hole", (*p["motor_slot_x"], z, p["motor_shaft_slot_w"] / 2)),
+            ("seat of the upper motor screw", "stadium", (*up, z + dz, seat)),
+            ("seat of the lower motor screw", "stadium", (*lo, z - dz, seat))]
+    for x, _ in p["mount_bottom_screws"]:                               # threads from below (H09, H10)
+        keep.append(("thread M3 from below", "below", (x - rt, x + rt, PLATE_T + p["mount_tap_depth"] + FIN_WALL)))
+    for x, _ in p["cap_screws"]:                                        # threads of the cap screws from above
+        keep.append(("thread M3 of the cap screw", "above", (x - rt, x + rt,
+                                                             p["mount_low_top"] - p["mount_tap_depth"] - FIN_WALL)))
+    return keep
+
+
+def keepout_span(kind, data, z0, z1):
+    """Part of the x axis that a keep-out area blocks within the band z = z0 to z1: (x0, x1) or None."""
+    if kind == "below":
+        x0, x1, zt = data
+        return (x0, x1) if z0 < zt else None
+    if kind == "above":
+        x0, x1, zb = data
+        return (x0, x1) if z1 > zb else None
+    x0, x1, zc, r = data
+    d = 0.0 if z0 <= zc <= z1 else min(abs(z0 - zc), abs(z1 - zc))
+    if kind == "hole":
+        if d < r:
+            return None                                                 # the groove crosses the hole
+        r += FIN_WALL                                                   # near the hole: wall FIN_WALL
+    if d >= r - 1e-9:
+        return None
+    h = math.sqrt(r * r - d * d)
+    return x0 - h, x1 + h
+
+
+def fin_rows(p, lay):
+    """Rows of the grooves (z0, z1), from the top down: in the height of the long hole of the motor shaft as many
+    grooves as fit with fins of at least FIN_T, the top one flush with the top of the hole and the bottom one flush with
+    its bottom, the fins between them of equal thickness; above the hole grooves up to the top edge with fins of equal
+    thickness (at least FIN_T, one at the top edge); below the hole grooves every FIN_GAP + FIN_T down to FIN_Z_MIN."""
+    r = p["motor_shaft_slot_w"] / 2
+    hb, ht = lay["z"] - r, lay["z"] + r
+    n = int((ht - hb + FIN_T) // (FIN_GAP + FIN_T))
+    t = (ht - hb - n * FIN_GAP) / (n - 1)
+    rows = [(ht - FIN_GAP - k * (FIN_GAP + t), ht - k * (FIN_GAP + t)) for k in range(n)]
+    space = p["mount_top"] - ht
+    m = int((space - FIN_T) // (FIN_GAP + FIN_T))
+    ta = (space - m * FIN_GAP) / (m + 1)
+    rows += [(ht + ta + k * (FIN_GAP + ta), ht + ta + k * (FIN_GAP + ta) + FIN_GAP) for k in range(m)]
+    z1 = hb - FIN_T
+    while z1 - FIN_GAP >= FIN_Z_MIN - 1e-6:
+        rows.append((z1 - FIN_GAP, z1))
+        z1 -= FIN_GAP + FIN_T
+    return sorted(rows, reverse=True)
+
+
+def groove_solid(lay, z0, z1, x0, x1):
+    """One groove from x0 to x1 (round ends) in the band z0 to z1, FIN_GROOVE deep from the face toward End B."""
+    m0 = lay["mount"][0]
+    return cq.Workplane("XZ").center((x0 + x1) / 2, (z0 + z1) / 2).slot2D(x1 - x0, z1 - z0) \
+        .extrude(FIN_GROOVE + 1).val().translate(cq.Vector(0, m0 + FIN_GROOVE, 0))       # XZ: extrusion toward -y
+
+
+def fin_grooves(p, lay):
+    """Grooves of the cooling fins in the rows of fin_rows, from the top down over the whole width of the mount: list
+    of (z0, z1, x0, x1, limit at x0, limit at x1, length in the part). In each row the keep-out areas split the row
+    into segments; a segment that reaches the outer end is open there, the others have round ends (end mill). The rows
+    in the height of the long hole of the motor shaft cross it. Segments shorter than FIN_MIN_L in the part are left
+    out (on the side of the hook all of them)."""
+    keep = fin_keepouts(p, lay)
+    m0 = lay["mount"][0]
+    xe = p["mount_x"][1] + 2.0                                          # beyond the outline: open end
+    prism = mount_prism(p, lay, m0 + FIN_GROOVE, FIN_GROOVE)
+    out = []
+    for z0, z1 in fin_rows(p, lay):
+        spans = sorted((sp, nm) for nm, k, d in keep if (sp := keepout_span(k, d, z0, z1)))
+        x, lim = -xe, "outline"
+        for (b0, b1), nm in spans + [((xe, xe), "outline")]:
+            if b0 > x:
+                g = groove_solid(lay, z0, z1, x, b0)
+                length = g.intersect(prism).Volume() / (FIN_GAP * FIN_GROOVE)
+                if length >= FIN_MIN_L:
+                    out.append((z0, z1, x, b0, lim, nm, length))
+            if b1 > x:
+                x, lim = b1, nm
+    return out
+
+
+def motor_mount_solid(p, lay):
+    """Motor mount for 540 motors as the original part (manual step 10, photos of the owner), chassis plate
+    coordinates: outline with the hook beside the bearing seat (low part) and the tall part on the motor side, bearing
+    seat (U-shaped notch with the lip), long hole of the motor shaft at the height of the pinion axis, 2 diagonal long
+    holes of the motor screws (extended as far as the part allows), threads M3 from below (H09, H10) and from the top
+    (screws of the cap), cooling fins toward End B (grooves of fin_grooves; owner, 2026-12-21)."""
+    z, (m0, m1) = lay["z"], lay["mount"]
+    zl = p["mount_low_top"]
+    raw = mount_prism(p, lay, m1, m1 - m0)
     rb, (lw, ld) = p["mount_notch_d"] / 2, p["mount_lip"]
     dz, up, lo = p["motor_screw_slots"]
     ws, wm = p["motor_screw_slot_w"], p["motor_shaft_slot_w"]
@@ -496,9 +618,12 @@ def motor_mount_solid(p, lay):
         h = cq.Workplane("XZ").center((x0 + x1) / 2, zc).slot2D(x1 - x0 + w, w).extrude(p["mount_t"] / 2 + 1, both=True)
         return h.val().translate(cq.Vector(0, p["mount_y"], 0))
 
+    grooves = [groove_solid(lay, z0, z1, x0, x1) for z0, z1, x0, x1, _, _, _ in fin_grooves(p, lay)]
+
     def features(s):
         """Bearing seat (U notch with the lip), long holes of the motor shaft and the motor screws, threads M3 (tap
-        drill): screws from below through the chassis plate (H09, H10) and screws M3x18 of the cap."""
+        drill): screws from below through the chassis plate (H09, H10) and screws M3x18 of the cap; grooves of the
+        cooling fins."""
         s = s.cut(cyl_y(rb, m0 - 1, m1 - lw, 0, z)).cut(box(-rb, rb, m0 - 1, m1 - lw, z, zl + 1))   # U notch, bearing
         s = s.cut(cyl_y(ld / 2, m1 - lw - 1, m1 + 1, 0, z)).cut(box(-ld / 2, ld / 2, m1 - lw - 1, m1 + 1, z, zl + 1))  # lip
         for hx0, hx1, hz, hr in [(*p["motor_slot_x"], z, wm / 2), (*up, z + dz, ws / 2), (*lo, z - dz, ws / 2)]:
@@ -507,6 +632,8 @@ def motor_mount_solid(p, lay):
             s = s.cut(cyl_z(rt, PLATE_T - 1, PLATE_T + dep, x, y))
         for x, y in p["cap_screws"]:
             s = s.cut(cyl_z(rt, zl - dep, zl + 1, x, y))
+        for g in grooves:
+            s = s.cut(g)
         return s.clean()
     # edge chamfers (owner, 2026-11-24): chamfer on each sharp outer edge, no radii; the bottom face (contact face to
     # the chassis plate, with the entries of the threads from below) and its edges stay sharp. The edges of the outline
