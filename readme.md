@@ -159,10 +159,10 @@ This section documents the findings from previous tests & speedruns in 1:10 scal
 |:---|---:|---:|
 | Driving operation & environment | 4 | 0 |
 | Suspension & geometry | 2 | 5 |
-| Drivetrain | 3 | 6 |
+| Drivetrain | 5 | 6 |
 | Electronics & control | 5 | 0 |
 | Chassis & assembly | 5 | 2 |
-| **Total** | **19** | **13** |
+| **Total** | **21** | **13** |
 
 <details>
 <summary><b>Driving operation & environment</b></summary>
@@ -196,6 +196,8 @@ This section documents the findings from previous tests & speedruns in 1:10 scal
 
 | Type | Topic | Finding |
 |:---|:---|:---|
+| ![learning][badge-learning] | Drive concept | A centre driveshaft is preferred to a belt drive because it is more robust. It requires a mid-motor layout or suitable supports of the shaft. Otherwise the long shaft oscillates at high rpm. |
+| ![learning][badge-learning] | Torque steer | Torque steer is not a significant problem if the car is set up correctly. It is not a reason to select a belt drive. With the gyro installed, it was nearly completely gone (see [test drive 14](testing/tests/test_drives/14_test_drive.md)). |
 | ![learning][badge-learning] | Motorization | Sufficient motorization is less of a problem than often assumed. You shouldn't invest too much here. |
 | ![modification][badge-modification] | Motor & gearing | Use of a 3660 motor with a tall gear ratio instead of the usual 3650 motor. The motorization must be adapted to the available track. |
 | ![modification][badge-modification] | Differential (front) | A front spool was installed. During straight-line running at maximum speed, diff-out must be absolutely avoided; speed compensation is not desired. |
