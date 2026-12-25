@@ -24,7 +24,11 @@ This cookbook is a generic checklist for setting up an RC car for speedruns. It 
 ### Drivetrain
 * [ ] Install a spool in the front.
 * [ ] Fill the rear differential with thick oil, but not excessively thick.
-* [ ] For small-scale speedruns: use a belt-driven chassis where possible to avoid torque steer.
+* [ ] Use a chassis with a centre driveshaft instead of a belt drive. The driveshaft is more robust: a belt can skip under high load.
+* [ ] Prevent the centre driveshaft from oscillating at high rpm. Use one of the following options:
+  * A mid-motor layout, which divides the drive line into shorter shafts.
+  * A long centre driveshaft with one or more supports with ball bearings (e.g., at mid-span).
+* [ ] Do not select a belt drive only to avoid torque steer. Torque steer is not a significant problem if the car is set up correctly.
 
 ### Suspension geometry
 * [ ] Set approximately 2 degrees of toe-in at the rear.
