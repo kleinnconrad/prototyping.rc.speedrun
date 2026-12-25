@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.1.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v3.0.0...v3.1.0) (2026-12-25)
+
+
+### Features
+
+* **cad:** carve horizontal cooling fins into the motor mount ([18095ed](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/18095ed6cd6776efe6d816d3e0bc6dcef5656e27))
+* **cad:** carve horizontal cooling fins into the motor mount ([af906d7](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/af906d758f8e22a757d94525361b738f71c0dc53))
+* **cad:** support behind the shock tower wall of the upper bulkhead ([e794905](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/e794905ea8df456f432037d19686211f72ea08a0))
+* **cad:** support behind the shock tower wall of the upper bulkhead ([ca7f55b](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/ca7f55b7b5b969effc95f09201fdb37247bdf943))
+
+
+### Bug Fixes
+
+* **cad:** long holes of the motor screws of the motor mount cover the same range of the motor axis ([ffdd98d](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/ffdd98d645462a5d4d7f7c3e9d5fe267834b8605))
+* **cad:** long holes of the motor screws of the motor mount cover the… ([eb751cd](https://github.com/kleinnconrad/prototyping.rc.speedrun/commit/eb751cd2efacf1b5a54e4c809867bb84127a3c37))
+
 ## [3.0.0](https://github.com/kleinnconrad/prototyping.rc.speedrun/compare/v2.4.0...v3.0.0) (2026-12-14)
 
 
